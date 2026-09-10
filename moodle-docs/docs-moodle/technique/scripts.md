@@ -40,8 +40,10 @@ matrice d'attribution contre l'escalade de privilèges, et durcit le rôle Ensei
 <div class="card" markdown="1">
 #### `setup_offre_formation.php`
 
-Crée le catalogue complet : 5 domaines, 20 formations, les niveaux L1/L2/L3 ou M1/M2 selon le cycle,
-et une cohorte par classe. Vérifie l'existence de chaque élément avant création.
+Crée l'ossature du catalogue : l'année scolaire, 3 cycles, les niveaux, les 21 formations réparties
+sur leurs niveaux, et une cohorte par classe. S'arrête à la formation : les UE et les cours viennent
+de la maquette pédagogique. Identifie chaque catégorie par son numéro d'identification, ce qui lui
+permet de déplacer l'existant au lieu de le dupliquer.
 </div>
 
 <div class="card" markdown="1">

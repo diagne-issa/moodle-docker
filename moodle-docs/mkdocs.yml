@@ -83,11 +83,14 @@ nav:
 
   - Modes d'emploi:
       - Technopédagogue: utiliser/technopedagogue.md
+      - Responsable pédagogique: utiliser/responsable.md
       - Enseignant: utiliser/enseignant.md
       - Étudiant: utiliser/etudiant.md
 
   - Référence:
       - Planning du projet: reference/planning.md
+      - Parcours de gestion d'une formation: reference/parcours-formation.md
+      - Créer et organiser un cours: technique/creation-cours.md
       - Journal des décisions: reference/decisions.md
       - Dépannage: reference/depannage.md
       - Reste à faire: reference/roadmap.md

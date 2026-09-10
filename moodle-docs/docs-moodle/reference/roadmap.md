@@ -14,7 +14,7 @@ version suivante.
 ## Avant la démonstration
 
 <ul class="check" markdown="1">
-<li class="todo" markdown="1">Exécuter `setup_offre_formation.php` : catalogue complet des 20 formations</li>
+<li class="todo" markdown="1">Exécuter `setup_offre_formation.php` : catalogue complet des 21 formations</li>
 <li class="todo" markdown="1">Relancer `setup_roles.php` pour les dernières capabilities, puis purger les caches</li>
 <li class="todo" markdown="1">Parcourir la plateforme avec un compte de chaque rôle, dans une fenêtre privée</li>
 <li class="todo" markdown="1">Vérifier qu'un étudiant ne peut atteindre aucune page d'administration par URL directe</li>

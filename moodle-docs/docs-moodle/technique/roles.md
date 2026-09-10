@@ -144,9 +144,10 @@ en choisissant le niveau où l'on attribue le rôle.
 
 | Besoin | Où attribuer |
 |---|---|
-| Il suit **tout un domaine** | Sur la catégorie du domaine, par exemple *Numérique & IA*. Il hérite de toutes les formations qu'elle contient. |
-| Il suit **deux formations** de domaines différents | Deux attributions, une sur chaque catégorie de formation. |
-| Il suit **une seule promotion** | Sur la catégorie du niveau, par exemple *L1* sous *Licence Data & IA*. |
+| Il suit **toute une année scolaire** | Sur la catégorie de l'année, par exemple *2026-2027*. Il hérite de tout ce qu'elle contient. |
+| Il suit **tout un cycle** | Sur la catégorie du cycle, par exemple *LICENCE* sous *2026-2027*. |
+| Il suit **tout un niveau** | Sur la catégorie du niveau, par exemple *L1*. Toutes les formations de première année. |
+| Il suit **une seule classe** | Sur la catégorie de la formation, par exemple *Licence Data & IA* sous *L1*. C'est le périmètre le plus courant. |
 
 Les attributions s'additionnent : un même utilisateur peut porter le rôle sur autant de catégories
 que nécessaire, et il verra l'union de ces périmètres.
@@ -157,7 +158,8 @@ La manipulation diffère de celle du technopédagogue, et c'est volontaire.
 
 <ol class="steps" markdown="1">
 <li markdown="1"><b>Ouvrir la catégorie concernée</b>
-<i>Cours → Catégories</i>, puis cliquer sur la formation ou le domaine.</li>
+<i>Cours → Catégories</i>, puis cliquer sur l'année, le cycle, le niveau ou la formation selon le
+périmètre voulu.</li>
 <li markdown="1"><b>Aller dans l'attribution des rôles</b>
 Menu de la catégorie, <i>Permissions → Attribuer des rôles</i>.</li>
 <li markdown="1"><b>Choisir Responsable pédagogique</b>
@@ -189,16 +191,26 @@ et un tableau de bord qui affiche son périmètre : formations suivies, cours co
 
 ## Durcissement du rôle Enseignant
 
-Trois capabilities passées explicitement en *Prevent* sur `editingteacher` :
+Un enseignant travaille **dans** ses cours. Tout ce qui touche à leur existence, à leur composition
+ou aux règles du jeu relève du technopédagogue, qui a la vision d'ensemble du catalogue.
 
-```php
-'moodle/course:create'     // un enseignant ne crée pas de cours
-'moodle/category:manage'   // ni ne gère les catégories
-'moodle/course:delete'     // ni n'en supprime
-```
+| Ce qui lui est retiré | Pourquoi |
+|---|---|
+| `moodle/course:create`, `moodle/category:manage`, `moodle/course:delete` | La structure du catalogue doit rester cohérente entre tous les opérateurs |
+| `moodle/role:assign`, `role:override`, `role:safeoverride` | Il ne distribue pas de rôles, même dans son cours. Sinon il pourrait s'adjoindre un co-enseignant hors procédure, ou modifier les permissions de son cours |
+| `enrol/manual:enrol`, `:manage`, `:unenrol` | La classe vient de sa cohorte. Inscrire, suspendre ou désinscrire à la main désaligne le cours de la scolarité |
+| `enrol/*:config`, `moodle/course:enrolconfig` | Il ne modifie pas les méthodes d'inscription du cours |
+| `moodle/cohort:assign`, `cohort:manage` | Les classes se gèrent au niveau de la plateforme, pas du cours |
+| `moodle/course:reset` | « Réinitialiser le cours » efface remises, notes et messages de tous les étudiants, en une confirmation |
 
-Un enseignant travaille *dans* ses cours. La création et la suppression relèvent du technopédagogue,
-qui a la vision d'ensemble du catalogue.
+Ce qu'il conserve entièrement : créer et modifier ses activités et ses ressources, corriger, noter,
+gérer ses groupes de TD, sauvegarder et restaurer son cours, consulter tous ses rapports.
+
+<div class="note" markdown="1">
+<b>Il voit toujours, il ne modifie plus</b>
+La consultation des inscriptions reste ouverte : un enseignant peut vérifier comment un étudiant est
+arrivé dans son cours. C'est l'action qui est fermée, pas l'information.
+</div>
 
 <div class="tip" markdown="1">
 <b>Le Super Administrateur n'est jamais touché</b>

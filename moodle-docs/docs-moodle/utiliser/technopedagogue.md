@@ -38,7 +38,8 @@ convention (`L1-DATA-2026`), contexte : Système.</li>
 lastname, email`. Ajouter une colonne `cohort1` contenant l'identifiant de la cohorte pour les y
 inscrire directement.</li>
 <li markdown="1"><b>Créer les cours</b>
-`Cours → Créer un cours`, en le rangeant dans la bonne catégorie (domaine → formation → année).</li>
+`Cours → Créer un cours`, en le rangeant dans la bonne catégorie (année scolaire → cycle → niveau →
+formation → UE). Le cours vit dans l'UE, dernier étage.</li>
 <li markdown="1"><b>Lier la cohorte au cours</b>
 Dans le cours : `Participants → Méthodes d'inscription → Ajouter une méthode → Synchronisation des
 cohortes`. Choisir la cohorte, rôle *Étudiant*.</li>

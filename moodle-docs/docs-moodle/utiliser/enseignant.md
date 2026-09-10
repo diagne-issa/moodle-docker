@@ -3,7 +3,7 @@ icon: material/book-open-variant
 ---
 
 <div class="page-head" markdown="1">
-<p class="crumb">Utiliser · 10</p>
+<p class="crumb">Utiliser · 11</p>
 
 # Guide de l'enseignant
 

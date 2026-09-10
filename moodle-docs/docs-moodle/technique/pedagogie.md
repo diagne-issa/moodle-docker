@@ -14,17 +14,34 @@ supplémentaire.
 ## La hiérarchie
 
 <div class="tree">
-<b>Domaine</b>            <i>ex. Numérique, Santé, Agriculture, Industrie, Services</i>
-  └─ <b>Formation</b>      <i>ex. Génie Informatique</i>
-       └─ <b>Année</b>     <i>L1, L2, L3 / M1, M2</i>
-            └─ <b>Classe (cohorte)</b>   <i>ex. L1-DATA-2026</i>
-                 ├─ <b>Étudiants</b>     <i>membres de la cohorte</i>
-                 └─ <b>Cours</b>         <i>inscription automatique par cohorte</i>
-                      └─ <b>Enseignants</b>
+<b>Année scolaire</b>                 <i>ex. 2026-2027</i>
+  └─ <b>Cycle</b>                     <i>LICENCE · MASTER · CERTIFICATIONS</i>
+       └─ <b>Niveau</b>               <i>L1, L2, L3 / M1, M2</i>
+            └─ <b>Formation</b>       <i>ex. Licence Data &amp; IA</i>
+                 └─ <b>UE</b>         <i>ex. UE1 Fondamentaux</i>
+                      └─ <b>Cours</b>            <i>ex. Algorithmique</i>
+                           ├─ <b>Classe (cohorte)</b>  <i>ex. L1-DATA-2026</i>
+                           └─ <b>Enseignants</b>       <i>inscription manuelle</i>
 </div>
 
-Les trois premiers niveaux sont des **catégories de cours** imbriquées. La classe est une
-**cohorte**. Le lien entre les deux est la méthode d'inscription « synchronisation des cohortes ».
+Les cinq premiers niveaux sont des **catégories de cours** imbriquées. La classe est une **cohorte**,
+objet distinct qui vit au niveau du système. Le lien entre les deux est la méthode d'inscription
+« synchronisation des cohortes ».
+
+Trois conséquences de cet ordre, qui expliquent le choix.
+
+L'année scolaire est **à la racine**. Une promotion occupe une branche entière : l'archiver revient à
+masquer une catégorie, ouvrir l'année suivante revient à dupliquer cette branche.
+
+Le niveau est **au-dessus de la formation**. La même formation apparaît donc une fois par niveau, ce
+qui correspond à la façon dont la scolarité travaille : on gère la L1 de Data & IA, pas Data & IA en
+général. Chaque nœud de formation correspond exactement à une classe, donc à une cohorte.
+
+L'UE porte les cours. Aucun cours n'est rangé directement dans une formation : il appartient toujours
+à une unité d'enseignement, comme dans la maquette pédagogique.
+
+Les certificats n'ont pas de niveau. Leur formation se place directement sous **CERTIFICATIONS**, et
+la suite ne change pas.
 
 ## Pourquoi des cohortes plutôt que des inscriptions manuelles
 
@@ -92,7 +109,7 @@ coup d'œil la promotion concernée dans les journaux d'activité.
 | Contenus de démonstration | <span class="badge ok">Page, forum, devoir</span> |
 | Cycle remise → correction → note | <span class="badge ok">Vérifié de bout en bout</span> |
 | Visioconférence BigBlueButton | <span class="badge wip">Serveur de démonstration</span> |
-| Catalogue complet : 5 domaines, 20 formations | <span class="badge wip">Script prêt, à exécuter</span> |
+| Catalogue complet : 3 cycles, 21 formations | <span class="badge wip">Script prêt, à exécuter</span> |
 
 <div class="tip" markdown="1">
 <b>Exclusion automatique du personnel</b>
@@ -103,16 +120,75 @@ de pilotage se retrouvait inscrit comme étudiant et voyait son espace basculer.
 
 ## Le catalogue de formations
 
-`scripts/setup_offre_formation.php` crée l'offre complète : **5 domaines** (Industrie, Numérique,
-Santé, Agriculture, Services), **20 formations**, les niveaux L1/L2/L3 ou M1/M2 selon le cycle, et
-une cohorte par classe.
+`scripts/setup_offre_formation.php` crée l'ossature de l'offre : l'année scolaire, **3 cycles**, les
+niveaux, et les **21 formations** réparties sur leurs niveaux, avec une cohorte par classe. Soit 52
+catégories et 43 cohortes.
 
 ```bash
 cat scripts/setup_offre_formation.php | docker compose exec -T -u www-data moodle php
 ```
 
-Le script est idempotent : il vérifie l'existence de chaque catégorie et de chaque cohorte avant de
-la créer. On peut donc le relancer après avoir ajouté une formation au catalogue.
+Le script s'arrête à la formation. Les **UE** et les **cours** ne sont pas créés : ils viennent de la
+maquette pédagogique, varient d'une formation à l'autre et changent d'une année sur l'autre. C'est le
+travail du technopédagogue. Une formation peut néanmoins déclarer ses UE dans le tableau `$offre`,
+via une clé `ue`, pour les obtenir automatiquement.
+
+Le script est idempotent : chaque catégorie est identifiée par son numéro d'identification, jamais
+par son nom. On peut donc le relancer après avoir ajouté une formation au catalogue, sans risque de
+doublon.
+
+Il assure aussi la reprise de l'existant. Une catégorie trouvée sous un autre parent est **déplacée**
+avec ses cours, jamais dupliquée. Le pilote Data & IA, créé par un script antérieur avec ses propres
+identifiants, est adopté : ses quatre cours et sa cohorte `L1-DATA-2026` sont conservés. Les
+catégories de l'ancienne arborescence devenues vides sont signalées mais conservées. Pour les
+supprimer :
+
+```bash
+cat scripts/setup_offre_formation.php | \
+  docker compose exec -T -e SUPPRIMER_ANCIENNES=1 -u www-data moodle php
+```
+
+Les branches se vident par le bas. Deux passages peuvent être nécessaires pour retirer une
+arborescence complète.
+
+<div class="warn" markdown="1">
+<b>Rôles attribués sur une ancienne catégorie</b>
+Un responsable pédagogique rattaché à une catégorie supprimée perd son périmètre. Le script liste ces
+attributions avant de supprimer : les relire dans la sortie et les refaire au bon niveau de la
+nouvelle arborescence. Voir [Rôles &amp; permissions](roles.md).
+</div>
+
+## Numérotation des catégories
+
+Le numéro d'identification reprend le chemin complet, ce qui le rend lisible et unique sans effort.
+
+| Étage | Format | Exemple |
+|---|---|---|
+| Année scolaire | `AN-<millésime>` | `AN-2026` |
+| Cycle | `AN-<millésime>-<cycle>` | `AN-2026-LIC` |
+| Niveau | `AN-<millésime>-<cycle>-<niveau>` | `AN-2026-LIC-L1` |
+| Formation | `… -<filière>` | `AN-2026-LIC-L1-DATA` |
+| UE | `… -UE<n>` | `AN-2026-LIC-L1-DATA-UE1` |
+
+C'est ce numéro, et non le nom affiché, qui rend les scripts relançables. Le modifier à la main casse
+l'idempotence.
+
+## Passer d'une année scolaire à la suivante
+
+<ol class="steps" markdown="1">
+<li markdown="1"><b>Créer la catégorie de la nouvelle année</b>
+À la racine, à côté de l'année en cours. Le plus simple est d'adapter le millésime en tête de
+<code>setup_offre_formation.php</code> et de relancer le script : toute l'ossature est reconstruite
+sous la nouvelle année, sans toucher à la précédente.</li>
+<li markdown="1"><b>Créer les cohortes millésimées</b>
+Un nouveau millésime, jamais une réutilisation de l'ancienne cohorte. Le script s'en charge.</li>
+<li markdown="1"><b>Dupliquer les cours</b>
+<i>Sauvegarde</i> du cours de l'année précédente, puis <i>Restauration</i> dans la nouvelle
+catégorie. Renommer le nom abrégé avec le nouveau millésime, et rattacher la nouvelle cohorte.</li>
+<li markdown="1"><b>Masquer l'année précédente</b>
+Masquer la catégorie de l'année suffit : les contenus restent consultables par les enseignants et
+l'administration, et disparaissent de la vue des étudiants.</li>
+</ol>
 
 ## Visioconférence
 

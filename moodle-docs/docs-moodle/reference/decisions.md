@@ -12,6 +12,28 @@ mois, ou pour le défendre devant un jury.
 </div>
 
 <div class="card" markdown="1">
+#### L'année scolaire à la racine, l'UE au contact du cours
+
+**Contexte.** Le catalogue était rangé par domaine disciplinaire : *Numérique*, *Santé*,
+*Agriculture*, *Industrie*, *Services*. L'année n'apparaissait que dans les noms abrégés et les
+identifiants de cohortes, et rien ne représentait les unités d'enseignement.
+
+**Problème.** Rien ne matérialisait une promotion. Archiver une année revenait à retrouver ses cours
+un par un dans plusieurs catégories, et ouvrir l'année suivante à les recréer à l'unité. Le domaine,
+lui, ne servait qu'au classement : personne ne l'utilisait pour travailler. Et la maquette
+pédagogique, qui structure réellement l'enseignement, n'apparaissait nulle part.
+
+**Décision.** Passer à `Année scolaire → Cycle → Niveau → Formation → UE → Cours`. Le domaine
+disparaît. Chaque étage rend une opération triviale : masquer une année archive une promotion, le
+nœud de formation correspond exactement à une classe donc à une cohorte, et l'UE reproduit la
+maquette là où les enseignants la cherchent.
+
+**Contrepartie.** Cinq étages à parcourir avant de créer un cours, et une formation qui apparaît une
+fois par niveau. Le nom abrégé conserve son millésime : Moodle impose l'unicité sur toute la
+plateforme, que l'année figure ou non dans l'arborescence.
+</div>
+
+<div class="card" markdown="1">
 #### Thème enfant plutôt que retouches sur `theme_moove`
 
 **Contexte.** Les premières personnalisations modifiaient directement un thème tiers installé depuis

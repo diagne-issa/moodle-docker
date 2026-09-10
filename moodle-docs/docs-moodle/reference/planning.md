@@ -46,7 +46,7 @@ standard, avec un modèle de permissions réel.
 <li markdown="1">Scripts de sauvegarde et de restauration, restauration testée avec succès</li>
 <li markdown="1">Code partagé sur dépôt privé, sans aucun secret versionné</li>
 <li markdown="1">Rôles et capabilities appliqués par script</li>
-<li markdown="1">Catalogue complet en place : 5 domaines, 76 catégories, 43 cohortes</li>
+<li markdown="1">Catalogue complet en place : 3 cycles, 52 catégories, 43 cohortes</li>
 </ul>
 
 ### Reste à faire pour clore la V0

@@ -3,9 +3,10 @@
  * URDFS - Pilote d'architecture academique.
  *
  * Cree, pour UNE formation / UN niveau / UNE promotion :
- *   - l'arborescence de categories (Domaine > Formation > Annee > Niveau)
+ *   - l'arborescence de categories
+ *     (Annee scolaire > Cycle > Niveau > Formation > UE)
  *   - la cohorte de classe
- *   - les cours (1 par matiere) dans la categorie du niveau
+ *   - les cours (1 par matiere) dans la categorie de l'UE
  *   - la methode "Synchronisation des cohortes" sur chaque cours
  *     (la cohorte = tous les etudiants de la classe, role Etudiant)
  *
@@ -26,17 +27,27 @@ require_once($CFG->dirroot . '/course/lib.php');
 require_once($CFG->dirroot . '/enrol/cohort/locallib.php');
 
 // =====================================================================
-// PARAMETRES DU PILOTE  (a adapter : domaine, formation, annee, niveau,
+// PARAMETRES DU PILOTE  (a adapter : cycle, formation, annee, niveau,
 // nom de la classe, et la LISTE DES MATIERES/COURS de ce niveau)
+//
+// Les identifiants ci-dessous sont ceux du catalogue
+// (scripts/setup_offre_formation.php). Les deux scripts pointent donc sur
+// les MEMES categories : lancer l'un puis l'autre ne cree aucun doublon.
 // =====================================================================
-$domaine   = 'Numérique & Intelligence Artificielle';
-$formation = 'Licence Data & IA';
 $annee     = '2026-2027';
+$cycle     = 'LICENCE';
 $niveau    = 'L1';
-$classe_nom      = 'L1 Data & IA — 2026';
+$formation = 'Licence Data & IA';
+
+// L'UE qui portera les cours. A remplacer par l'intitule reel de la
+// maquette pedagogique. Les cours vivent dans l'UE, jamais dans la
+// formation.
+$ue = 'UE1 Fondamentaux';
+
+$classe_nom      = 'L1 Data & IA · 2026-2027';
 $classe_idnumber = 'L1-DATA-2026';
 
-// Les matieres de ce niveau -> un cours chacune (modifie librement).
+// Les matieres de cette UE -> un cours chacune (modifie librement).
 $matieres = [
     'Algorithmique',
     'Programmation',
@@ -45,10 +56,12 @@ $matieres = [
 ];
 
 // idnumbers de categories (stables -> idempotence).
-$cat_dom_idn   = 'DOM-NUM-IA';
-$cat_form_idn  = 'FORM-DATA-IA';
-$cat_annee_idn = 'AN-DATA-IA-2026';
-$cat_niv_idn   = 'NIV-DATA-IA-L1-2026';
+// Meme schema que le catalogue : AN-<annee>-<cycle>-<niveau>-<formation>-UE<n>
+$cat_annee_idn = 'AN-2026';
+$cat_cycle_idn = 'AN-2026-LIC';
+$cat_niv_idn   = 'AN-2026-LIC-L1';
+$cat_form_idn  = 'AN-2026-LIC-L1-DATA';
+$cat_ue_idn    = 'AN-2026-LIC-L1-DATA-UE1';
 
 // =====================================================================
 // 1) ARBORESCENCE DE CATEGORIES
@@ -70,11 +83,12 @@ function urdfs_get_or_create_category(string $name, int $parentid, string $idnum
     return (int) $cat->id;
 }
 
-$domid   = urdfs_get_or_create_category($domaine, 0, $cat_dom_idn);
-$formid  = urdfs_get_or_create_category($formation, $domid, $cat_form_idn);
-$anneeid = urdfs_get_or_create_category($annee, $formid, $cat_annee_idn);
-$nivid   = urdfs_get_or_create_category($niveau, $anneeid, $cat_niv_idn);
-echo "Categories OK (niveau id=$nivid)\n";
+$anneeid = urdfs_get_or_create_category($annee, 0, $cat_annee_idn);
+$cycleid = urdfs_get_or_create_category($cycle, $anneeid, $cat_cycle_idn);
+$nivid   = urdfs_get_or_create_category($niveau, $cycleid, $cat_niv_idn);
+$formid  = urdfs_get_or_create_category($formation, $nivid, $cat_form_idn);
+$ueid    = urdfs_get_or_create_category($ue, $formid, $cat_ue_idn);
+echo "Categories OK (UE id=$ueid)\n";
 
 // =====================================================================
 // 2) COHORTE DE CLASSE (contexte systeme)
@@ -121,12 +135,21 @@ foreach ($matieres as $i => $matiere) {
         $course = create_course((object) [
             'fullname'  => $full,
             'shortname' => $short,
-            'category'  => $nivid,
+            'category'  => $ueid,
             'visible'   => 1,
         ]);
         echo "Cours cree : $full\n";
     } else {
-        echo "Cours deja present : $full\n";
+        // Reprise : le cours existe mais vit encore dans l'ancienne
+        // categorie. On le range dans l'UE, contenus et inscriptions
+        // suivent.
+        if ((int) $course->category !== $ueid) {
+            move_courses([$course->id], $ueid);
+            $course = $DB->get_record('course', ['id' => $course->id]);
+            echo "Cours deplace vers l'UE : $full\n";
+        } else {
+            echo "Cours deja present : $full\n";
+        }
     }
 
     // Instance de synchronisation de cohorte (cohorte -> role Etudiant).

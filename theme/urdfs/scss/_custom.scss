@@ -5520,11 +5520,65 @@ body.urdfs-role-responsable .urdfs-actions { margin-top: 1.25rem; }
 
     // Les cellules respirent, et leur contenu se replie plutôt que de
     // pousser le tableau vers la droite.
+    //
+    // « break-word » et non « anywhere » : anywhere autorise la coupure
+    // entre deux lettres ET ramène la largeur minimale de la colonne à
+    // un caractère. Les colonnes se tassaient alors jusqu'à écrire les
+    // mots à la verticale. break-word ne coupe que les mots réellement
+    // trop longs pour la colonne.
     #region-main table td,
     #region-main table th {
         vertical-align: top;
-        overflow-wrap: anywhere;
+        overflow-wrap: break-word;
     }
+}
+
+// =============================================================
+// PALIER 35 — LISTE DES COHORTES ( /cohort/index.php )
+// Sept colonnes dont trois textuelles longues. Sans largeurs
+// imposées, Moodle les répartit à parts égales et les intitulés
+// se coupent mot par mot.
+// =============================================================
+#page-cohort-index {
+
+    #region-main table {
+        table-layout: fixed;
+        width: 100% !important;
+    }
+
+    #region-main table td,
+    #region-main table th {
+        padding: 0.85rem 0.9rem;
+        vertical-align: middle;
+    }
+
+    // Colonnes étroites : leur contenu est court et connu.
+    #region-main table th:first-child,
+    #region-main table td:first-child { width: 2.5rem; }          // case à cocher
+    #region-main table th:nth-child(2),
+    #region-main table td:nth-child(2) { width: 7rem; }           // catégorie
+    #region-main table th:nth-child(5),
+    #region-main table td:nth-child(5) { width: 6rem; text-align: center; } // effectif
+    #region-main table th:nth-child(6),
+    #region-main table td:nth-child(6) { width: 8rem; }           // source
+    #region-main table th:last-child,
+    #region-main table td:last-child { width: 6rem; }             // actions
+
+    // Colonnes larges : c'est là que le texte doit tenir.
+    #region-main table td:nth-child(3) { width: 26%; font-weight: 600; }   // nom
+    #region-main table td:nth-child(4) { width: 15rem; }                   // identifiant
+    #region-main table td:nth-child(5) { width: auto; }
+
+    // L'identifiant est un code : il ne se coupe jamais.
+    #region-main table td:nth-child(4) {
+        font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.85rem;
+        white-space: nowrap;
+    }
+
+    // Le crayon d'édition rapide reste sur la ligne du texte.
+    #region-main table .quickeditlink,
+    #region-main table td a.editing_update { white-space: nowrap; }
 }
 
 // =============================================================
@@ -6397,4 +6451,742 @@ body.urdfs-has-sidebar { overflow-x: hidden; }
 
     // Le sélecteur « Attribuer un autre rôle », détaché du tableau.
     #region-main .backlink { margin-top: 1.75rem; }
+}
+
+// =============================================================
+// PALIER 36 — LISTES DÉROULANTES À LA CHARTE
+//
+// Un <select> se compose de deux parties très différentes :
+//   1. le champ fermé, qui est du HTML : entièrement stylable ;
+//   2. la liste qui s'ouvre, qui est dessinée par le SYSTÈME
+//      D'EXPLOITATION, hors de portée du CSS.
+//
+// D'où la stratégie en trois temps ci-dessous : on habille le
+// champ fermé partout, on colore les options là où le navigateur
+// l'autorise, et on prend la main complètement sur les
+// navigateurs récents via « appearance: base-select ».
+// Les listes à choix multiples, elles, sont du vrai HTML et se
+// stylent sans restriction.
+// =============================================================
+
+// --- 1. Le champ fermé ---------------------------------------
+// Chevron marine dessiné en SVG, encodé en dur : une variable SCSS
+// ne peut pas être interpolée dans une URL de données (le « # »
+// casse l'URI). #143876 = $urdfs-brand.
+select.custom-select,
+select.form-select,
+select.form-control:not([multiple]):not([size]),
+.singleselect select,
+.urdfs-has-sidebar select:not([multiple]):not([size]) {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23143876' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 1rem 1rem;
+
+    padding-right: 2.25rem !important;
+    border: 1px solid $urdfs-border-strong;
+    border-radius: 0.5rem;
+    background-color: $urdfs-background;
+    color: $urdfs-foreground;
+    font-weight: 500;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+        border-color: $urdfs-brand;
+        background-color: $urdfs-accent;
+    }
+
+    &:focus,
+    &:focus-visible {
+        border-color: $urdfs-brand;
+        box-shadow: 0 0 0 3px rgba($urdfs-brand, 0.15);
+        outline: none;
+    }
+
+    // Un sélecteur ouvert reste identifiable même quand la liste
+    // du système recouvre le champ.
+    &:active {
+        border-color: $urdfs-brand;
+        box-shadow: 0 0 0 3px rgba($urdfs-brand, 0.15);
+    }
+
+    &:disabled {
+        background-color: $urdfs-page;
+        color: $urdfs-subtle-fg;
+        border-color: $urdfs-border;
+        cursor: not-allowed;
+    }
+}
+
+// --- 2. Les options ------------------------------------------
+// Portée réelle : Chrome et Edge sous Windows et Linux. Firefox et
+// Safari ignorent la plupart de ces règles, et macOS n'en applique
+// aucune. Ce n'est donc pas une garantie, c'est un bonus là où le
+// navigateur le permet.
+select option {
+    background-color: $urdfs-background;
+    color: $urdfs-foreground;
+    padding: 0.4rem 0.6rem;
+}
+select option:checked,
+select option[selected] {
+    background-color: $urdfs-accent;
+    color: $urdfs-brand;
+    font-weight: 600;
+}
+select optgroup {
+    color: $urdfs-muted-fg;
+    font-weight: 600;
+    font-style: normal;
+}
+
+// Cases à cocher, boutons radio, curseurs : eux répondent bien.
+input[type="checkbox"],
+input[type="radio"],
+input[type="range"],
+progress {
+    accent-color: $urdfs-brand;
+}
+
+// --- 3. Navigateurs récents : la liste devient du HTML --------
+// Chrome et Edge depuis 2025. Ailleurs, le bloc est ignoré et
+// l'affichage reste celui du point 1, qui est déjà à la charte.
+@supports (appearance: base-select) {
+
+    select.custom-select,
+    select.form-select,
+    select.form-control:not([multiple]):not([size]),
+    .singleselect select,
+    .urdfs-has-sidebar select:not([multiple]):not([size]) {
+        appearance: base-select;
+
+        // Le navigateur fournit alors sa propre icône (::picker-icon).
+        // On retire le chevron dessiné en fond, sinon il y en a deux,
+        // et on repasse en ligne : sans display: flex, l'icône native
+        // se retrouve renvoyée à la ligne sous le libellé.
+        background-image: none !important;
+        padding-right: 0.85rem !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.6rem;
+        white-space: nowrap;
+
+        &::picker(select) {
+            appearance: base-select;
+            border: 1px solid $urdfs-border-strong;
+            border-radius: 0.65rem;
+            background: $urdfs-background;
+            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+            padding: 0.3rem;
+            margin-top: 0.35rem;
+        }
+
+        &::picker-icon {
+            flex: 0 0 auto;
+            color: $urdfs-brand;
+            font-size: 0.7em;
+            transition: transform 0.15s ease;
+        }
+        &:open::picker-icon { transform: rotate(180deg); }
+
+        option {
+            border-radius: 0.4rem;
+            padding: 0.5rem 0.7rem;
+            color: $urdfs-foreground;
+
+            &:hover,
+            &:focus {
+                background: $urdfs-accent;
+                color: $urdfs-brand;
+            }
+
+            // La coche native devient verte, couleur secondaire de
+            // la charte.
+            &::checkmark { color: $urdfs-success; }
+
+            &:checked {
+                background: rgba($urdfs-brand, 0.09);
+                color: $urdfs-brand;
+                font-weight: 600;
+            }
+        }
+    }
+}
+
+// --- 4. Listes à choix multiples ------------------------------
+// Attribution de rôles, inscription d'utilisateurs, sélecteurs de
+// cohortes. Du vrai HTML, donc rien ne résiste ici.
+select[multiple],
+select[size]:not([size="1"]) {
+    border: 1px solid $urdfs-border-strong;
+    border-radius: 0.5rem;
+    background-color: $urdfs-background;
+    color: $urdfs-foreground;
+    padding: 0.35rem;
+    scrollbar-width: thin;
+    scrollbar-color: rgba($urdfs-brand, 0.35) transparent;
+
+    &:focus {
+        border-color: $urdfs-brand;
+        box-shadow: 0 0 0 3px rgba($urdfs-brand, 0.15);
+        outline: none;
+    }
+
+    option {
+        padding: 0.4rem 0.6rem;
+        border-radius: 0.35rem;
+
+        &:checked {
+            background: rgba($urdfs-brand, 0.12) linear-gradient(0deg, rgba($urdfs-brand, 0.12), rgba($urdfs-brand, 0.12));
+            color: $urdfs-brand;
+            font-weight: 600;
+        }
+    }
+}
+
+// =============================================================
+// PALIER 37 — PAGE DES BADGES : LES DEUX BOUTONS QUI SE TOUCHENT
+//
+// « Ajouter un badge » vient de la navigation tertiaire de Moodle.
+// « Filtres » vient du report builder, qui rend la liste. Deux
+// composants distincts, produits par deux couches differentes, qui
+// s'alignent a droite sans se concerter : ils finissent colles l'un
+// sous l'autre.
+//
+// On ne peut pas les fusionner sans toucher au HTML de Moodle. On
+// les remet donc sur une meme ligne quand la place le permet, et on
+// garantit un ecart quand ils s'empilent.
+// =============================================================
+#page-badges-index,
+#page-badges-view {
+
+    #region-main {
+
+        // Filet de securite : quelle que soit la structure retenue par
+        // Moodle, deux boutons empiles gardent un ecart.
+        .btn { margin-bottom: 0.5rem; }
+
+        // La navigation tertiaire ne colle ni au titre ni a ce qui suit.
+        .tertiary-navigation {
+            margin-top: 0.25rem;
+            margin-bottom: 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        // Le conteneur du report builder demarre en dessous, jamais
+        // au contact du bouton precedent.
+        .reportbuilder-report,
+        .reportbuilder-wrapper,
+        [data-region="report-filters"],
+        [data-region="filter-region"] {
+            margin-top: 0.75rem;
+        }
+
+        // Les barres d'action alignees a droite respirent entre elles.
+        .d-flex.justify-content-end,
+        .d-flex.justify-end {
+            gap: 0.6rem;
+            flex-wrap: wrap;
+            margin-bottom: 0.75rem;
+        }
+    }
+}
+
+// =============================================================
+// PALIER 38 — UN SEUL CADRE AUTOUR D'UN TABLEAU
+//
+// Moodle enveloppe ses tableaux de rapport dans une « generalbox »,
+// heritee d'une epoque ou les tableaux n'avaient aucun style. Avec
+// notre habillage, le tableau porte deja son propre cadre : on se
+// retrouve donc avec une boite dans une boite, et un titre coince
+// entre les deux.
+//
+// On retire le cadre exterieur et on laisse le tableau se presenter
+// seul. Le titre remonte au-dessus, comme un vrai titre de section.
+//
+// Portee : les pages de notes, ou le motif apparait systematiquement,
+// plus la classe « boxaligncenter » que Moodle reserve aux tableaux
+// de rapport centres. On ne touche PAS a la generalbox generique,
+// qui sert aussi a encadrer du texte, et ou le cadre a du sens.
+// =============================================================
+#page-grade-report-overview-index,
+#page-grade-report-user-index,
+#page-grade-report-grader-index,
+#page-grade-report-summary-index {
+
+    // Moodle empile plusieurs conteneurs autour d'un simple tableau :
+    // generalbox, box, no-overflow, parfois une card. On les aplatit
+    // tous, sinon il en reste toujours un qui dessine un cadre.
+    // L'en-tete de page (avatar et nom) n'est concerne par aucune de
+    // ces classes, il garde donc sa mise en page.
+    #region-main .generalbox,
+    #region-main .box,
+    #region-main .no-overflow,
+    #region-main .card,
+    #region-main .card-body {
+        background: transparent !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        margin: 0 0 1.5rem !important;
+    }
+
+    // Le titre devient un titre de section, pas un en-tete de boite.
+    #region-main h2,
+    #region-main h3 {
+        margin: 0 0 0.85rem;
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: $urdfs-foreground;
+        letter-spacing: -0.01em;
+    }
+
+    // Le tableau porte le cadre, une seule fois.
+    #region-main table.generaltable,
+    #region-main table.boxaligncenter {
+        width: 100%;
+        margin: 0;
+        border: 1px solid $urdfs-border;
+        border-radius: 0.65rem;
+        border-collapse: separate;
+        border-spacing: 0;
+        overflow: hidden;
+        background: $urdfs-background;
+
+        thead th {
+            background: $urdfs-page;
+            color: $urdfs-muted-fg;
+            font-size: 0.76rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            font-weight: 700;
+            border-bottom: 1px solid $urdfs-border;
+            padding: 0.75rem 1rem;
+        }
+
+        td {
+            padding: 0.8rem 1rem;
+            border-top: 0;
+            border-bottom: 1px solid $urdfs-border;
+            vertical-align: middle;
+        }
+
+        tbody tr:last-child td { border-bottom: 0; }
+        tbody tr:hover td { background: $urdfs-accent; }
+    }
+}
+
+// Meme correctif la ou Moodle centre un tableau de rapport dans une
+// boite : cette classe ne sert qu'a ca, jamais a encadrer du texte.
+#region-main .generalbox.boxaligncenter {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+}
+
+// =============================================================
+// PALIER 39 — LES FORMATIONS FERMEES DISPARAISSENT DU CATALOGUE
+//
+// Une categorie masquee reste affichee en gris a qui possede
+// « voir les categories cachees », c'est-a-dire au technopedagogue et
+// a l'administrateur. C'est le comportement normal de Moodle, mais il
+// encombre la vue de parcours : on y cherche une formation ouverte,
+// pas l'inventaire de ce qui est ferme.
+//
+// On les retire donc de la VUE PUBLIQUE ( /course/index.php ).
+//
+// On ne touche PAS a /course/management.php : c'est la que le
+// technopedagogue doit continuer a les voir, et a pouvoir les
+// rouvrir. Masquer partout reviendrait a les rendre introuvables.
+// =============================================================
+#page-course-index,
+#page-course-index-category {
+
+    #region-main .listitem-category.dimmed_category,
+    #region-main li.dimmed_category,
+    #region-main .category.dimmed_category,
+    #region-main .categoryname.dimmed_category,
+    #region-main .coursename .dimmed,
+    #region-main .course_category_tree .dimmed_category {
+        display: none !important;
+    }
+
+    // Filet : si Moodle ne porte la classe que sur le libelle, on
+    // supprime aussi la ligne qui le contient, sinon il reste une
+    // puce vide. Ignore par les navigateurs sans « :has ».
+    #region-main .listitem-category:has(> .info .dimmed_category),
+    #region-main .listitem-course:has(.dimmed) {
+        display: none !important;
+    }
+}
+
+// =============================================================
+// PALIER 40 — ARBRE DES CATEGORIES LISIBLE ( /course/management.php )
+//
+// Le probleme n'est pas la densite, c'est l'uniformite : Moodle
+// donne le meme poids visuel a l'annee, au cycle, au niveau, a la
+// formation et a l'UE. Cinq etages qui se ressemblent, on ne lit
+// plus une hierarchie mais une liste plate.
+//
+// Trois leviers, aucun ne touche au HTML :
+//   1. une typographie par etage, pour lire la profondeur d'un coup ;
+//   2. un trait de guidage vertical par niveau d'imbrication ;
+//   3. les actions en retrait, qui reviennent au survol.
+//
+// La structure de Moodle repose sur des flottants dans un .clearfix.
+// On passe le conteneur en flex : les flottants deviennent des
+// elements de flex et s'alignent proprement, sans reecrire le HTML.
+// =============================================================
+#page-course-management {
+
+    .category-listing {
+
+        // --- La ligne ------------------------------------------
+        .listitem-category > .clearfix {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.4rem 0.6rem;
+            border-radius: 8px;
+            transition: background-color 0.12s ease;
+
+            > .float-start { float: none !important; }
+            > .float-end {
+                float: none !important;
+                margin-left: auto;
+                align-items: center;
+                gap: 0.5rem;
+            }
+
+            &:hover { background: $urdfs-accent; }
+        }
+
+        // Les cartes empilees de Bootstrap disparaissent : c'est le
+        // trait de guidage qui porte la hierarchie, pas des cadres.
+        .list-group-item {
+            border: 0 !important;
+            background: transparent !important;
+            padding: 0 !important;
+            border-radius: 8px;
+        }
+
+        // --- Le trait de guidage -------------------------------
+        ul.ml {
+            margin-left: 0.95rem;
+            padding-left: 0.95rem;
+            border-left: 1px solid $urdfs-border;
+        }
+
+        // --- Le nom, etage par etage ---------------------------
+        .categoryname {
+            text-decoration: none;
+            line-height: 1.35;
+        }
+
+        // Etage 1 : annee scolaire
+        > .card-body > .category-list > .listitem-category > .clearfix .categoryname {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: $urdfs-foreground;
+            letter-spacing: -0.01em;
+        }
+
+        // Etage 2 : cycle
+        > .card-body > .category-list > .listitem-category
+        > ul.ml > .listitem-category > .clearfix .categoryname {
+            font-size: 0.82rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: $urdfs-brand;
+        }
+
+        // Etage 3 : niveau ( L1, L2, M1... ) sous forme de pastille
+        > .card-body > .category-list > .listitem-category
+        > ul.ml > .listitem-category
+        > ul.ml > .listitem-category > .clearfix .categoryname {
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: #fff;
+            background: $urdfs-brand;
+            border-radius: 999px;
+            padding: 0.1rem 0.7rem;
+        }
+
+        // Etage 4 : formation, la ligne de travail courante
+        > .card-body > .category-list > .listitem-category
+        > ul.ml > .listitem-category
+        > ul.ml > .listitem-category
+        > ul.ml > .listitem-category > .clearfix .categoryname {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: $urdfs-foreground;
+        }
+
+        // Etage 5 : UE, volontairement plus discrete
+        > .card-body > .category-list > .listitem-category
+        > ul.ml > .listitem-category
+        > ul.ml > .listitem-category
+        > ul.ml > .listitem-category
+        > ul.ml > .listitem-category > .clearfix .categoryname {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: $urdfs-muted-fg;
+        }
+
+        // --- Une formation fermee se lit comme telle ------------
+        .listitem-category[data-visible="0"] > .clearfix {
+            .categoryname,
+            .idnumber,
+            .course-count { opacity: 0.5; }
+
+            .categoryname::after {
+                content: "fermée";
+                display: inline-block;
+                margin-left: 0.5rem;
+                font-size: 0.65rem;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+                color: $urdfs-muted-fg;
+                background: $urdfs-page;
+                border: 1px solid $urdfs-border;
+                border-radius: 999px;
+                padding: 0.05rem 0.45rem;
+                vertical-align: 1px;
+                opacity: 1;
+            }
+        }
+
+        // --- Le numero d'identification, en retrait -------------
+        .idnumber {
+            font-family: "JetBrains Mono", Consolas, monospace;
+            font-size: 0.72rem;
+            color: $urdfs-subtle-fg;
+            white-space: nowrap;
+        }
+
+        // --- Les actions ne se disputent plus l'attention -------
+        // Elles restent visibles, mais en retrait, et reviennent au
+        // survol. Jamais display:none : il faut qu'elles restent
+        // atteignables au clavier et au doigt.
+        .item-actions .menubar > .action-menu-item {
+            opacity: 0.3;
+            transition: opacity 0.12s ease;
+        }
+        .listitem-category > .clearfix:hover .item-actions .menubar > .action-menu-item,
+        .item-actions:focus-within .menubar > .action-menu-item {
+            opacity: 1;
+        }
+
+        // --- Le chevron de pliage ------------------------------
+        .tree-icon { color: $urdfs-muted-fg; }
+        [data-action="collapse"],
+        [data-action="expand"] { text-decoration: none; }
+
+        // --- Le compteur de cours ------------------------------
+        .course-count {
+            font-size: 0.78rem;
+            white-space: nowrap;
+            color: $urdfs-muted-fg;
+        }
+
+        // Une branche qui contient des cours se remarque.
+        .listitem-category[data-course-count]:not([data-course-count="0"])
+        > .clearfix .course-count {
+            color: $urdfs-success;
+            font-weight: 700;
+        }
+    }
+}
+
+// =============================================================
+// PALIER 41 — BOUTONS D'ACTION DES FORMULAIRES QUI DEBORDENT
+//
+// Moodle place la rangee de boutons dans une « row » Bootstrap.
+// Une row porte des marges NEGATIVES, destinees a compenser le
+// padding des colonnes. Quand la rangee n'est pas dans un conteneur
+// a colonnes, ces marges negatives ne compensent rien : les boutons
+// depassent du cadre, de quelques pixels a gauche et a droite.
+//
+// On annule ces marges sur la seule rangee d'actions, et on lui
+// donne un filet de separation pour qu'elle se detache du
+// formulaire au lieu de flotter dessous.
+// =============================================================
+#region-main {
+
+    .mform [data-groupname="buttonar"],
+    .mform #fgroup_id_buttonar,
+    .mform .fitem.femptylabel:last-child,
+    .mform .form-group:last-child > .felement.fgroup,
+    form .btn-group-actions {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        max-width: 100%;
+    }
+
+    // La rangee elle-meme : boutons alignes, espaces, qui passent a
+    // la ligne proprement sur un ecran etroit.
+    .mform [data-groupname="buttonar"] > div,
+    .mform #fgroup_id_buttonar > div {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.6rem;
+    }
+
+    // Un filet au-dessus, et de l'air : la zone d'action se lit
+    // comme le pied du formulaire.
+    .mform [data-groupname="buttonar"],
+    .mform #fgroup_id_buttonar {
+        padding-top: 1.25rem;
+        margin-top: 1.5rem !important;
+        border-top: 1px solid $urdfs-border;
+    }
+
+    // Les boutons ne se collent jamais entre eux, meme si Moodle
+    // change de structure.
+    .mform [data-groupname="buttonar"] .btn,
+    .mform #fgroup_id_buttonar .btn {
+        margin: 0;
+    }
+
+    // Le pied colle de Moodle 4+ ( sticky footer ) reste dans la
+    // largeur du contenu.
+    .stickyfooter,
+    .sticky-footer {
+        max-width: 100%;
+        overflow-x: hidden;
+    }
+}
+
+// =============================================================
+// PALIER 42 — FORMULAIRE DE QUESTION DE QUIZ
+//
+// Moodle repete un bloc complet par reponse : un bandeau gris, un
+// libelle qui redit la meme chose, un champ etroit, et un editeur
+// riche pleine hauteur pour le feedback. Sur dix reponses, la page
+// devient interminable et on perd le fil.
+//
+// Trois corrections :
+//   1. chaque reponse devient une carte distincte, au lieu d'une
+//      bande grise collee a la suivante ;
+//   2. le bandeau devient une etiquette discrete : l'information
+//      reste, le poids visuel disparait ;
+//   3. le champ de reponse prend la largeur, la note reste compacte,
+//      et l'editeur de feedback est ramene a une hauteur raisonnable.
+// =============================================================
+body[id^="page-question"],
+#page-mod-quiz-edit {
+
+    #region-main {
+
+        // --- 1. Une carte par reponse -------------------------
+        .mform fieldset fieldset {
+            background: $urdfs-background;
+            border: 1px solid $urdfs-border;
+            border-radius: 12px;
+            padding: 1rem 1.2rem 0.5rem;
+            margin: 0 0 1rem;
+        }
+
+        // --- 2. Le bandeau devient une etiquette --------------
+        .mform fieldset fieldset > legend,
+        .mform fieldset fieldset .fheader,
+        .mform fieldset fieldset .ftoggler {
+            background: transparent !important;
+            border: 0 !important;
+            padding: 0 0 0.6rem !important;
+            margin: 0 !important;
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: $urdfs-brand;
+        }
+
+        // --- 3. La ligne « reponse + note » -------------------
+        // Moodle groupe le champ texte et la liste deroulante dans un
+        // .fgroup. Sans flex, le champ reste court et la note se
+        // retrouve plaquee a droite, loin de ce qu'elle qualifie.
+        .mform .felement.fgroup {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.75rem;
+
+            > * { margin-bottom: 0; }
+        }
+        .mform .felement.fgroup input[type="text"],
+        .mform .felement.fgroup .form-control {
+            flex: 1 1 22rem;
+            min-width: 14rem;
+        }
+        .mform .felement.fgroup select {
+            flex: 0 0 auto;
+            width: auto;
+            min-width: 7rem;
+        }
+
+        // --- L'editeur de feedback ----------------------------
+        // Un editeur riche par reponse, chacun a pleine hauteur :
+        // c'est ce qui rend la page interminable. On le ramene a la
+        // taille d'un commentaire, il reste redimensionnable.
+        .tox-tinymce {
+            min-height: 7.5rem !important;
+            height: auto !important;
+            border-radius: 10px !important;
+            border-color: $urdfs-border !important;
+        }
+        .tox .tox-edit-area__iframe { min-height: 4.5rem; }
+        .editor_atto_content { min-height: 4.5rem; }
+
+        // La barre d'outils de l'editeur, moins bavarde visuellement.
+        .tox .tox-menubar,
+        .tox .tox-toolbar__primary {
+            background: $urdfs-page !important;
+        }
+
+        // --- Respiration generale -----------------------------
+        .mform .fitem { margin-bottom: 0.75rem; }
+        .mform > fieldset > .fcontainer { padding-top: 0.5rem; }
+    }
+}
+
+// --- 5. Mode sombre -------------------------------------------
+html.urdfs-dark {
+
+    select.custom-select,
+    select.form-select,
+    select.form-control:not([multiple]):not([size]),
+    .singleselect select,
+    select[multiple],
+    select[size]:not([size="1"]) {
+        background-color: rgba(255, 255, 255, 0.04);
+        border-color: rgba(255, 255, 255, 0.16);
+        color: #e2e8f0;
+    }
+
+    select.custom-select,
+    select.form-select,
+    select.form-control:not([multiple]):not([size]),
+    .singleselect select {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23cbd5e1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+    }
+
+    select option {
+        background-color: #0f172a;
+        color: #e2e8f0;
+    }
 }

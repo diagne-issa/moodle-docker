@@ -137,6 +137,13 @@ $allow = [
     'gradereport/user:view',
     'gradereport/summary:view',
 
+    // --- Badges : LECTURE seule -------------------------------------
+    // Il constate ce que ses etudiants ont obtenu ; la creation et la
+    // remise appartiennent au technopedagogue et a l'enseignant.
+    'moodle/badges:viewbadges',
+    'moodle/badges:viewotherbadges',
+    'moodle/badges:viewawarded',
+
     // --- Rapports et analytics --------------------------------------
     'report/outline:view',
     'report/log:view',

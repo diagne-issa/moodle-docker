@@ -469,6 +469,90 @@
 .md-typeset .tree i { color: var(--muted); font-style: normal; }
 
 
+/* Schéma d'arborescence (page « Créer et organiser un cours »).
+   Construit en HTML plutôt qu'en SVG : il hérite ainsi de la
+   typographie du site, suit le mode sombre et se replie seul sur
+   mobile, sans hauteur figée. */
+.md-typeset .schema {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 26px 24px 22px;
+  margin: 1rem 0 18px;
+}
+.md-typeset .sch-flow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.md-typeset .sch-box {
+  width: 100%;
+  max-width: 430px;
+  padding: 11px 16px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--navy);
+  border-radius: var(--radius);
+  background: var(--card);
+  text-align: left;
+}
+.md-typeset .sch-box .lbl {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 3px;
+}
+.md-typeset .sch-box .val {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--fg);
+}
+.md-typeset .sch-box .sub {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--muted);
+}
+/* Le cours : c'est l'objet final, il se distingue. */
+.md-typeset .sch-box.is-course {
+  background: var(--navy);
+  border-color: var(--navy);
+}
+.md-typeset .sch-box.is-course .lbl { color: #a8c0e8; }
+.md-typeset .sch-box.is-course .val { color: #fff; }
+.md-typeset .sch-box.is-course .sub { color: #c7d5f0; }
+/* Les deux sources d'inscription. */
+.md-typeset .sch-box.is-cohort { border-left-color: var(--green); }
+.md-typeset .sch-box.is-team   { border-left-color: var(--line); }
+/* Connecteur vertical entre deux boîtes. */
+.md-typeset .sch-link {
+  width: 2px;
+  height: 20px;
+  background: var(--line);
+}
+.md-typeset .sch-caption {
+  margin: 14px 0 10px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.md-typeset .sch-feed {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+}
+.md-typeset .sch-feed .sch-box { flex: 1 1 260px; max-width: 320px; }
+
+
 /* ============================================================================
    CODE — bloc « terminal » monochrome
    ========================================================================== */

@@ -310,6 +310,13 @@ function theme_urdfs_nav_tree_technopedagogue(): array {
                 ['label' => 'Gérer les catégories', 'url' => '/course/management.php?view=categories'],
                 ['label' => 'Créer une catégorie', 'url' => '/course/editcategory.php?parent=0'],
             ]],
+            // Badges de site : décernés hors d'un cours (assiduité, parcours
+            // complet). Les badges de cours se gèrent depuis le cours.
+            ['label' => 'Badges', 'icon' => 'award',
+             'url' => '/badges/index.php?type=1', 'children' => [
+                ['label' => 'Badges du site', 'url' => '/badges/index.php?type=1'],
+                ['label' => 'Ajouter un badge', 'url' => '/badges/edit.php?action=new&type=1'],
+            ]],
         ]],
 
         ['group' => 'Utilisateurs', 'items' => [
@@ -325,6 +332,19 @@ function theme_urdfs_nav_tree_technopedagogue(): array {
         ]],
 
         ['group' => 'Suivi', 'items' => [
+            // Moodle n'a pas de carnet de notes global : il vit dans chaque
+            // cours. Deux chemins existent, et aucun n'est une page unique.
+            //
+            //  - par etudiant : /grade/report/overview/index.php EXIGE un
+            //    userid. Sans lui il affiche les notes de la personne
+            //    connectee, donc rien pour un compte de pilotage inscrit
+            //    nulle part. On passe donc par la liste des utilisateurs,
+            //    puis le profil de l'etudiant, section Rapports.
+            //  - par cours : rapport de l'evaluateur, depuis le cours.
+            ['label' => 'Notes par étudiant', 'icon' => 'chart-line',
+             'url' => '/admin/user.php'],
+            ['label' => 'Notes par cours', 'icon' => 'table-list',
+             'url' => '/course/management.php?view=courses'],
             ['label' => 'Rapports', 'icon' => 'chart-column',
              'url' => '/report/log/index.php', 'children' => [
                 ['label' => 'Journaux d\'activité', 'url' => '/report/log/index.php'],
@@ -400,12 +420,14 @@ function theme_urdfs_nav_tree_teacher(): array {
     $assignments = [];
     $quizzes = [];
     $grades = [];
+    $badges = [];
     foreach ($courses as $c) {
         $label = format_string($c->shortname ?: $c->fullname);
         $students[]    = ['label' => $label, 'url' => '/user/index.php?id=' . $c->id];
         $assignments[] = ['label' => $label, 'url' => '/mod/assign/index.php?id=' . $c->id];
         $quizzes[]     = ['label' => $label, 'url' => '/mod/quiz/index.php?id=' . $c->id];
         $grades[]      = ['label' => $label, 'url' => '/grade/report/grader/index.php?id=' . $c->id];
+        $badges[]      = ['label' => $label, 'url' => '/badges/index.php?type=2&id=' . $c->id];
     }
 
     $tree = [
@@ -423,8 +445,12 @@ function theme_urdfs_nav_tree_teacher(): array {
                      'url' => '/mod/assign/index.php?id=' . $courses[0]->id, 'children' => $assignments];
         $pedago[] = ['label' => 'Quiz', 'icon' => 'clipboard-question',
                      'url' => '/mod/quiz/index.php?id=' . $courses[0]->id, 'children' => $quizzes];
-        $pedago[] = ['label' => 'Notes', 'icon' => 'chart-line',
+        // Le carnet de notes est natif et vit DANS le cours : un lien par
+        // cours, comme pour les devoirs et les quiz.
+        $pedago[] = ['label' => 'Carnet de notes', 'icon' => 'chart-line',
                      'url' => '/grade/report/grader/index.php?id=' . $courses[0]->id, 'children' => $grades];
+        $pedago[] = ['label' => 'Badges', 'icon' => 'award',
+                     'url' => '/badges/index.php?type=2&id=' . $courses[0]->id, 'children' => $badges];
     }
     if ($pedago) {
         $tree[] = ['group' => 'Pédagogie', 'items' => $pedago];
@@ -476,6 +502,7 @@ function theme_urdfs_nav_tree_student(): array {
             ['label' => 'Mes cours', 'icon' => 'book', 'url' => '/my/courses.php'],
             ['label' => 'Calendrier', 'icon' => 'calendar-days', 'url' => '/calendar/view.php?view=month'],
             ['label' => 'Mes notes', 'icon' => 'chart-line', 'url' => '/grade/report/overview/index.php'],
+            ['label' => 'Mes badges', 'icon' => 'award', 'url' => '/badges/mybadges.php'],
         ]],
         ['group' => 'Communication', 'items' => [
             ['label' => 'Messages', 'icon' => 'comments', 'url' => '/message/index.php'],
