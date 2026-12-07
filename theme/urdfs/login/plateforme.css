@@ -1,0 +1,29 @@
+/*
+ * Connexion à la plateforme d'enseignement en ligne (Moodle, client urdfs-moodle).
+ * Complète login.css du thème urdfs-base.
+ */
+
+/* Nom de la plateforme : une seule ligne de texte, à la place de « URDFS HUB ». */
+.brand-name strong {
+  display: none;
+}
+
+.brand-name span {
+  max-width: 260px;
+  color: var(--primary);
+  font-size: 13px;
+  line-height: 1.35;
+  letter-spacing: 1px;
+}
+
+:root[data-theme="dark"] .brand-name span {
+  color: var(--primary-text);
+}
+
+@media (max-width: 640px) {
+  .brand-name span {
+    max-width: 170px;
+    font-size: 10px;
+    letter-spacing: 0.6px;
+  }
+}

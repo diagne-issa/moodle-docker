@@ -8,7 +8,7 @@
  *
  * Par defaut le script ne fait que LIRE.
  *
- * Lancement (depuis moodle-docker/) :
+ * Lancement (depuis integrations/moodle/) :
  *   cat scripts/verifier_role_technopedagogue.php | \
  *     docker compose exec -T -u www-data moodle php
  *

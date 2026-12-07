@@ -1,0 +1,55 @@
+/* ============================================
+   Composants propres à la documentation LMS,
+   en complément de custom.css (repris du Hub).
+   ============================================ */
+
+/* Pastilles d'état dans les tableaux */
+.badge {
+  display: inline-block;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.6;
+  white-space: nowrap;
+  border: 1px solid currentColor;
+}
+.badge.ok      { color: var(--urdfs-green); }
+.badge.no      { color: #dc2626; }
+.badge.wip     { color: #b45309; }
+.badge.neutral { color: var(--urdfs-blue); }
+
+[data-md-color-scheme="slate"] .badge.ok      { color: var(--urdfs-green-light); }
+[data-md-color-scheme="slate"] .badge.no      { color: #f87171; }
+[data-md-color-scheme="slate"] .badge.wip     { color: #fbbf24; }
+[data-md-color-scheme="slate"] .badge.neutral { color: #93c5fd; }
+
+/* Nuancier de la charte graphique */
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.8rem;
+  margin: 1rem 0 1.5rem;
+}
+.sw {
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.sw i {
+  display: block;
+  height: 56px;
+}
+.sw span {
+  display: block;
+  padding: 0.45rem 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.sw em {
+  display: block;
+  font-style: normal;
+  font-weight: 400;
+  font-family: var(--md-code-font-family);
+  color: var(--md-default-fg-color--light);
+}

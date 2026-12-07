@@ -1,107 +1,104 @@
 {{!
-    Surcharge URDFS du template core/loginform : carte de connexion propre.
-    On conserve tous les champs, jetons et le bloc javascript requis.
-}}
-<div class="loginform urdfs-login-card">
-    {{! URDFS : logo blanc dédié (lisible sur le fond bleu de la page). }}
-    <div class="urdfs-login-brand" role="img" aria-label="{{sitename}}"></div>
+    Surcharge URDFS du template core/loginform : contenu de la carte de
+    connexion, au balisage de la connexion du Hub (login.ftl du thème Keycloak
+    urdfs-base). La carte, l'en-tête et la présentation de la plateforme sont
+    dans la mise en page (templates/login.mustache).
 
-    <h1 class="urdfs-login-title">{{#str}}login{{/str}}</h1>
-    <p class="urdfs-login-subtitle">Bienvenue ! Connectez-vous à votre compte</p>
+    Tous les champs, jetons et scripts requis par Moodle sont conservés
+    (logintoken, anchor, rememberusername, reCAPTCHA, fournisseurs d'identité).
+}}
+<div class="loginform urdfs-loginform">
+    <div class="login-form-header">
+        <div class="login-icon">
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"></rect><circle cx="12" cy="16" r="1"></circle><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+        </div>
+        <div>
+            <h1>{{#str}}login_heading, theme_urdfs{{/str}}</h1>
+            <p>{{#str}}login_subtitle2, theme_urdfs{{/str}}</p>
+        </div>
+    </div>
 
     {{#maintenance}}
-        <div class="alert alert-danger login-maintenance">{{{maintenance}}}</div>
+        <div class="login-error" role="alert"><span>!</span><p>{{{maintenance}}}</p></div>
     {{/maintenance}}
     {{#error}}
-        <div class="alert alert-danger" id="loginerrormessage" role="alert">{{error}}</div>
+        <div class="login-error" id="loginerrormessage" role="alert"><span>!</span><p>{{error}}</p></div>
     {{/error}}
     {{#info}}
-        <div class="alert alert-info" id="logininfomessage" role="status">{{info}}</div>
+        <div class="login-notice" id="logininfomessage" role="status"><p>{{info}}</p></div>
     {{/info}}
 
     {{#showloginform}}
-        <form class="login-form" action="{{loginurl}}" method="post" id="login">
+        <form action="{{loginurl}}" method="post" id="login">
             <input id="anchor" type="hidden" name="anchor" value="">
             <script>document.getElementById('anchor').value = location.hash;</script>
             <input type="hidden" name="logintoken" value="{{logintoken}}">
 
-            <div class="login-form-username mb-3">
-                <label for="username" class="urdfs-field-label">
-                    {{^canloginbyemail}}{{#str}} username {{/str}}{{/canloginbyemail}}
-                    {{#canloginbyemail}}{{#str}} usernameemail {{/str}}{{/canloginbyemail}}
+            <div class="form-group">
+                <label for="username">
+                    {{^canloginbyemail}}{{#str}}username{{/str}}{{/canloginbyemail}}
+                    {{#canloginbyemail}}{{#str}}login_usernameemail, theme_urdfs{{/str}}{{/canloginbyemail}}
                 </label>
-                <input type="text" name="username" id="username" {{!
-                    !}}class="form-control form-control-lg" {{!
-                    !}}value="{{username}}" {{!
-                    !}}placeholder="{{^canloginbyemail}}{{#cleanstr}}username{{/cleanstr}}{{/canloginbyemail}}{{!
-                    !}}{{#canloginbyemail}}{{#cleanstr}}usernameemail{{/cleanstr}}{{/canloginbyemail}}" {{!
-                    !}}autocomplete="username">
+                <div class="input-wrapper">
+                    <svg class="input-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M20 21a8 8 0 0 0-16 0"></path><circle cx="12" cy="8" r="5"></circle></svg>
+                    <input type="text" name="username" id="username" value="{{username}}" autocomplete="username"
+                        placeholder="{{#cleanstr}}login_usernameplaceholder, theme_urdfs{{/cleanstr}}" required>
+                </div>
             </div>
 
-            <div class="login-form-password mb-3">
-                <label for="password" class="urdfs-field-label">{{#str}} password {{/str}}</label>
-                <input type="password" name="password" id="password" value="" {{!
-                    !}}class="form-control form-control-lg" {{!
-                    !}}placeholder="{{#cleanstr}}password{{/cleanstr}}" {{!
-                    !}}autocomplete="current-password">
+            <div class="form-group">
+                <div class="password-label-row">
+                    <label for="password">{{#str}}password{{/str}}</label>
+                    <a class="forgot-password" href="{{forgotpasswordurl}}">{{#str}}login_forgot, theme_urdfs{{/str}}</a>
+                </div>
+                <div class="input-wrapper">
+                    <svg class="input-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"></rect><circle cx="12" cy="16" r="1"></circle><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                    <input type="password" name="password" id="password" value="" autocomplete="current-password"
+                        placeholder="{{#cleanstr}}login_passwordplaceholder, theme_urdfs{{/cleanstr}}" required>
+                    <button class="password-toggle" id="urdfs-password-toggle" type="button"
+                        aria-label="{{#cleanstr}}login_showpassword, theme_urdfs{{/cleanstr}}" aria-controls="password" aria-pressed="false"
+                        data-show-label="{{#cleanstr}}login_showpassword, theme_urdfs{{/cleanstr}}"
+                        data-hide-label="{{#cleanstr}}login_hidepassword, theme_urdfs{{/cleanstr}}">
+                        <svg class="password-toggle-show" aria-hidden="true" focusable="false" viewBox="0 0 24 24" hidden><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        <svg class="password-toggle-hide" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M10.58 10.58a2 2 0 0 0 2.83 2.83"></path><path d="M16.68 16.68A10.94 10.94 0 0 1 12 18c-4.48 0-8.27-2.94-10-7a10.9 10.9 0 0 1 2.25-5.29"></path><path d="M8.53 5.09A10.94 10.94 0 0 1 12 4.5c4.48 0 8.27 2.94 10 7a10.84 10.84 0 0 1-1.58 2.75"></path><path d="m2 2 20 20"></path></svg>
+                    </button>
+                </div>
             </div>
 
             {{#recaptcha}}
-                <div class="login-form-recaptcha mb-3">{{{recaptcha}}}</div>
+                <div class="form-group">{{{recaptcha}}}</div>
             {{/recaptcha}}
 
-            <div class="urdfs-login-options mb-3">
-                <div class="form-check urdfs-remember mb-0">
-                    <input class="form-check-input" type="checkbox" name="rememberusername" id="rememberusername" value="1">
-                    <label class="form-check-label" for="rememberusername">Se souvenir de moi</label>
-                </div>
-                <a class="urdfs-forgot" href="{{forgotpasswordurl}}">{{#str}} forgotaccount {{/str}}</a>
-            </div>
+            <label class="remember-me" for="rememberusername">
+                <input type="checkbox" name="rememberusername" id="rememberusername" value="1" {{#rememberusername}}checked{{/rememberusername}}>
+                <span>{{#str}}rememberme, theme_urdfs{{/str}}</span>
+            </label>
 
-            <div class="login-form-submit mb-3">
-                <button class="btn btn-primary btn-lg w-100" type="submit" id="loginbtn">{{#str}}login{{/str}}</button>
-            </div>
+            <button class="login-submit" type="submit" id="loginbtn">
+                <svg class="login-submit-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><path d="m10 17 5-5-5-5"></path><path d="M15 12H3"></path></svg>
+                <span class="login-submit-label">{{#str}}login_button, theme_urdfs{{/str}}</span>
+            </button>
         </form>
     {{/showloginform}}
 
     {{#hasidentityproviders}}
-        <div class="login-divider"></div>
-        <div class="login-identityproviders">
-            <h2 class="login-heading h6 text-center">{{#str}} potentialidps, auth {{/str}}</h2>
+        <div class="social-login-separator"><span>{{#str}}login_or, theme_urdfs{{/str}}</span></div>
+        <div class="social-providers">
             {{#identityproviders}}
-                <a class="btn login-identityprovider-btn w-100 mt-3" href="{{url}}">
-                    {{#iconurl}}
-                        <img src="{{iconurl}}" alt="" width="24" height="24"/>
-                    {{/iconurl}}
-                    {{name}}
+                <a class="social-btn" href="{{url}}">
+                    {{#iconurl}}<img class="social-icon" src="{{iconurl}}" alt="" width="20" height="20">{{/iconurl}}
+                    <span>{{#str}}login_with, theme_urdfs, {{name}}{{/str}}</span>
                 </a>
             {{/identityproviders}}
         </div>
     {{/hasidentityproviders}}
 
-    {{#hasinstructions}}
-        <div class="login-divider"></div>
-        <div class="login-instructions {{#cansignup}}mb-3{{/cansignup}}">
-            <h2 class="login-heading h6">{{#str}}firsttime{{/str}}</h2>
-            {{{instructions}}}
-        </div>
-    {{/hasinstructions}}
-
     {{#cansignup}}
-        <div class="login-signup">
-            <a class="btn btn-secondary w-100" href="{{signupurl}}">{{#str}}startsignup{{/str}}</a>
+        <div class="registration-link">
+            <span>{{#str}}firsttime{{/str}}</span>
+            <a href="{{signupurl}}">{{#str}}startsignup{{/str}}</a>
         </div>
     {{/cansignup}}
-
-    {{! URDFS : accès anonyme et avis cookies retirés — connexion épurée. }}
-
-    {{#languagemenu}}
-        <div class="urdfs-login-footer">
-            <div class="login-languagemenu">
-                {{>core/action_menu}}
-            </div>
-        </div>
-    {{/languagemenu}}
 </div>
 {{#js}}
     {{^error}}
@@ -123,31 +120,34 @@
     {{/error}}
     require(['core/pending'], function(Pending) {
         const errorMessageDiv = document.getElementById('loginerrormessage');
-        const infoMessageDiv = document.getElementById('logininfomessage');
         const errorMessage = errorMessageDiv?.textContent.trim();
-        const infoMessage = infoMessageDiv?.textContent.trim();
-        if (errorMessage || infoMessage) {
+        if (errorMessage) {
             const pendingJS = new Pending('login-move-focus');
             const usernameField = document.getElementById('username');
             setTimeout(function() {
-                if (errorMessage && usernameField) {
+                if (usernameField) {
                     usernameField.focus();
-                }
-                if (errorMessage) {
-                    errorMessageDiv.innerHTML += "&nbsp;";
-                }
-                if (infoMessage) {
-                    infoMessageDiv.innerHTML += "&nbsp;";
                 }
                 pendingJS.resolve();
             }, 500);
         }
     });
-    {{#togglepassword}}
-        require(['core/togglesensitive'], function(ToggleSensitive) {
-            ToggleSensitive.init("password", {{smallscreensonly}});
+    {{! Œil du mot de passe (même comportement que login.js du Hub). }}
+    (function() {
+        const input = document.getElementById('password');
+        const toggle = document.getElementById('urdfs-password-toggle');
+        if (!input || !toggle) {
+            return;
+        }
+        toggle.addEventListener('click', function() {
+            const show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            toggle.setAttribute('aria-label', show ? toggle.dataset.hideLabel : toggle.dataset.showLabel);
+            toggle.setAttribute('aria-pressed', String(show));
+            toggle.querySelector('.password-toggle-show').toggleAttribute('hidden', !show);
+            toggle.querySelector('.password-toggle-hide').toggleAttribute('hidden', show);
         });
-    {{/togglepassword}}
+    })();
     require(['core_form/submit'], function(Submit) {
         Submit.init("loginbtn");
     });

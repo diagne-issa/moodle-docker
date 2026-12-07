@@ -1,0 +1,25 @@
+{{!
+    @template block_ai_chat/floatingbutton
+
+    Thème URDFS : bouton de l'assistant IA aux couleurs de l'université.
+    Icône de discussion (Font Awesome, comme le reste de Moodle) et libellé
+    « Assistant » (masqué sur mobile). L'identifiant
+    ai_chat_button est conservé : le JavaScript du bloc s'y accroche.
+
+    Example context (json):
+    {
+        "title":"AI Companion",
+        "arialabel":"Open AI Companion",
+        "contextid": 1
+    }
+}}
+<button type="button" title="{{#str}}aichat_title, theme_urdfs{{/str}}" class="btn urdfs-aichat-btn" id="ai_chat_button"
+    aria-haspopup="dialog" aria-expanded="false" aria-label="{{#str}}aichat_open, theme_urdfs{{/str}}">
+    <i class="icon fa fa-comments fa-fw urdfs-aichat-ico" aria-hidden="true"></i>
+    <span class="urdfs-aichat-label">{{#str}}aichat_label, theme_urdfs{{/str}}</span>
+</button>
+{{#js}}
+    require(['block_ai_chat/modal_init'], function(ModalInit) {
+        ModalInit.init({{contextid}});
+    });
+{{/js}}

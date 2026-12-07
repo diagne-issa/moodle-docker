@@ -1,155 +1,51 @@
-# LMS Platform — Moodle Docker
+# Moodle URDFS
 
-Instance Moodle conteneurisée pour le développement interne.
+Plateforme d'apprentissage de l'Université Rose Dieng France-Sénégal : Moodle 5.1,
+thème URDFS, plugin `local_urdfs` (relevé de notes, emploi du temps, volumes horaires).
 
-## Stack technique
+Ce projet est **autonome** : il ne dépend pas du Hub. Proxy HTTPS, base de données,
+cache et tâches planifiées tournent dans ses propres conteneurs ; tous les réglages
+sont dans un seul fichier `.env`.
 
-| Composant       | Version / Image                                                                                     |
-|-----------------|-----------------------------------------------------------------------------------------------------|
-| Moodle          | 5.1 (branche `MOODLE_501_STABLE`)                                                                  |
-| PHP             | 8.3 sur Debian Bookworm                                                                            |
-| Serveur web     | Apache (via [`moodlehq/moodle-php-apache`](https://hub.docker.com/r/moodlehq/moodle-php-apache))   |
-| Base de données | PostgreSQL 17                                                                                       |
-
-## Architecture
-
-```
-moodle-docker/
-├── .env.example          # Variables d'environnement (template)
-├── .gitignore
-├── docker-compose.yml    # Orchestration des 3 services
-├── Dockerfile            # Image custom Moodle
-├── php.ini               # Config PHP personnalisée
-└── README.md
-```
-
-Trois services Docker :
-
-- **postgres** — base de données PostgreSQL, persistée via un volume nommé
-- **moodle** — serveur Apache/PHP servant Moodle sur le port 8080
-- **moodle-cron** — même image, exécute le cron Moodle toutes les 60 secondes (pas d'Apache)
-
-## Prérequis
-
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) installé et lancé
-- [Git](https://git-scm.com/downloads)
-- Accès au dépôt GitHub du projet
-
-## Récupérer le projet
-
-Commence par **forker** le dépôt sur ton compte GitHub. Ça te permet de travailler sur ta propre copie, de créer des branches et d'ouvrir des pull requests sans toucher au dépôt principal.
-
-1. Sur GitHub, ouvre le dépôt du projet et clique sur **Fork** (en haut à droite)
-2. Clone ensuite **ton fork** (remplace `TON_USERNAME`) :
+## Démarrer
 
 ```bash
-git clone https://github.com/TON_USERNAME/moodle-docker.git
-cd moodle-docker
+cp .env.example .env        # puis compléter : mots de passe, adresse, SMTP
+docker compose build        # construit l'image Moodle (10 à 20 min la première fois)
 ```
 
-## Configuration
+Ensuite, **une** des deux voies :
 
-Copie le fichier d'environnement et modifie les mots de passe :
+| Voie | Commande | Résultat |
+|---|---|---|
+| Reprendre la plateforme existante | `./scripts/migrer-depuis-hub.sh` (depuis le poste qui fait tourner le Hub) ou `./scripts/restauration.sh <base.dump> <fichiers.tar.gz> <ancienne_url>` | Comptes, cours, notes, réglages repris, adresse remplacée |
+| Plateforme vide | `./scripts/install.sh` | Moodle installé et configuré URDFS (maquette, rôles, volumes), sans comptes ni contenus |
 
-**Mac / Linux :**
+Le guide complet, du serveur nu à la mise en ligne : [DEPLOIEMENT.md](DEPLOIEMENT.md).
+
+## Au quotidien
 
 ```bash
-cp .env.example .env
+docker compose ps                         # état des services
+docker compose logs -f moodle             # journal de Moodle
+./scripts/sauvegarde.sh                   # sauvegarde base + fichiers
+docker compose exec -u www-data moodle php /var/www/html/admin/cli/purge_caches.php
 ```
 
-**Windows (PowerShell) :**
+## Contenu
 
-```powershell
-Copy-Item .env.example .env
-```
+| Dossier | Rôle |
+|---|---|
+| `Dockerfile`, `php.ini`, `config.php` | Image Moodle 5.1.6 et ses plugins (version figée) |
+| `docker-compose.yml` | Proxy HTTPS (Traefik + Let's Encrypt), Moodle, cron, PostgreSQL 17, Redis ; options Jobe, Ollama, ClamAV |
+| `theme/urdfs/` | Thème URDFS (interface FR/EN, espaces par profil, vitrine publique) |
+| `plugins/local_urdfs`, `plugins/auth_urdfs` | Outils URDFS ; connexion par le Hub (facultative) |
+| `scripts/` | Installation, migration, sauvegarde, restauration, réglages |
+| `docs/` | Documentation détaillée (site MkDocs) |
+| `reference/keycloak-login/` | Thème de la page de connexion du Hub, modèle pour celle de Moodle |
 
-Ouvre `.env` et remplace les valeurs `replace_with_...` par des mots de passe sécurisés. Le mot de passe PostgreSQL doit être identique dans `POSTGRES_PASSWORD` et `MOODLE_DB_PASSWORD`.
+## Connexion
 
-## Lancement
-
-Construire l'image et démarrer les services :
-
-```bash
-docker compose up -d --build
-```
-
-Le premier lancement prend quelques minutes (téléchargement des images, clone de Moodle, installation des dépendances Composer).
-
-Vérifier que tout tourne :
-
-```bash
-docker compose ps
-```
-
-Les trois conteneurs (`lms-postgres`, `lms-moodle`, `lms-moodle-cron`) doivent être en état `running` ou `healthy`.
-
-## Installation de Moodle
-
-Au premier lancement, Moodle n'est pas encore installé. L'installation se fait via l'interface web pour le moment.
-
-1. Ouvrir **http://localhost:8080** dans le navigateur
-2. Suivre l'assistant d'installation
-3. Quand il demande la configuration de la base de données, utiliser ces valeurs (celles de ton `.env`) :
-
-| Champ              | Valeur                              |
-|--------------------|-------------------------------------|
-| Type de base       | PostgreSQL                          |
-| Hôte               | `postgres`                          |
-| Port               | `5432`                              |
-| Nom de la base     | la valeur de `MOODLE_DB_NAME`       |
-| Utilisateur        | la valeur de `MOODLE_DB_USER`       |
-| Mot de passe       | la valeur de `MOODLE_DB_PASSWORD`   |
-| Socket Unix        | *(laisser vide)*                    |
-
-L'installation crée les tables et le fichier `config.php`. Ça prend 2-3 minutes.
-
-## Commandes courantes
-
-**Voir les logs :**
-
-```bash
-# Tous les services
-docker compose logs -f
-
-# Un service spécifique
-docker compose logs -f moodle
-docker compose logs -f moodle-cron
-```
-
-**Arrêter les services :**
-
-```bash
-docker compose down
-```
-
-**Tout supprimer et repartir de zéro** (base de données et fichiers Moodle inclus) :
-
-```bash
-docker compose down -v
-```
-
-**Ouvrir un shell dans le conteneur Moodle :**
-
-```bash
-docker compose exec moodle bash
-```
-
-**Vider le cache Moodle :**
-
-```bash
-docker compose exec -u www-data moodle php admin/cli/purge_caches.php
-```
-
-## Dépannage
-
-**Le conteneur `moodle` ne démarre pas :**
-Vérifier que Docker Desktop est lancé et que le port 8080 n'est pas déjà utilisé par une autre application.
-
-**Erreur de connexion à la base de données :**
-Vérifier que les mots de passe dans `.env` sont identiques entre `POSTGRES_PASSWORD` et `MOODLE_DB_PASSWORD`, et que le conteneur `lms-postgres` est `healthy` (`docker compose ps`).
-
-**Le cron ne tourne pas :**
-Vérifier les logs avec `docker compose logs -f moodle-cron`. Le service attend que `moodle` et `postgres` soient prêts avant de démarrer.
-
-
-## Tocken : 8350a009ca6f596bd131451534d2b7cd
+Sans Keycloak (`MOODLE_OIDC_ISSUER_URL` vide), on se connecte par la page de Moodle.
+Les comptes repris du Hub définissent leur mot de passe par « Mot de passe oublié » :
+le serveur e-mail (`MOODLE_SMTP_HOSTS`) doit être configuré.

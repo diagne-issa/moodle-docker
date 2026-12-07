@@ -1,80 +1,56 @@
 #!/usr/bin/env bash
 #
-# Restauration de la plateforme LMS URDFS à partir d'une sauvegarde.
+# Restaure une sauvegarde (base + fichiers) produite par sauvegarde.sh ou
+# migrer-depuis-hub.sh. REMPLACE la base et les fichiers actuels.
 #
-# ATTENTION : cette opération ÉCRASE la base et les fichiers actuels.
-# Elle demande donc une confirmation explicite.
+#   ./scripts/restauration.sh <moodle_db_XXX.dump> <moodle_data_XXX.tar.gz> [ancienne_url]
 #
-# Usage :
-#   ./scripts/restauration.sh urdfs_db_2026-09-04_08-00-00.sql.gz \
-#                             urdfs_moodledata_2026-09-04_08-00-00.tar.gz
-#
-# Les deux fichiers doivent porter le MÊME horodatage : la base et les
-# fichiers forment un tout cohérent.
-
+# ancienne_url : si la sauvegarde vient d'une autre adresse (ex.
+# https://moodle.urdfs.dev), elle est remplacée par MOODLE_URL dans toute la base.
 set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/_commun.sh"
 
-BACKUP_DIR="${URDFS_BACKUP_DIR:-$HOME/sauvegardes-urdfs}"
-PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-cd "$PROJECT_DIR"
-
-if [ $# -ne 2 ]; then
-  echo "Usage : $0 <archive_base.sql.gz> <archive_moodledata.tar.gz>" >&2
-  echo >&2
-  echo "Sauvegardes disponibles dans $BACKUP_DIR :" >&2
-  ls -1 "$BACKUP_DIR" 2>/dev/null | sed 's/^/  /' >&2 || echo "  (aucune)" >&2
+if [ $# -lt 2 ]; then
+  echo "Usage : $0 <base.dump> <moodledata.tar.gz> [ancienne_url]" >&2
+  ls -1 "$BACKUP_DIR" 2>/dev/null | sed 's/^/  /' >&2 || true
   exit 1
 fi
+DB_ARCHIVE="$1"; DATA_ARCHIVE="$2"; OLD_URL="${3:-}"
+for f in "$DB_ARCHIVE" "$DATA_ARCHIVE"; do [ -f "$f" ] || { echo "ERREUR : $f introuvable." >&2; exit 1; }; done
 
-DB_ARCHIVE="$1"
-DATA_ARCHIVE="$2"
-[ -f "$DB_ARCHIVE" ]   || DB_ARCHIVE="$BACKUP_DIR/$1"
-[ -f "$DATA_ARCHIVE" ] || DATA_ARCHIVE="$BACKUP_DIR/$2"
+echo "La base et les fichiers actuels de $MOODLE_URL vont être REMPLACÉS."
+if [ -z "${URDFS_OUI:-}" ]; then
+  read -r -p "Continuer ? Tapez « oui » : " REP
+  [ "$REP" = "oui" ] || { echo "Annulé."; exit 1; }
+fi
 
-for f in "$DB_ARCHIVE" "$DATA_ARCHIVE"; do
-  if [ ! -f "$f" ]; then
-    echo "ERREUR : fichier introuvable : $f" >&2
-    exit 1
-  fi
+docker compose up -d db redis
+for _ in $(seq 1 60); do
+  docker compose exec -T db pg_isready -U "$MOODLE_DB_USER" -d "$MOODLE_DB_NAME" >/dev/null 2>&1 && break; sleep 2
 done
+docker compose stop cron moodle >/dev/null 2>&1 || true
 
-# Tolérant aux fins de ligne Windows (CRLF) dans .env.
-set -a
-# shellcheck disable=SC1090
-source <(sed 's/\r$//' .env)
-set +a
+echo "1/4 Base de données"
+docker compose exec -T db psql -q -U "$MOODLE_DB_USER" -d postgres \
+  -c "DROP DATABASE IF EXISTS \"$MOODLE_DB_NAME\" WITH (FORCE);" -c "CREATE DATABASE \"$MOODLE_DB_NAME\";"
+docker compose exec -T db pg_restore -U "$MOODLE_DB_USER" -d "$MOODLE_DB_NAME" --no-owner --no-privileges \
+  --exit-on-error < "$DB_ARCHIVE"
 
-echo "Vous allez ÉCRASER la plateforme actuelle avec :"
-echo "  base       : $(basename "$DB_ARCHIVE")"
-echo "  fichiers   : $(basename "$DATA_ARCHIVE")"
-echo
-read -r -p "Taper RESTAURER en majuscules pour confirmer : " reponse
-if [ "$reponse" != "RESTAURER" ]; then
-  echo "Annulé."
-  exit 1
+echo "2/4 Fichiers (moodledata)"
+docker compose run --rm --no-deps -T --entrypoint sh moodle -c \
+  'find /var/www/moodledata -mindepth 1 -delete && tar -xzf - -C /var/www && chown -R www-data:www-data /var/www/moodledata' \
+  < "$DATA_ARCHIVE"
+
+echo "3/4 Démarrage"
+docker compose up -d
+attendre_moodle
+
+if [ -n "$OLD_URL" ] && [ "$OLD_URL" != "$MOODLE_URL" ]; then
+  echo "4/4 Adresse : $OLD_URL -> $MOODLE_URL"
+  moodle_php /var/www/html/public/admin/tool/replace/cli/replace.php \
+    --search="$OLD_URL" --replace="$MOODLE_URL" --shorten --non-interactive >/dev/null
+else
+  echo "4/4 Adresse inchangée"
 fi
-
-VOLUME_NAME="$(basename "$PROJECT_DIR")_moodledata"
-
-echo "[1/4] Arrêt des services applicatifs..."
-docker compose stop moodle moodle-cron
-
-echo "[2/4] Restauration de la base..."
-gunzip -c "$DB_ARCHIVE" \
-  | docker compose exec -T postgres psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" > /dev/null
-
-echo "[3/4] Restauration des fichiers moodledata..."
-docker run --rm \
-  -v "${VOLUME_NAME}:/data" \
-  -v "$(dirname "$DATA_ARCHIVE"):/sauvegarde:ro" \
-  alpine:3 \
-  sh -c "rm -rf /data/* /data/..?* 2>/dev/null; tar xzf /sauvegarde/$(basename "$DATA_ARCHIVE") -C /data"
-
-echo "[4/4] Redémarrage et purge des caches..."
-docker compose start moodle moodle-cron
-sleep 8
-docker compose exec -u www-data -w /var/www/html/public moodle \
-  php ../admin/cli/purge_caches.php
-
-echo
-echo "Restauration terminée. Vérifiez la connexion sur $MOODLE_WWWROOT"
+moodle_php /var/www/html/admin/cli/purge_caches.php
+echo "Restauration terminée : $MOODLE_URL"

@@ -13,7 +13,7 @@
  *
  * Par defaut le script ne fait que LIRE.
  *
- * Lancement (depuis moodle-docker/), COURS = identifiant du cours,
+ * Lancement (depuis integrations/moodle/), COURS = identifiant du cours,
  * celui qui figure dans l'adresse ( /course/view.php?id=7 ) :
  *   cat scripts/verifier_cours.php | \
  *     docker compose exec -T -e COURS=7 -u www-data moodle php
@@ -75,8 +75,8 @@ $cat = $DB->get_record('course_categories', ['id' => $course->category], 'id, na
 if ($cat && (int) $cat->visible === 0) {
     $problemes++;
     echo "   ! la categorie d'accueil « $cat->name » ($cat->idnumber) est masquee.\n";
-    echo "     C'est elle qui masque le cours. Rouvrir la formation dans\n";
-    echo "     scripts/setup_offre_formation.php, variable \$masquees.\n";
+    echo "     C'est elle qui masque le cours. La rendre visible dans\n";
+    echo "     Cours > Gestion des cours et categories.\n";
 } else if ($cat) {
     echo "   - categorie d'accueil : $cat->name, visible.\n";
 }

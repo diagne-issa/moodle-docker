@@ -24,11 +24,11 @@
 }}
 <nav class="navbar fixed-top navbar-light bg-white navbar-expand urdfs-navbar" aria-label="{{#str}}sitemenubar, admin{{/str}}">
     <div class="container-fluid">
-        <button class="btn urdfs-burger d-md-none px-2 border-0" id="urdfs-burger" type="button" aria-label="Ouvrir le menu">
+        <button class="btn urdfs-burger d-md-none px-2 border-0" id="urdfs-burger" type="button" aria-label="{{#str}}openmenu, theme_urdfs{{/str}}">
             <i class="fa-solid fa-bars" aria-hidden="true"></i>
         </button>
 
-        <a href="{{{ config.homeurl }}}" class="navbar-brand d-none d-md-flex align-items-center m-0 me-4 p-0 aabtn">
+        <a href="{{{ config.wwwroot }}}/?redirect=0" class="navbar-brand d-none d-md-flex align-items-center m-0 me-4 p-0 aabtn">
             {{# output.should_display_navbar_logo }}
                 <img src="{{output.get_compact_logo_url}}" class="logo me-1" alt="{{sitename}}">
             {{/ output.should_display_navbar_logo }}
@@ -60,6 +60,7 @@
                 <div class="divider border-start h-75 align-self-center mx-1"></div>
             {{/langmenu}}
             {{{ output.navbar_plugin_output }}}
+            {{{ output.urdfs_theme_toggle }}}
             <div class="d-flex align-items-stretch usermenu-container" data-region="usermenu">
                 {{#usermenu}}
                     {{> core/user_menu }}

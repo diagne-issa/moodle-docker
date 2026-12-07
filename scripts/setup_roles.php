@@ -5,7 +5,7 @@
  * Cree/met a jour le role "Technopedagogue" et durcit le role Enseignant.
  * Idempotent : peut etre relance sans effet de bord.
  *
- * Lancement (depuis moodle-docker/) :
+ * Lancement (depuis integrations/moodle/) :
  *   cat scripts/setup_roles.php | docker compose exec -T -u www-data moodle php
  *
  * @package   local_urdfs
@@ -266,9 +266,10 @@ foreach ($contenu as $cap) {
 }
 echo "Edition de cours et banque de questions autorisees.\n";
 
-// --- Matrice d'attribution : QUE enseignant / non-editeur / etudiant
+// --- Matrice d'attribution : QUE enseignant / non-editeur / tuteur / etudiant
 // (empeche le technopedagogue d'attribuer Manager ou Admin => pas d'escalade)
-$targets = ['editingteacher', 'teacher', 'student'];
+// tuteur : cree par theme/urdfs/cli/create_role_tuteur.php, ignore s'il n'existe pas.
+$targets = ['editingteacher', 'teacher', 'tuteur', 'student'];
 // On repart d'une matrice propre pour ce role.
 $DB->delete_records('role_allow_assign', ['roleid' => $roleid]);
 foreach ($targets as $tsn) {

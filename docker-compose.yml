@@ -1,59 +1,118 @@
+# =============================================================================
+# Moodle URDFS : plateforme autonome (hors du Hub).
+#
+# Tout ce dont Moodle a besoin tourne ici : proxy HTTPS, base de données,
+# cache, cron. Aucune dépendance au Hub (ni Traefik, ni PostgreSQL, ni réseau
+# partagé, ni .env racine). Les réglages viennent du seul fichier .env de ce
+# dossier (voir .env.example).
+#
+#   Services toujours lancés : proxy, moodle, cron, db, redis
+#   Profils optionnels (COMPOSE_PROFILES dans .env, séparés par des virgules) :
+#     coderunner : serveur Jobe (exercices de programmation corrigés)
+#     ia         : IA locale Ollama (≈ 2 Go de mémoire)
+#     antivirus  : ClamAV sur les fichiers déposés (≈ 1,2 Go de mémoire)
+#
+#   docker compose up -d
+#   docker compose ps
+#   docker compose logs -f moodle
+# =============================================================================
+name: urdfs-moodle
+
+x-moodle-env: &moodle-env
+  MOODLE_DB_TYPE: pgsql
+  MOODLE_DB_HOST: db
+  MOODLE_DB_NAME: ${MOODLE_DB_NAME:-moodle}
+  MOODLE_DB_USER: ${MOODLE_DB_USER:-moodle}
+  MOODLE_DB_PASSWORD: ${MOODLE_DB_PASSWORD:?Renseigner MOODLE_DB_PASSWORD dans .env}
+  MOODLE_WWWROOT: ${MOODLE_URL:?Renseigner MOODLE_URL dans .env (ex. https://lms.urdfs.sn)}
+  MOODLE_DATA_ROOT: /var/www/moodledata
+  MOODLE_SITE_NAME: ${MOODLE_SITE_NAME:-Université Rose Dieng France-Sénégal}
+  MOODLE_SMTP_HOSTS: ${MOODLE_SMTP_HOSTS:-}
+  MOODLE_REDIS_HOST: redis
+  URDFS_CA_BUNDLE: ${URDFS_CA_BUNDLE:-}
+  # Connexion par Keycloak (Hub), facultative : voir theme/urdfs/cli/setup_sso.php.
+  MOODLE_OIDC_ISSUER_URL: ${MOODLE_OIDC_ISSUER_URL:-}
+  MOODLE_OIDC_CLIENT_ID: ${MOODLE_OIDC_CLIENT_ID:-urdfs-moodle}
+  MOODLE_OIDC_CLIENT_SECRET: ${MOODLE_OIDC_CLIENT_SECRET:-}
+  MOODLE_OLLAMA_HOST: ollama
+
+x-moodle-volumes: &moodle-volumes
+  - moodledata:/var/www/moodledata
+  - ./config.php:/var/www/html/config.php:ro
+  - ./theme/urdfs:/var/www/html/public/theme/urdfs
+  - ./plugins/auth_urdfs:/var/www/html/public/auth/urdfs
+  - ./plugins/local_urdfs:/var/www/html/public/local/urdfs
+  - ./docker/urdfs-ca.ini:/usr/local/etc/php/conf.d/zz-urdfs-ca.ini:ro
+  # Scripts d'administration (php /opt/urdfs-scripts/<script>.php).
+  - ./scripts:/opt/urdfs-scripts:ro
+
 services:
-  postgres:
-    image: postgres:17
-    container_name: lms-postgres
+  # ---------------------------------------------------------------------------
+  # Proxy HTTPS. Certificat Let's Encrypt automatique pour MOODLE_DOMAIN (il
+  # faut que le nom pointe vers ce serveur et que les ports 80 et 443 soient
+  # ouverts). En local (moodle.localhost), Let's Encrypt échoue et Traefik sert
+  # son certificat de test : le navigateur affiche un avertissement, normal.
+  # ---------------------------------------------------------------------------
+  proxy:
+    image: traefik:v3.7.16
+    container_name: urdfs-moodle-proxy
     restart: unless-stopped
-    environment:
-      POSTGRES_DB: ${POSTGRES_DB}
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    command:
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false
+      - --providers.docker.network=urdfs-moodle
+      # Ne lire que les conteneurs de CETTE plateforme : sur une machine qui fait
+      # aussi tourner le Hub (autre Traefik), les routeurs ne se mélangent pas.
+      - --providers.docker.constraints=Label(`urdfs.plateforme`,`moodle`)
+      - --entrypoints.web.address=:80
+      - --entrypoints.websecure.address=:443
+      - --entrypoints.web.http.redirections.entrypoint.to=websecure
+      - --entrypoints.web.http.redirections.entrypoint.scheme=https
+      - --certificatesresolvers.letsencrypt.acme.email=${ACME_EMAIL:-}
+      - --certificatesresolvers.letsencrypt.acme.storage=/letsencrypt/acme.json
+      - --certificatesresolvers.letsencrypt.acme.httpchallenge.entrypoint=web
+      - --api.dashboard=false
+      - --log.level=WARN
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - letsencrypt:/letsencrypt
     networks:
-      - lms-network
+      - urdfs-moodle
 
   moodle:
     build:
       context: .
-      dockerfile: Dockerfile
       args:
-        MOODLE_BRANCH: ${MOODLE_BRANCH}
-    image: lms-moodle:local
-    container_name: lms-moodle
+        MOODLE_BRANCH: ${MOODLE_BRANCH:-v5.1.6}
+    image: urdfs-moodle:${MOODLE_BRANCH:-v5.1.6}
+    container_name: urdfs-moodle
     restart: unless-stopped
-    ports:
-      - "8090:80"
-    environment:
-      MOODLE_DB_TYPE: ${MOODLE_DB_TYPE}
-      MOODLE_DB_HOST: ${MOODLE_DB_HOST}
-      MOODLE_DB_NAME: ${MOODLE_DB_NAME}
-      MOODLE_DB_USER: ${MOODLE_DB_USER}
-      MOODLE_DB_PASSWORD: ${MOODLE_DB_PASSWORD}
-      MOODLE_WWWROOT: ${MOODLE_WWWROOT}
-      MOODLE_INTERNAL_URL: ${MOODLE_INTERNAL_URL}
-      MOODLE_DATA_ROOT: ${MOODLE_DATA_ROOT}
-      MOODLE_SITE_NAME: ${MOODLE_SITE_NAME}
-      MOODLE_ADMIN_USER: ${MOODLE_ADMIN_USER}
-      MOODLE_ADMIN_PASSWORD: ${MOODLE_ADMIN_PASSWORD}
-      MOODLE_ADMIN_EMAIL: ${MOODLE_ADMIN_EMAIL}
-    volumes:
-      - moodledata:/var/www/moodledata
-      - ./config.php:/var/www/html/config.php
-      - ./theme/urdfs:/var/www/html/public/theme/urdfs
+    environment: *moodle-env
+    volumes: *moodle-volumes
+    labels:
+      - traefik.enable=true
+      - urdfs.plateforme=moodle
+      # Noms « urdfs-moodle » : distincts du routeur « moodle » du Hub.
+      - traefik.http.routers.urdfs-moodle.rule=Host(`${MOODLE_DOMAIN:?Renseigner MOODLE_DOMAIN dans .env}`)
+      - traefik.http.routers.urdfs-moodle.entrypoints=websecure
+      - traefik.http.routers.urdfs-moodle.tls=true
+      - traefik.http.routers.urdfs-moodle.tls.certresolver=letsencrypt
+      - traefik.http.services.urdfs-moodle.loadbalancer.server.port=80
     depends_on:
-      postgres:
+      db:
         condition: service_healthy
+      redis:
+        condition: service_started
     networks:
-      - lms-network
+      - urdfs-moodle
 
-  moodle-cron:
-    image: lms-moodle:local
-    container_name: lms-moodle-cron
+  # Tâches planifiées de Moodle (notifications, rappels, sauvegardes de cours…).
+  cron:
+    image: urdfs-moodle:${MOODLE_BRANCH:-v5.1.6}
+    container_name: urdfs-moodle-cron
     restart: unless-stopped
     entrypoint: []
     command: >
@@ -61,31 +120,93 @@ services:
       su www-data -s /bin/sh -c 'php /var/www/html/admin/cli/cron.php';
       sleep 60;
       done"
-    environment:
-      MOODLE_DB_TYPE: ${MOODLE_DB_TYPE}
-      MOODLE_DB_HOST: ${MOODLE_DB_HOST}
-      MOODLE_DB_NAME: ${MOODLE_DB_NAME}
-      MOODLE_DB_USER: ${MOODLE_DB_USER}
-      MOODLE_DB_PASSWORD: ${MOODLE_DB_PASSWORD}
-      MOODLE_WWWROOT: ${MOODLE_WWWROOT}
-      MOODLE_INTERNAL_URL: ${MOODLE_INTERNAL_URL}
-      MOODLE_DATA_ROOT: ${MOODLE_DATA_ROOT}
-    volumes:
-      - moodledata:/var/www/moodledata
-      - ./config.php:/var/www/html/config.php
-      - ./theme/urdfs:/var/www/html/public/theme/urdfs
+    environment: *moodle-env
+    volumes: *moodle-volumes
     depends_on:
-      postgres:
-        condition: service_healthy
       moodle:
         condition: service_started
     networks:
-      - lms-network
+      - urdfs-moodle
+
+  db:
+    image: postgres:17
+    container_name: urdfs-moodle-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${MOODLE_DB_NAME:-moodle}
+      POSTGRES_USER: ${MOODLE_DB_USER:-moodle}
+      POSTGRES_PASSWORD: ${MOODLE_DB_PASSWORD:?Renseigner MOODLE_DB_PASSWORD dans .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    networks:
+      - urdfs-moodle
+
+  # Cache et sessions (mémoire seulement : rien à sauvegarder).
+  redis:
+    image: redis:7.4-alpine
+    container_name: urdfs-moodle-redis
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
+    networks:
+      urdfs-moodle:
+        aliases: [lms-redis]
+
+  # Exécute le code des étudiants (questions CodeRunner), isolé de Moodle.
+  jobe:
+    image: trampgeek/jobeinabox:latest
+    container_name: urdfs-moodle-jobe
+    restart: unless-stopped
+    profiles: ["coderunner"]
+    networks:
+      urdfs-moodle:
+        # « lms-jobe » : nom déjà enregistré dans les réglages de CodeRunner.
+        aliases: [lms-jobe]
+
+  # IA locale : les textes des étudiants restent sur nos serveurs. Modèle à
+  # télécharger une fois : docker exec urdfs-moodle-ollama ollama pull qwen2.5:1.5b
+  ollama:
+    image: ollama/ollama:latest
+    container_name: urdfs-moodle-ollama
+    restart: unless-stopped
+    profiles: ["ia"]
+    mem_limit: 1800m
+    environment:
+      OLLAMA_KEEP_ALIVE: 5m
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "1"
+    volumes:
+      - ollama_models:/root/.ollama
+    networks:
+      urdfs-moodle:
+        aliases: [lms-ollama]
+
+  clamav:
+    image: clamav/clamav:stable
+    container_name: urdfs-moodle-clamav
+    restart: unless-stopped
+    profiles: ["antivirus"]
+    volumes:
+      - clamav_db:/var/lib/clamav
+    networks:
+      - urdfs-moodle
 
 volumes:
-  postgres_data:
   moodledata:
+  pgdata:
+  letsencrypt:
+  ollama_models:
+  clamav_db:
 
 networks:
-  lms-network:
-    driver: bridge
+  # Réseau propre à Moodle, à plage fixe : Moodle bloque les adresses privées
+  # et n'autorise que cette plage (scripts/reseau_interne.php).
+  urdfs-moodle:
+    name: urdfs-moodle
+    ipam:
+      config:
+        - subnet: ${MOODLE_SUBNET:-172.31.250.0/24}

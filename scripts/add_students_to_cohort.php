@@ -6,7 +6,7 @@
  * pas deja membres. L'ajout a la cohorte declenche l'inscription automatique
  * dans les cours branches sur cette cohorte (synchronisation).
  *
- * Idempotent. Lancement (depuis moodle-docker/) :
+ * Idempotent. Lancement (depuis integrations/moodle/) :
  *   cat scripts/add_students_to_cohort.php | docker compose exec -T -u www-data moodle php
  *
  * @package   local_urdfs
@@ -24,7 +24,7 @@ $email_pattern   = '%@urdfs.edu.sn'; // <-- domaine des etudiants
 
 $cohort = $DB->get_record('cohort', ['idnumber' => $classe_idnumber]);
 if (!$cohort) {
-    echo "Cohorte '$classe_idnumber' introuvable. Lance d'abord setup_pilote_dataia.php.\n";
+    echo "Cohorte '$classe_idnumber' introuvable. Cree-la d'abord (Classes / Cohortes, contexte Systeme).\n";
     exit(1);
 }
 

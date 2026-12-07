@@ -45,7 +45,476 @@ class core_renderer extends \theme_boost\output\core_renderer {
         // Fonts : la plateforme ne dépend plus d'un CDN pour ses polices.
         // Le favicon est fourni par le thème (voir favicon() ci-dessous).
         // (Mode sombre désactivé pour le moment, on y reviendra.)
+
+        // Barres d'onglets (« Général, Utilisateurs, Cours… ») : Moodle range
+        // dans « Plus » les onglets qui ne tiennent pas sur une ligne, mais il
+        // mesure leur largeur dès l'affichage, avant que nos polices
+        // auto-hébergées soient chargées. Le texte s'élargit ensuite, le
+        // dernier onglet passe à la ligne et déborde sur le titre de la page.
+        // Une fois les polices prêtes (et à la fin du chargement), on relance
+        // la mesure : Moodle la refait sur l'événement « resize ».
+        $output .= '<script>(function(){'
+            . 'function remesure(){window.dispatchEvent(new Event("resize"));}'
+            . 'if(document.fonts&&document.fonts.ready){document.fonts.ready.then(remesure);}'
+            . 'window.addEventListener("load",remesure);'
+            . '})();</script>';
+
+        // Mode clair / sombre des pages publiques (visiteur non connecté),
+        // même logique que la page de connexion Keycloak (urdfs-base/theme.js) :
+        // cookie « urdfs_theme » partagé sur le domaine (urdfs.dev, urdfs.sn),
+        // puis préférence locale, puis réglage du système. Appliqué dans le
+        // <head> pour éviter un éclair blanc. Les pages internes restent en
+        // clair tant que leur mode sombre n'est pas terminé.
+        if ($this->urdfs_public_theme_enabled()) {
+            $output .= '<script>(function(){'
+                . 'var K="urdfs-hub.theme",C="urdfs_theme",h=location.hostname.toLowerCase(),'
+                . 'D=["urdfs.dev","urdfs.sn"].filter(function(v){return h===v||h.slice(-v.length-1)==="."+v;})[0];'
+                . 'function shared(){if(!D)return;var m=document.cookie.match(/(?:^|; )urdfs_theme=(dark|light)/);return m?m[1]:undefined;}'
+                . 'function stored(){try{var v=localStorage.getItem(K);return v==="dark"||v==="light"?v:undefined;}catch(e){}}'
+                . 'function apply(t){var r=document.documentElement;r.classList.toggle("urdfs-dark",t==="dark");r.dataset.theme=t;'
+                . 'var b=document.getElementById("urdfs-theme-toggle");if(b){var l=t==="dark"?b.dataset.lightLabel:b.dataset.darkLabel;'
+                . 'b.setAttribute("aria-label",l);b.title=l;}}'
+                . 'apply(shared()||stored()||(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));'
+                . 'document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#urdfs-theme-toggle");if(!b)return;'
+                . 'var n=document.documentElement.dataset.theme==="dark"?"light":"dark";apply(n);'
+                . 'if(D&&location.protocol==="https:"){document.cookie=C+"="+n+"; Domain="+D+"; Path=/; Max-Age=31536000; SameSite=Lax; Secure";}'
+                . 'try{localStorage.setItem(K,n);}catch(e){}});'
+                . 'function sync(){var s=shared();if(s)apply(s);}'
+                . 'document.addEventListener("DOMContentLoaded",function(){apply(document.documentElement.dataset.theme);});'
+                . 'window.addEventListener("focus",sync);window.addEventListener("pageshow",sync);'
+                . '})();</script>';
+        }
         return $output;
+    }
+
+    /**
+     * Avant l'en-tête : le cahier de texte est en lecture seule pour qui n'est
+     * ni enseignant ni tuteur du cours (administration, responsable
+     * pédagogique…). Le formulaire de saisie redirige vers la liste, et les
+     * boutons d'ajout, de modification et de suppression sont masqués.
+     */
+    public function header() {
+        $this->urdfs_cahier_readonly_guard();
+        if (isloggedin() && !isguestuser()) {
+            $this->urdfs_select_all_js();
+        }
+        if ($this->page->pagetype === 'mod-zoom-index') {
+            $this->urdfs_zoom_index_edit_js();
+        }
+        if (in_array($this->page->pagetype, ['mod-zoom-mod', 'mod-googlemeet-mod'], true)) {
+            $this->urdfs_room_names_js();
+        }
+        return parent::header();
+    }
+
+    /**
+     * Création ou modification d'une réunion Zoom ou Google Meet : le champ
+     * « Nom de la salle » (« Titre » pour Zoom) propose les salles qui existent
+     * déjà, Zoom et Meet confondus. On peut en choisir une ou écrire un nom
+     * nouveau ; pendant la frappe, la liste ne garde que les noms qui
+     * correspondent (liste <datalist> du navigateur, sans bibliothèque).
+     */
+    protected function urdfs_room_names_js(): void {
+        global $DB;
+        try {
+            $names = array_merge($DB->get_fieldset_sql('SELECT DISTINCT name FROM {zoom}'),
+                $DB->get_fieldset_sql('SELECT DISTINCT name FROM {googlemeet}'));
+        } catch (\Throwable $e) {
+            return;
+        }
+        $names = array_values(array_unique(array_filter(array_map('trim', $names))));
+        if (!$names) {
+            return;
+        }
+        \core_collator::asort($names);
+        $this->page->requires->js_amd_inline('require([], function() {
+    var input = document.getElementById("id_name");
+    if (!input) { return; }
+    var list = document.createElement("datalist");
+    list.id = "urdfs-room-names";
+    ' . json_encode(array_values($names)) . '.forEach(function(n) {
+        var o = document.createElement("option");
+        o.value = n;
+        list.appendChild(o);
+    });
+    input.insertAdjacentElement("afterend", list);
+    input.setAttribute("list", list.id);
+    input.setAttribute("autocomplete", "off");
+    input.setAttribute("placeholder", ' . json_encode(theme_urdfs_str('room_placeholder')) . ');
+});');
+    }
+
+    /**
+     * Liste des réunions Zoom d'un cours (mod/zoom/index.php) : bouton
+     * « Modifier » sur chaque réunion que l'utilisateur peut modifier. Le plugin
+     * n'en propose pas : il fallait ouvrir la réunion puis « Paramètres ».
+     * La liste des réunions modifiables est calculée ici (capacité
+     * moodle/course:manageactivities dans le contexte de l'activité) ; la page
+     * de modification revérifie de toute façon les droits.
+     */
+    protected function urdfs_zoom_index_edit_js(): void {
+        $courseid = optional_param('id', 0, PARAM_INT);
+        if (!$courseid) {
+            return;
+        }
+        $editable = [];
+        try {
+            foreach (get_fast_modinfo($courseid)->get_instances_of('zoom') as $cm) {
+                if (has_capability('moodle/course:manageactivities', \context_module::instance($cm->id))) {
+                    $editable[(int) $cm->id] = (new \moodle_url('/course/modedit.php',
+                        ['update' => $cm->id, 'return' => 0]))->out(false);
+                }
+            }
+        } catch (\Throwable $e) {
+            return;
+        }
+        if (!$editable) {
+            return;
+        }
+        $this->page->requires->js_amd_inline('require([], function() {
+    var urls = ' . json_encode($editable) . ', L = ' . json_encode(get_string('edit')) . ';
+    document.querySelectorAll("#region-main table.generaltable").forEach(function(table) {
+        var head = table.tHead && table.tHead.rows[0];
+        if (!head) { return; }
+        var col = -1;
+        Array.prototype.forEach.call(head.cells, function(th, i) { if (/action/i.test(th.textContent)) { col = i; } });
+        Array.prototype.forEach.call(table.tBodies[0] ? table.tBodies[0].rows : [], function(tr) {
+            var a = tr.querySelector("a[href*=\"view.php?id=\"]");
+            var m = a && a.getAttribute("href").match(/view\\.php\\?id=(\\d+)/);
+            if (!m || !urls[m[1]]) { return; }
+            var link = document.createElement("a");
+            link.className = "btn btn-outline-secondary btn-sm urdfs-zoom-edit";
+            link.href = urls[m[1]];
+            link.innerHTML = "<i class=\"fa-solid fa-pen\" aria-hidden=\"true\"></i> " + L;
+            var cell = col >= 0 ? tr.cells[col] : null;
+            if (cell) {
+                if (cell.textContent.trim() === "--") { cell.textContent = ""; }
+                cell.appendChild(link);
+            } else {
+                var td = tr.insertCell(-1);
+                td.appendChild(link);
+            }
+        });
+        if (col < 0 && table.querySelector(".urdfs-zoom-edit")) {
+            var th = document.createElement("th");
+            th.textContent = L;
+            head.appendChild(th);
+        }
+    });
+});');
+    }
+
+    /**
+     * Listes à choix multiples (champ « autocomplete » de Moodle : participants,
+     * hôtes alternatifs, groupes…) : liens « Tout sélectionner » et « Tout
+     * désélectionner » sous la liste, quand ses options sont déjà dans la page
+     * (au moins 3). Les listes qui cherchent au fil de la frappe (recherche
+     * d'utilisateurs sur tout le site) et les étiquettes ne sont pas concernées.
+     *
+     * Le composant de Moodle n'a pas d'API pour rafraîchir sa sélection : on
+     * coche toutes les options sauf une dans la liste d'origine, puis on fait
+     * choisir la dernière par le composant lui-même (clic sur sa suggestion),
+     * ce qui lui fait réafficher toute la sélection et signaler le changement
+     * au formulaire. Même principe, inversé, pour tout désélectionner.
+     */
+    protected function urdfs_select_all_js(): void {
+        $labels = json_encode(['all' => get_string('selectall'), 'none' => get_string('deselectall')]);
+        $this->page->requires->js_amd_inline('require([], function() { var L = ' . $labels . ';' . <<<'JS'
+    var sleep = function(ms) { return new Promise(function(r) { setTimeout(r, ms); }); };
+    var waitFor = async function(fn) {
+        for (var i = 0; i < 30; i++) { var el = fn(); if (el) { return el; } await sleep(100); }
+        return null;
+    };
+    var esc = function(v) { return window.CSS && CSS.escape ? CSS.escape(v) : v.replace(/"/g, '\\"'); };
+    var choices = function(select) {
+        return Array.prototype.filter.call(select.options, function(o) { return o.value !== '' && !o.disabled; });
+    };
+    var selectAll = async function(select, wrap) {
+        var todo = choices(select).filter(function(o) { return !o.selected; });
+        if (!todo.length) { return; }
+        var last = todo.pop();
+        todo.forEach(function(o) { o.selected = true; });
+        var input = wrap.querySelector('input[data-fieldtype="autocomplete"]');
+        var arrow = wrap.querySelector('.form-autocomplete-downarrow');
+        if (input) { input.focus(); }
+        if (arrow) { arrow.click(); }
+        var li = await waitFor(function() {
+            return wrap.querySelector('.form-autocomplete-suggestions [role="option"][data-value="' + esc(last.value) + '"]');
+        });
+        if (li) { li.click(); } else { last.selected = true; select.dispatchEvent(new Event('change', {bubbles: true})); }
+    };
+    var clearAll = async function(select, wrap) {
+        var sel = choices(select).filter(function(o) { return o.selected; });
+        if (!sel.length) { return; }
+        var keep = sel.pop();
+        sel.forEach(function(o) { o.selected = false; });
+        var badge = wrap.querySelector('.form-autocomplete-selection [role="option"][data-value="' + esc(keep.value) + '"]');
+        if (badge) { badge.click(); } else { keep.selected = false; select.dispatchEvent(new Event('change', {bubbles: true})); }
+    };
+    var enhance = function() {
+        document.querySelectorAll('select[multiple]').forEach(function(select) {
+            if (select.dataset.urdfsAll || /tags/i.test(select.name)) { return; }
+            var wrap = select.parentElement;
+            var selection = wrap && wrap.querySelector('.form-autocomplete-selection');
+            if (!selection || choices(select).length < 3) { return; }
+            select.dataset.urdfsAll = '1';
+            var bar = document.createElement('div');
+            bar.className = 'urdfs-selectall';
+            bar.innerHTML = '<button type="button" class="btn btn-link" data-act="all"></button>'
+                + '<span aria-hidden="true">·</span>'
+                + '<button type="button" class="btn btn-link" data-act="none"></button>';
+            bar.querySelector('[data-act="all"]').textContent = L.all;
+            bar.querySelector('[data-act="none"]').textContent = L.none;
+            bar.addEventListener('click', function(e) {
+                var b = e.target.closest('button');
+                if (!b) { return; }
+                e.preventDefault();
+                (b.dataset.act === 'all' ? selectAll : clearAll)(select, wrap);
+            });
+            selection.insertAdjacentElement('afterend', bar);
+        });
+    };
+    enhance();
+    new MutationObserver(function() { enhance(); }).observe(document.body, {childList: true, subtree: true});
+});
+JS
+        );
+    }
+
+    /**
+     * « Mes notes » (vue d'ensemble des notes) : l'étudiant qui consulte ses
+     * propres notes voit un en-tête de suivi (moyenne, cours notés, accès au
+     * relevé par UE) au lieu de la carte de profil, dont le bouton « Message
+     * personnel » l'invitait à s'écrire à lui-même.
+     *
+     * @return string HTML
+     */
+    public function full_header() {
+        global $USER;
+        $page = $this->page;
+        if (in_array($page->pagetype, ['user-profile', 'course-view-user', 'user-view'], true)) {
+            return $this->urdfs_profile_head(parent::full_header());
+        }
+        if ($page->pagetype !== 'grade-report-overview-index'
+                || optional_param('userid', $USER->id, PARAM_INT) != $USER->id) {
+            return parent::full_header();
+        }
+        return $this->urdfs_notes_head((int) $USER->id);
+    }
+
+    /**
+     * Pages de profil (profil général et profil dans un cours) : sous le nom,
+     * une ligne « rôle · membre depuis » ; sur son propre profil, « Modifier le
+     * profil » remplace « Message personnel » (s'écrire à soi-même n'a pas de
+     * sens). Le reste de la mise en forme est dans le palier 57 du SCSS.
+     *
+     * N'affiche que des informations que la page montre déjà ailleurs (rôles
+     * dans les cours, date de première connexion) : aucune donnée de profil
+     * masquée n'est révélée.
+     *
+     * @param string $html en-tête produit par Moodle
+     * @return string HTML
+     */
+    protected function urdfs_profile_head(string $html): string {
+        global $USER, $DB;
+        $userid = optional_param('id', $USER->id, PARAM_INT);
+        $user = \core_user::get_user($userid, 'id, firstaccess, deleted');
+        if (!$user || $user->deleted || !str_contains($html, '</h1>')) {
+            return $html;
+        }
+
+        // Rôle principal, du plus « large » au plus courant.
+        $label = '';
+        if (is_siteadmin($userid)) {
+            $label = theme_urdfs_str('role_admin');
+        } else {
+            $roles = $DB->get_fieldset_sql('SELECT DISTINCT r.shortname FROM {role_assignments} ra
+                JOIN {role} r ON r.id = ra.roleid WHERE ra.userid = ?', [$userid]);
+            $labels = ['technopedagogue' => theme_urdfs_str('role_techno'),
+                'responsablepedagogique' => theme_urdfs_str('role_responsable'),
+                'manager' => theme_urdfs_str('role_manager'),
+                'editingteacher' => theme_urdfs_str('role_teacher'),
+                'teacher' => theme_urdfs_str('role_teacher'),
+                'tuteur' => theme_urdfs_str('role_tutor'),
+                'student' => theme_urdfs_str('role_student')];
+            foreach ($labels as $short => $name) {
+                if (in_array($short, $roles, true)) {
+                    $label = $name;
+                    break;
+                }
+            }
+        }
+        $meta = [];
+        if ($label !== '') {
+            $meta[] = '<span class="urdfs-pf-role">' . s($label) . '</span>';
+        }
+        if (!empty($user->firstaccess)) {
+            $meta[] = '<span><i class="fa-regular fa-calendar" aria-hidden="true"></i>'
+                . s(theme_urdfs_str('membersince', userdate($user->firstaccess, '%B %Y'))) . '</span>';
+        }
+        $extra = $meta ? '<p class="urdfs-pf-meta">' . implode('', $meta) . '</p>' : '';
+
+        if ((int) $userid === (int) $USER->id && !isguestuser()) {
+            $extra .= '<a class="btn urdfs-pf-edit" href="' . (new \moodle_url('/user/edit.php',
+                ['id' => $userid, 'returnto' => 'profile']))->out() . '"><i class="fa-solid fa-pen" aria-hidden="true"></i>'
+                . theme_urdfs_str('editprofile') . '</a>';
+        }
+        $pos = strpos($html, '</h1>') + 5;
+        return substr($html, 0, $pos) . $extra . substr($html, $pos);
+    }
+
+    /**
+     * « Mes notes » : en-tête (formation, semestre en cours, chiffres du
+     * semestre) puis un bloc dépliable par semestre ouvert, du plus récent au
+     * plus ancien — le semestre en cours est déplié, les précédents restent
+     * consultables. Les cours hors maquette sont regroupés à la fin. Remplace
+     * le tableau à plat de Moodle (masqué par le thème sur cette page).
+     *
+     * @param int $userid
+     * @return string HTML
+     */
+    protected function urdfs_notes_head(int $userid): string {
+        global $CFG;
+        require_once($CFG->libdir . '/gradelib.php');
+        $fmt = fn(?float $n) => $n === null ? '–' : number_format($n, 2, ',', ' ');
+        $cls = fn(?float $n) => $n === null ? 'is-none' : ($n >= 10 ? 'is-ok' : 'is-ko');
+        $num = fn($n) => rtrim(rtrim(number_format((float) $n, 2, ',', ''), '0'), ',');
+
+        $semestres = [];
+        $inmaquette = [];
+        if (class_exists('\local_urdfs\releve')) {
+            foreach (\local_urdfs\releve::etudiant($userid, false) as $sem) {
+                $inmaquette = array_merge($inmaquette, \local_urdfs\releve::courseids($sem));
+                if (!empty($sem['ouvert'])) {
+                    $semestres[] = $sem;
+                }
+            }
+        }
+        $semestres = array_reverse($semestres);
+        $current = $semestres[0] ?? null;
+
+        // --- En-tête : formation et semestre en cours ---
+        $tile = fn(string $icon, string $label, string $value, string $mod = '') =>
+            '<div class="urdfs-notes-stat ' . $mod . '"><i class="fa-solid fa-' . $icon . '" aria-hidden="true"></i>'
+            . '<span class="urdfs-notes-k">' . $label . '</span><span class="urdfs-notes-v">' . $value . '</span></div>';
+        $html = '<header class="urdfs-notes-head"><div class="urdfs-notes-title">';
+        if ($current) {
+            $ecs = array_merge(...array_map(fn($ue) => $ue['ecs'], $current['ues']));
+            $notees = count(array_filter($ecs, fn($e) => $e['note'] !== null));
+            $html .= '<span class="urdfs-notes-eyebrow">' . s($current['programme']) . '</span><h1>'
+                . theme_urdfs_str('nav_mygrades') . '</h1>'
+                . '<p><strong>' . s($current['niveau']) . ' · '
+                . s(theme_urdfs_str('semester', preg_replace('/^S/i', '', $current['semestre'])))
+                . '</strong> · ' . s(\local_urdfs\releve::maquettes()['annee'] ?? '') . '</p></div>'
+                . '<a class="btn btn-primary urdfs-notes-cta" href="' . (new \moodle_url('/local/urdfs/releve.php'))->out()
+                . '"><i class="fa-solid fa-file-lines me-2" aria-hidden="true"></i>'
+                . theme_urdfs_str('mytranscript') . '</a>'
+                . '<div class="urdfs-notes-stats">'
+                . $tile('chart-line', theme_urdfs_str('semesteraverage'), $fmt($current['moyenne']) . ($current['moyenne'] === null ? '' : ' / 20'),
+                    $cls($current['moyenne']))
+                . $tile('award', theme_urdfs_str('creditsearned'), $num($current['acquis']) . ' / ' . $num($current['credits']))
+                . $tile('check-double', theme_urdfs_str('gradedcourses'), $notees . ' / ' . count($ecs))
+                . '</div>';
+        } else {
+            $html .= '<span class="urdfs-notes-eyebrow">' . theme_urdfs_str('notes_eyebrow') . '</span><h1>'
+                . theme_urdfs_str('nav_mygrades') . '</h1>'
+                . '<p>' . theme_urdfs_str('notes_desc') . '</p></div>';
+        }
+        $html .= '</header>';
+
+        // --- Un bloc par semestre ---
+        $row = fn(string $code, string $name, ?int $courseid, ?float $note) =>
+            '<li class="urdfs-notes-row">'
+            . ($code !== '' ? '<span class="urdfs-notes-code">' . s($code) . '</span>' : '')
+            . '<span class="urdfs-notes-name">' . ($courseid
+                ? '<a href="' . (new \moodle_url('/grade/report/user/index.php', ['id' => $courseid]))->out() . '">'
+                    . s($name) . '</a>' : s($name)) . '</span>'
+            . '<span class="urdfs-notes-grade ' . $cls($note) . '">' . $fmt($note)
+            . ($note === null ? '' : '<small> / 20</small>') . '</span></li>';
+        foreach ($semestres as $i => $sem) {
+            $html .= '<details class="urdfs-notes-sem"' . ($i === 0 ? ' open' : '') . '><summary>'
+                . '<span class="urdfs-notes-semtitle">' . s($sem['niveau']) . ' · '
+                . s(theme_urdfs_str('semester', preg_replace('/^S/i', '', $sem['semestre'])))
+                . ($i === 0 ? ' <em>' . theme_urdfs_str('current') . '</em>' : '') . '</span>'
+                . '<span class="urdfs-notes-semavg ' . $cls($sem['moyenne']) . '">' . $fmt($sem['moyenne'])
+                . ($sem['moyenne'] === null ? '' : '<small> / 20</small>') . '</span>'
+                . '<i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>';
+            foreach ($sem['ues'] as $ue) {
+                $html .= '<div class="urdfs-notes-ue"><div class="urdfs-notes-uehead"><span>' . s($ue['code']) . '</span>'
+                    . s($ue['nom']) . '</div><ul>';
+                foreach ($ue['ecs'] as $ec) {
+                    $html .= $row($ec['code'], $ec['nom'], $ec['courseid'] ?: null, $ec['note']);
+                }
+                $html .= '</ul></div>';
+            }
+            $html .= '</details>';
+        }
+
+        // --- Cours hors maquette (formation continue, certificats…) ---
+        $others = '';
+        foreach (enrol_get_users_courses($userid, true, 'id, fullname') as $c) {
+            if (in_array((int) $c->id, $inmaquette, true)) {
+                continue;
+            }
+            $note = class_exists('\local_urdfs\releve') ? \local_urdfs\releve::note_cours((int) $c->id, $userid, false) : null;
+            $others .= $row('', format_string($c->fullname), (int) $c->id, $note);
+        }
+        if ($others !== '') {
+            $html .= '<details class="urdfs-notes-sem"' . ($semestres ? '' : ' open') . '><summary>'
+                . '<span class="urdfs-notes-semtitle">' . theme_urdfs_str('othercourses') . '</span>'
+                . '<i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>'
+                . '<div class="urdfs-notes-ue"><ul>' . $others . '</ul></div></details>';
+        }
+        return $html;
+    }
+
+    /** Voir header(). */
+    protected function urdfs_cahier_readonly_guard(): void {
+        global $CFG;
+        $page = $this->page;
+        if (strpos((string) $page->pagetype, 'mod-data-') !== 0 || empty($page->cm)
+                || $page->cm->modname !== 'data') {
+            return;
+        }
+        require_once($CFG->dirroot . '/theme/urdfs/lib.php');
+        $dataid = (int) $page->cm->instance;
+        if (!theme_urdfs_is_cahier($dataid) || theme_urdfs_can_fill_cahier((int) $page->course->id)) {
+            return;
+        }
+        if (in_array($page->pagetype, ['mod-data-edit', 'mod-data-import'], true)) {
+            redirect(new \moodle_url('/mod/data/view.php', ['d' => $dataid]),
+                theme_urdfs_str('cahier_readonly'),
+                null, \core\output\notification::NOTIFY_INFO);
+        }
+        $page->add_body_class('urdfs-cahier-readonly');
+    }
+
+    /**
+     * Le mode clair / sombre est proposé sur les pages publiques seulement :
+     * visiteur non connecté ou invité.
+     *
+     * @return bool
+     */
+    protected function urdfs_public_theme_enabled(): bool {
+        return !isloggedin() || isguestuser();
+    }
+
+    /**
+     * Bouton lune / soleil de l'en-tête public (voir navbar.mustache).
+     *
+     * @return string HTML (vide une fois connecté)
+     */
+    public function urdfs_theme_toggle(): string {
+        if (!$this->urdfs_public_theme_enabled()) {
+            return '';
+        }
+        $light = s(theme_urdfs_str('lightmode'));
+        $dark = s(theme_urdfs_str('darkmode'));
+        return '<button type="button" class="urdfs-theme-toggle align-self-center" id="urdfs-theme-toggle"'
+            . ' data-light-label="' . $light . '" data-dark-label="' . $dark . '"'
+            . ' aria-label="' . $dark . '" title="' . $dark . '">'
+            . '<i class="fa-solid fa-moon urdfs-theme-moon" aria-hidden="true"></i>'
+            . '<i class="fa-solid fa-sun urdfs-theme-sun" aria-hidden="true"></i></button>';
     }
 
     /**
@@ -120,6 +589,10 @@ class core_renderer extends \theme_boost\output\core_renderer {
             return 'urdfs-role-responsable';
         }
 
+        if (theme_urdfs_is_tuteur()) {
+            return 'urdfs-role-tuteur';
+        }
+
         // Use the current course context if we are inside a course,
         // otherwise fall back to the system context.
         $context = ($COURSE && $COURSE->id != SITEID)
@@ -169,6 +642,8 @@ class core_renderer extends \theme_boost\output\core_renderer {
             $tree = theme_urdfs_nav_tree_technopedagogue();
         } else if (theme_urdfs_is_responsable()) {
             $tree = theme_urdfs_nav_tree_responsable();
+        } else if (theme_urdfs_is_tuteur()) {
+            $tree = theme_urdfs_nav_tree_tuteur();
         } else if (theme_urdfs_is_teacher()) {
             $tree = theme_urdfs_nav_tree_teacher();
         } else {
@@ -198,12 +673,12 @@ class core_renderer extends \theme_boost\output\core_renderer {
             $html  = '<aside class="urdfs-sidebar" id="urdfs-sidebar" aria-label="Navigation URDFS">';
             $html .= '<a href="' . $CFG->wwwroot . '/my/" class="urdfs-brand">' . $mark;
             $html .= '<span class="urdfs-brand-text"><span class="urdfs-brand-name">Université Rose Dieng</span>';
-            $html .= '<span class="urdfs-brand-sub">Espace Administrateur</span></span></a>';
+            $html .= '<span class="urdfs-brand-sub">' . theme_urdfs_str('space_admin') . '</span></span></a>';
         }
         // Recherche : filtre les entrées du menu (JS dans le layout).
         $html .= '<div class="urdfs-navsearch"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>'
-               . '<input type="search" id="urdfs-nav-search" placeholder="Rechercher un menu…" '
-               . 'aria-label="Rechercher dans le menu" autocomplete="off"></div>';
+               . '<input type="search" id="urdfs-nav-search" placeholder="' . s(theme_urdfs_str('searchmenu')) . '" '
+               . 'aria-label="' . s(theme_urdfs_str('searchmenu_aria')) . '" autocomplete="off"></div>';
 
         $html .= '<nav class="urdfs-nav">';
 
@@ -237,8 +712,8 @@ class core_renderer extends \theme_boost\output\core_renderer {
                     $html .= '<span class="urdfs-lbl">' . s($item['label']) . '</span>';
                     $html .= '</a>';
                     $html .= '<button type="button" class="urdfs-toggle urdfs-chevbtn" aria-expanded="'
-                           . ($isactive ? 'true' : 'false') . '" aria-label="Déplier '
-                           . s($item['label']) . '">';
+                           . ($isactive ? 'true' : 'false') . '" aria-label="'
+                           . s(theme_urdfs_str('expand', $item['label'])) . '">';
                     $html .= '<i class="fa-solid fa-chevron-right urdfs-chev" aria-hidden="true"></i>';
                     $html .= '</button>';
                     $html .= '</div>';
@@ -270,9 +745,10 @@ class core_renderer extends \theme_boost\output\core_renderer {
 
         // Pied : bouton de repli.
         $html .= '<div class="urdfs-sb-foot">';
-        $html .= '<button type="button" class="urdfs-collapse" id="urdfs-collapse" aria-label="Réduire le menu">';
+        $collapse = s(theme_urdfs_str('collapsemenu'));
+        $html .= '<button type="button" class="urdfs-collapse" id="urdfs-collapse" aria-label="' . $collapse . '">';
         $html .= '<i class="fa-solid fa-angles-left" aria-hidden="true"></i>';
-        $html .= '<span class="urdfs-foot-text">Réduire le menu</span></button>';
+        $html .= '<span class="urdfs-foot-text">' . $collapse . '</span></button>';
         $html .= '</div>';
 
         $html .= '</aside>';
@@ -326,13 +802,11 @@ class core_renderer extends \theme_boost\output\core_renderer {
             // Inscriptions (créations de comptes) sur les 6 derniers mois.
             $labels = [];
             $series = [];
-            $months = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.',
-                       'août', 'sept.', 'oct.', 'nov.', 'déc.'];
             $base = strtotime('first day of this month midnight');
             for ($i = 5; $i >= 0; $i--) {
                 $start = strtotime("-$i month", $base);
                 $end   = strtotime('+1 month', $start);
-                $labels[] = $months[(int)date('n', $start) - 1];
+                $labels[] = userdate($start, '%b');
                 $series[] = (int)$DB->count_records_select(
                     'user', 'deleted = 0 AND timecreated >= ? AND timecreated < ?', [$start, $end]);
             }
@@ -357,18 +831,19 @@ class core_renderer extends \theme_boost\output\core_renderer {
 
         $h  = '<section class="urdfs-dash">';
         $h .= '<div class="urdfs-dash-head"><div>';
-        $h .= '<h1 class="urdfs-dash-title">Bonjour, ' . s($USER->firstname) . '</h1>';
-        $h .= '<p class="urdfs-dash-sub">Voici l\'état de la plateforme URDFS aujourd\'hui.</p>';
-        $h .= '</div><span class="urdfs-badge-ok"><span class="urdfs-dot"></span>Système opérationnel</span></div>';
+        $h .= '<h1 class="urdfs-dash-title">' . theme_urdfs_str('greet_day') . ', ' . s($USER->firstname) . '</h1>';
+        $h .= '<p class="urdfs-dash-sub">' . theme_urdfs_str('dash_sub') . '</p>';
+        $h .= '</div><span class="urdfs-badge-ok"><span class="urdfs-dot"></span>'
+            . theme_urdfs_str('systemok') . '</span></div>';
 
         $h .= '<div class="urdfs-kpis">';
-        $h .= $kpi($students, 'Étudiants', 'users', 'is-green');
-        $h .= $kpi($teachers, 'Enseignants', 'graduation-cap', 'is-green');
-        $h .= $kpi($activecourses, 'Cours actifs', 'book-open', 'is-amber');
-        $h .= $kpi($online, 'Connectés (5 min)', 'signal', 'is-green');
+        $h .= $kpi($students, theme_urdfs_str('nav_students'), 'users', 'is-green');
+        $h .= $kpi($teachers, theme_urdfs_str('teachers'), 'graduation-cap', 'is-green');
+        $h .= $kpi($activecourses, theme_urdfs_str('activecourses'), 'book-open', 'is-amber');
+        $h .= $kpi($online, theme_urdfs_str('online5'), 'signal', 'is-green');
         $h .= '</div>';
 
-        // Graphique en barres CSS pur — aucune dépendance externe (offline OK).
+        // Graphique en barres CSS pur - aucune dépendance externe (offline OK).
         $maxv = 1;
         foreach ($series as $v) { if ($v > $maxv) { $maxv = $v; } }
         $bars = '';
@@ -384,17 +859,17 @@ class core_renderer extends \theme_boost\output\core_renderer {
 
         $h .= '<div class="urdfs-dash-grid">';
         $h .= '<div class="card urdfs-chart-card"><div class="urdfs-card-head">'
-            . '<div class="urdfs-card-title">Nouvelles inscriptions</div>'
-            . '<div class="urdfs-card-sub">6 derniers mois</div></div>'
+            . '<div class="urdfs-card-title">' . theme_urdfs_str('newsignups') . '</div>'
+            . '<div class="urdfs-card-sub">' . theme_urdfs_str('last6months') . '</div></div>'
             . '<div class="urdfs-bars">' . $bars . '</div></div>';
 
         $h .= '<div class="card urdfs-actions"><div class="urdfs-card-head">'
-            . '<div class="urdfs-card-title">Actions rapides</div></div><div class="urdfs-actions-list">';
-        $h .= $qa('/user/editadvanced.php?id=-1', 'Créer un utilisateur', 'user-plus');
-        $h .= $qa('/course/edit.php', 'Créer un cours', 'folder-plus');
-        $h .= $qa('/admin/user.php', 'Gérer les utilisateurs', 'users-gear');
-        $h .= $qa('/course/management.php', 'Gérer les cours', 'layer-group');
-        $h .= $qa('/reportbuilder/index.php', 'Voir les rapports', 'chart-column');
+            . '<div class="urdfs-card-title">' . theme_urdfs_str('quickactions') . '</div></div><div class="urdfs-actions-list">';
+        $h .= $qa('/user/editadvanced.php?id=-1', theme_urdfs_str('createuser'), 'user-plus');
+        $h .= $qa('/course/edit.php', theme_urdfs_str('nav_createcourse'), 'folder-plus');
+        $h .= $qa('/admin/user.php', theme_urdfs_str('manageusers'), 'users-gear');
+        $h .= $qa('/course/management.php', theme_urdfs_str('managecourses'), 'layer-group');
+        $h .= $qa('/reportbuilder/index.php', theme_urdfs_str('viewreports'), 'chart-column');
         $h .= '</div></div>';
         $h .= '</div>'; // grid
 
@@ -445,7 +920,7 @@ class core_renderer extends \theme_boost\output\core_renderer {
                 $where = "timestart >= :now AND timestart <= :end AND courseid $insql AND visible = 1";
                 $upcomingcount = (int)$DB->count_records_select('event', $where, $params);
                 $events = $DB->get_records_select('event', $where, $params, 'timestart ASC',
-                    'id, name, timestart, courseid, modulename', 0, 5);
+                    'id, name, timestart, courseid, modulename', 0, 4);
             } catch (\Throwable $e) {
                 $events = [];
             }
@@ -458,23 +933,23 @@ class core_renderer extends \theme_boost\output\core_renderer {
         };
 
         $hour = (int)date('G');
-        $greeting = ($hour < 18) ? 'Bonjour' : 'Bonsoir';
+        $greeting = ($hour < 18) ? theme_urdfs_str('greet_day') : theme_urdfs_str('greet_evening');
         $sub = $coursecount > 0
-            ? 'Vous suivez ' . $coursecount . ' cours. Reprenez là où vous vous êtes arrêté.'
-            : 'Bienvenue sur votre espace d\'apprentissage URDFS.';
+            ? theme_urdfs_str('student_sub', $coursecount)
+            : theme_urdfs_str('student_welcome');
 
         // --- Bandeau de bienvenue ---------------------------------------
         $h  = '<section class="urdfs-welcome">';
         $h .= '<div class="urdfs-welcome-inner">';
         $h .= '<div class="urdfs-welcome-copy">';
-        $h .= '<div class="urdfs-welcome-eyebrow">Espace étudiant</div>';
+        $h .= '<div class="urdfs-welcome-eyebrow">' . theme_urdfs_str('space_student') . '</div>';
         $h .= '<h1 class="urdfs-welcome-title">' . $greeting . ', ' . s($USER->firstname) . '</h1>';
         $h .= '<p class="urdfs-welcome-sub">' . $sub . '</p>';
         $h .= '<div class="urdfs-welcome-actions">';
-        $h .= $qa('/my/courses.php', 'Continuer un cours', 'play', true);
-        $h .= $qa('/calendar/view.php', 'Calendrier', 'calendar-days');
-        $h .= $qa('/grade/report/overview/index.php', 'Mes notes', 'chart-line');
-        $h .= $qa('/message/index.php', 'Messages', 'comments');
+        $h .= $qa('/my/courses.php', theme_urdfs_str('continuecourse'), 'play', true);
+        $h .= $qa('/calendar/view.php', theme_urdfs_str('nav_calendar'), 'calendar-days');
+        $h .= $qa('/grade/report/overview/index.php', theme_urdfs_str('nav_mygrades'), 'chart-line');
+        $h .= $qa('/message/index.php', theme_urdfs_str('nav_messages'), 'comments');
         $h .= '</div></div>';
         $h .= '<div class="urdfs-welcome-badge"><i class="fa-solid fa-graduation-cap"></i></div>';
         $h .= '</div></section>';
@@ -483,23 +958,26 @@ class core_renderer extends \theme_boost\output\core_renderer {
         $stat = function ($value, $label, $icon, $variant) {
             return '<div class="urdfs-sstat">'
                 . '<div class="urdfs-sstat-ic ' . $variant . '"><i class="fa-solid fa-' . $icon . '"></i></div>'
-                . '<div><div class="urdfs-sstat-val">' . (int)$value . '</div>'
+                . '<div><div class="urdfs-sstat-val">' . (is_string($value) ? s($value) : (int)$value) . '</div>'
                 . '<div class="urdfs-sstat-lbl">' . $label . '</div></div></div>';
         };
 
         $h .= '<div class="urdfs-sgrid">';
-        $h .= '<div class="urdfs-sstats">';
-        $h .= $stat($coursecount, 'Cours suivis', 'graduation-cap', 'is-blue');
-        $h .= $stat($upcomingcount, 'Échéances à venir', 'calendar-check', 'is-amber');
-        $h .= $stat($badgecount, 'Badges obtenus', 'award', 'is-green');
+        $h .= '<div class="urdfs-sstats urdfs-sstats--four">';
+        // Les 4 indicateurs les plus parlants pour l'étudiant.
+        $ind = $this->urdfs_student_indicators();
+        $h .= $stat($ind['progress'], theme_urdfs_str('progress'), 'chart-line', 'is-blue');
+        $h .= $stat($ind['grade'], theme_urdfs_str('overallaverage'), 'star', 'is-green');
+        $h .= $stat($ind['presence'], theme_urdfs_str('presence'), 'clipboard-user', 'is-blue');
+        $h .= $stat($ind['submitted'], theme_urdfs_str('submitted'), 'file-pen', 'is-amber');
         $h .= '</div>';
 
         // Carte « Prochaines échéances ».
         $modicons = ['assign' => 'file-pen', 'quiz' => 'clipboard-question', 'forum' => 'comments',
                      'lesson' => 'book-open', 'feedback' => 'square-poll-vertical', 'workshop' => 'users'];
         $h .= '<div class="urdfs-up card">';
-        $h .= '<div class="urdfs-up-head"><span class="urdfs-card-title">Prochaines échéances</span>';
-        $h .= '<a class="urdfs-up-all" href="' . $CFG->wwwroot . '/calendar/view.php?view=upcoming">Tout voir</a></div>';
+        $h .= '<div class="urdfs-up-head"><span class="urdfs-card-title">' . theme_urdfs_str('upcoming') . '</span>';
+        $h .= '<a class="urdfs-up-all" href="' . $CFG->wwwroot . '/calendar/view.php?view=upcoming">' . theme_urdfs_str('viewall') . '</a></div>';
 
         if (!empty($events)) {
             $h .= '<div class="urdfs-up-list">';
@@ -518,10 +996,11 @@ class core_renderer extends \theme_boost\output\core_renderer {
             $h .= '</div>';
         } else {
             $h .= '<div class="urdfs-up-empty"><i class="fa-solid fa-circle-check"></i>'
-                . '<span>Aucune échéance à venir. Vous êtes à jour.</span></div>';
+                . '<span>' . theme_urdfs_str('noupcoming_student') . '</span></div>';
         }
         $h .= '</div>'; // .urdfs-up
         $h .= '</div>'; // .urdfs-sgrid
+
 
         return $h;
     }
@@ -568,7 +1047,7 @@ class core_renderer extends \theme_boost\output\core_renderer {
                 $where = "timestart >= :now AND timestart <= :end AND courseid $insql AND visible = 1";
                 $upcomingcount = (int)$DB->count_records_select('event', $where, $params);
                 $events = $DB->get_records_select('event', $where, $params, 'timestart ASC',
-                    'id, name, timestart, courseid, modulename', 0, 5);
+                    'id, name, timestart, courseid, modulename', 0, 4);
             } catch (\Throwable $e) {
                 $events = [];
             }
@@ -582,12 +1061,12 @@ class core_renderer extends \theme_boost\output\core_renderer {
         $stat = function ($value, $label, $icon, $variant) {
             return '<div class="urdfs-sstat">'
                 . '<div class="urdfs-sstat-ic ' . $variant . '"><i class="fa-solid fa-' . $icon . '"></i></div>'
-                . '<div><div class="urdfs-sstat-val">' . (int)$value . '</div>'
+                . '<div><div class="urdfs-sstat-val">' . (is_string($value) ? s($value) : (int)$value) . '</div>'
                 . '<div class="urdfs-sstat-lbl">' . $label . '</div></div></div>';
         };
 
         $hour = (int)date('G');
-        $greeting = ($hour < 18) ? 'Bonjour' : 'Bonsoir';
+        $greeting = ($hour < 18) ? theme_urdfs_str('greet_day') : theme_urdfs_str('greet_evening');
 
         // --- Travaux a corriger (donnees reelles) -----------------------
         $tograde = [];
@@ -625,35 +1104,37 @@ class core_renderer extends \theme_boost\output\core_renderer {
 
         $h  = '<section class="urdfs-welcome urdfs-welcome--teacher">';
         $h .= '<div class="urdfs-welcome-inner"><div class="urdfs-welcome-copy">';
-        $h .= '<div class="urdfs-welcome-eyebrow">Espace enseignant</div>';
+                $h .= '<div class="urdfs-welcome-eyebrow">' . (theme_urdfs_is_tuteur() ? theme_urdfs_str('space_tutor') : theme_urdfs_str('space_teacher')) . '</div>';
         $h .= '<h1 class="urdfs-welcome-title">' . $greeting . ', ' . s($USER->firstname) . '</h1>';
         $h .= '<p class="urdfs-welcome-sub">'
             . ($togradecount > 0
-                ? 'Vous avez <strong>' . $togradecount . '</strong> travail(aux) en attente de correction.'
-                : 'Aucune correction en attente. Vos cours sont à jour.')
+                ? theme_urdfs_str('tograde_sub', $togradecount)
+                : theme_urdfs_str('nothingtograde_sub'))
             . '</p>';
         $h .= '<div class="urdfs-welcome-actions">';
-        $h .= $qa('/my/courses.php', 'Mes cours', 'graduation-cap', true);
+        $h .= $qa('/my/courses.php', theme_urdfs_str('nav_mycourses'), 'graduation-cap', true);
         if (!empty($courses)) {
             $first = reset($courses);
-            $h .= $qa('/user/index.php?id=' . $first->id, 'Mes étudiants', 'users');
-            $h .= $qa('/grade/report/grader/index.php?id=' . $first->id, 'Carnet de notes', 'table-list');
+            $h .= $qa('/theme/urdfs/etudiants.php', theme_urdfs_str('nav_mystudents'), 'users');
+            $h .= $qa('/grade/report/grader/index.php?id=' . $first->id, theme_urdfs_str('nav_gradebook'), 'table-list');
         }
-        $h .= $qa('/calendar/view.php?view=month', 'Calendrier', 'calendar-days');
+        $h .= $qa('/calendar/view.php?view=month', theme_urdfs_str('nav_calendar'), 'calendar-days');
         $h .= '</div></div>';
         $h .= '<div class="urdfs-welcome-badge"><i class="fa-solid fa-chalkboard-user"></i></div>';
         $h .= '</div></section>';
 
         $h .= '<div class="urdfs-sgrid"><div class="urdfs-sstats urdfs-sstats--teacher">';
-        $h .= $stat($coursecount, 'Cours', 'graduation-cap', 'is-blue');
-        $h .= $stat($studentcount, 'Étudiants', 'users', 'is-green');
-        $h .= $stat($togradecount, 'À corriger', 'file-pen', 'is-amber');
-        $h .= $stat($upcomingcount, 'Échéances', 'calendar-check', 'is-blue');
+        // Les 4 indicateurs les plus parlants pour l'enseignant, sur ses cours.
+        $ind = $this->urdfs_teacher_indicators($courses);
+        $h .= $stat($ind['grade'], theme_urdfs_str('courseaverage'), 'star', 'is-blue');
+        $h .= $stat($ind['success'], theme_urdfs_str('successrate'), 'trophy', 'is-green');
+        $h .= $stat($ind['presence'], theme_urdfs_str('presence'), 'clipboard-user', 'is-blue');
+        $h .= $stat($ind['absences'], theme_urdfs_str('absences'), 'user-xmark', 'is-amber');
         $h .= '</div>';
 
         // --- Panneau « Travaux a corriger » ------------------------------
         $h .= '<div class="urdfs-tograde card"><div class="urdfs-up-head">'
-            . '<span class="urdfs-card-title">Travaux à corriger</span></div>';
+            . '<span class="urdfs-card-title">' . theme_urdfs_str('tograde') . '</span></div>';
         if (!empty($tograde)) {
             $h .= '<div class="urdfs-up-list">';
             foreach (array_slice($tograde, 0, 6) as $t) {
@@ -666,15 +1147,15 @@ class core_renderer extends \theme_boost\output\core_renderer {
             $h .= '</div>';
         } else {
             $h .= '<div class="urdfs-up-empty"><i class="fa-solid fa-circle-check"></i>'
-                . '<span>Rien à corriger pour le moment.</span></div>';
+                . '<span>' . theme_urdfs_str('nothingtograde') . '</span></div>';
         }
         $h .= '</div>';
 
         $modicons = ['assign' => 'file-pen', 'quiz' => 'clipboard-question', 'forum' => 'comments',
                      'lesson' => 'book-open', 'feedback' => 'square-poll-vertical', 'workshop' => 'users'];
         $h .= '<div class="urdfs-up card"><div class="urdfs-up-head">'
-            . '<span class="urdfs-card-title">Prochaines échéances</span>'
-            . '<a class="urdfs-up-all" href="' . $CFG->wwwroot . '/calendar/view.php?view=upcoming">Tout voir</a></div>';
+            . '<span class="urdfs-card-title">' . theme_urdfs_str('upcoming') . '</span>'
+            . '<a class="urdfs-up-all" href="' . $CFG->wwwroot . '/calendar/view.php?view=upcoming">' . theme_urdfs_str('viewall') . '</a></div>';
         if (!empty($events)) {
             $h .= '<div class="urdfs-up-list">';
             foreach ($events as $e) {
@@ -691,12 +1172,13 @@ class core_renderer extends \theme_boost\output\core_renderer {
             $h .= '</div>';
         } else {
             $h .= '<div class="urdfs-up-empty"><i class="fa-solid fa-circle-check"></i>'
-                . '<span>Aucune échéance à venir dans vos cours.</span></div>';
+                . '<span>' . theme_urdfs_str('noupcoming_teacher') . '</span></div>';
         }
         $h .= '</div></div>';
 
         // Note : la grille « Mes cours » a ete retiree du tableau de bord
         // (elle faisait doublon avec la page « Mes cours » et la sidebar).
+
 
         return $h;
     }
@@ -740,13 +1222,11 @@ class core_renderer extends \theme_boost\output\core_renderer {
             // Inscriptions aux cours sur les 6 derniers mois (graphique).
             $labels = [];
             $series = [];
-            $months = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.',
-                       'août', 'sept.', 'oct.', 'nov.', 'déc.'];
             $base = strtotime('first day of this month midnight');
             for ($i = 5; $i >= 0; $i--) {
                 $start = strtotime("-$i month", $base);
                 $end   = strtotime('+1 month', $start);
-                $labels[] = $months[(int) date('n', $start) - 1];
+                $labels[] = userdate($start, '%b');
                 $series[] = (int) $DB->count_records_select('user_enrolments',
                     'timecreated >= ? AND timecreated < ?', [$start, $end]);
             }
@@ -755,12 +1235,12 @@ class core_renderer extends \theme_boost\output\core_renderer {
         }
 
         $hour = (int) date('G');
-        $greeting = ($hour < 18) ? 'Bonjour' : 'Bonsoir';
+        $greeting = ($hour < 18) ? theme_urdfs_str('greet_day') : theme_urdfs_str('greet_evening');
 
         $kpi = function ($value, $label, $icon, $variant) {
             return '<div class="urdfs-kpi">'
                 . '<div class="urdfs-kpi-icon ' . $variant . '"><i class="fa-solid fa-' . $icon . '"></i></div>'
-                . '<div class="urdfs-kpi-body"><div class="urdfs-kpi-value">' . (int) $value . '</div>'
+                . '<div class="urdfs-kpi-body"><div class="urdfs-kpi-value">' . (is_string($value) ? s($value) : (int) $value) . '</div>'
                 . '<div class="urdfs-kpi-label">' . $label . '</div></div></div>';
         };
         $qa = function ($url, $label, $icon, $primary = false) use ($CFG) {
@@ -771,23 +1251,25 @@ class core_renderer extends \theme_boost\output\core_renderer {
 
         $h  = '<section class="urdfs-welcome urdfs-welcome--techno">';
         $h .= '<div class="urdfs-welcome-inner"><div class="urdfs-welcome-copy">';
-        $h .= '<div class="urdfs-welcome-eyebrow">Pilotage pédagogique</div>';
+        $h .= '<div class="urdfs-welcome-eyebrow">' . theme_urdfs_str('space_techno') . '</div>';
         $h .= '<h1 class="urdfs-welcome-title">' . $greeting . ', ' . s($USER->firstname) . '</h1>';
-        $h .= '<p class="urdfs-welcome-sub">Vue d\'ensemble de la plateforme : cours, enseignants, étudiants et suivi.</p>';
+        $h .= '<p class="urdfs-welcome-sub">' . theme_urdfs_str('techno_sub') . '</p>';
         $h .= '<div class="urdfs-welcome-actions">';
-        $h .= $qa('/course/management.php', 'Gérer les cours', 'layer-group', true);
-        $h .= $qa('/course/edit.php', 'Créer un cours', 'circle-plus');
-        $h .= $qa('/cohort/index.php', 'Classes', 'user-group');
-        $h .= $qa('/admin/user.php', 'Utilisateurs', 'users');
+        $h .= $qa('/course/management.php', theme_urdfs_str('managecourses'), 'layer-group', true);
+        $h .= $qa('/course/edit.php', theme_urdfs_str('nav_createcourse'), 'circle-plus');
+        $h .= $qa('/cohort/index.php', theme_urdfs_str('classes'), 'user-group');
+        $h .= $qa('/admin/user.php', theme_urdfs_str('nav_users'), 'users');
         $h .= '</div></div>';
         $h .= '<div class="urdfs-welcome-badge"><i class="fa-solid fa-compass-drafting"></i></div>';
         $h .= '</div></section>';
 
         $h .= '<section class="urdfs-kpi-grid">';
-        $h .= $kpi($courses, 'Cours', 'book', 'is-blue');
-        $h .= $kpi($activecourses, 'Cours actifs', 'circle-check', 'is-green');
-        $h .= $kpi($teachers, 'Enseignants', 'chalkboard-user', 'is-blue');
-        $h .= $kpi($students, 'Étudiants', 'users', 'is-green');
+        // Les 4 indicateurs les plus parlants à l'échelle de la plateforme.
+        $ind = $this->urdfs_techno_indicators();
+        $h .= $kpi($ind['grade'], theme_urdfs_str('overallaverage'), 'star', 'is-blue');
+        $h .= $kpi($ind['success'], theme_urdfs_str('successrate'), 'trophy', 'is-green');
+        $h .= $kpi($ind['presence'], theme_urdfs_str('presence'), 'clipboard-user', 'is-blue');
+        $h .= $kpi($ind['abandon'], theme_urdfs_str('dropout30'), 'user-slash', 'is-green');
         $h .= '</section>';
 
         // --- Graphique : inscriptions des 6 derniers mois ----------------
@@ -822,24 +1304,115 @@ class core_renderer extends \theme_boost\output\core_renderer {
 
         $h .= '<div class="card urdfs-chart-card">'
             . '<div class="urdfs-card-head">'
-            . '<div class="urdfs-card-title">Inscriptions aux cours</div>'
-            . '<div class="urdfs-card-sub">6 derniers mois</div></div>'
+            . '<div class="urdfs-card-title">' . theme_urdfs_str('courseenrolments') . '</div>'
+            . '<div class="urdfs-card-sub">' . theme_urdfs_str('last6months') . '</div></div>'
             . '<div class="urdfs-bars">' . $bars . '</div></div>';
 
         $h .= '<div class="card urdfs-actions">'
-            . '<div class="urdfs-card-head"><div class="urdfs-card-title">Actions rapides</div></div>'
+            . '<div class="urdfs-card-head"><div class="urdfs-card-title">' . theme_urdfs_str('quickactions') . '</div></div>'
             . '<div class="urdfs-actions-list">';
-        $h .= $qalink('/course/edit.php', 'Créer un cours', 'circle-plus');
-        $h .= $qalink('/course/editcategory.php?parent=0', 'Créer une catégorie', 'folder-plus');
-        $h .= $qalink('/cohort/edit.php?contextid=1', 'Créer une classe', 'user-group');
-        $h .= $qalink('/user/editadvanced.php?id=-1', 'Ajouter un utilisateur', 'user-plus');
-        $h .= $qalink('/course/management.php', 'Gérer les cours', 'layer-group');
-        $h .= $qalink('/report/log/index.php', 'Voir les rapports', 'chart-column');
+        $h .= $qalink('/course/edit.php', theme_urdfs_str('nav_createcourse'), 'circle-plus');
+        $h .= $qalink('/course/editcategory.php?parent=0', theme_urdfs_str('nav_createcategory'), 'folder-plus');
+        $h .= $qalink('/cohort/edit.php?contextid=1', theme_urdfs_str('createclass'), 'user-group');
+        $h .= $qalink('/user/editadvanced.php?id=-1', theme_urdfs_str('nav_adduser'), 'user-plus');
+        $h .= $qalink('/course/management.php', theme_urdfs_str('managecourses'), 'layer-group');
+        $h .= $qalink('/report/log/index.php', theme_urdfs_str('viewreports'), 'chart-column');
         $h .= '</div></div>';
 
         $h .= '</div>';
 
+
         return $h;
+    }
+
+    /**
+     * Indicateurs de l'étudiant connecté : progression, moyenne, présence,
+     * devoirs remis.
+     *
+     * @return array
+     */
+    protected function urdfs_student_indicators(): array {
+        global $USER;
+        $ind = ['progress' => '-', 'grade' => '-', 'presence' => '-', 'submitted' => '-'];
+        try {
+            $progress = $grades = $presence = [];
+            $submitted = $expected = 0;
+            foreach (enrol_get_users_courses($USER->id, true, 'id') as $c) {
+                if ($c->id == SITEID) {
+                    continue;
+                }
+                $u = \theme_urdfs\indicators::course((int) $c->id, [(int) $USER->id])->peruser[$USER->id];
+                $progress[] = $u->progress;
+                $grades[] = $u->grade;
+                $presence[] = $u->presence;
+                $submitted += $u->submitted;
+                $expected += $u->expected;
+            }
+            $ind['progress'] = \theme_urdfs\indicators::pct(\theme_urdfs\indicators::mean($progress));
+            $ind['grade'] = \theme_urdfs\indicators::pct(\theme_urdfs\indicators::mean($grades));
+            $ind['presence'] = \theme_urdfs\indicators::pct(\theme_urdfs\indicators::mean($presence));
+            $ind['submitted'] = $expected ? $submitted . ' / ' . $expected : '-';
+        } catch (\Throwable $e) {
+            debugging('Indicateurs étudiant : ' . $e->getMessage(), DEBUG_DEVELOPER);
+        }
+        return $ind;
+    }
+
+    /**
+     * Moyenne, réussite, présence, abandon et absences d'un ensemble de cours.
+     *
+     * @param int[] $courseids
+     * @return array
+     */
+    protected function urdfs_courses_indicators(array $courseids): array {
+        $ind = ['grade' => '-', 'success' => '-', 'presence' => '-', 'abandon' => '-', 'absences' => '-'];
+        try {
+            $results = [];
+            foreach ($courseids as $courseid) {
+                $r = \theme_urdfs\indicators::course((int) $courseid);
+                if ($r->students) {
+                    $results[] = $r;
+                }
+            }
+            $all = \theme_urdfs\indicators::merge($results);
+            foreach (['grade', 'success', 'presence', 'abandon'] as $key) {
+                $ind[$key] = \theme_urdfs\indicators::pct($all->$key);
+            }
+            // Un nombre, pas un pourcentage : absences relevées aux appels.
+            $ind['absences'] = (string) $all->absences;
+        } catch (\Throwable $e) {
+            debugging('Indicateurs : ' . $e->getMessage(), DEBUG_DEVELOPER);
+        }
+        return $ind;
+    }
+
+    /**
+     * Indicateurs de l'enseignant, sur ses cours.
+     *
+     * @param array $courses cours de l'enseignant
+     * @return array
+     */
+    protected function urdfs_teacher_indicators(array $courses): array {
+        return $this->urdfs_courses_indicators(array_map(fn($c) => (int) $c->id, $courses));
+    }
+
+    /**
+     * Indicateurs du technopédagogue, sur tous les cours qui ont des étudiants.
+     *
+     * @return array
+     */
+    protected function urdfs_techno_indicators(): array {
+        global $DB;
+        try {
+            $courseids = $DB->get_fieldset_sql(
+                "SELECT DISTINCT e.courseid
+                   FROM {enrol} e
+                   JOIN {user_enrolments} ue ON ue.enrolid = e.id AND ue.status = 0
+                  WHERE e.status = 0 AND e.courseid <> :site", ['site' => SITEID]);
+        } catch (\Throwable $e) {
+            $courseids = [];
+        }
+        return $this->urdfs_courses_indicators($courseids);
     }
 
     /**
@@ -882,7 +1455,7 @@ class core_renderer extends \theme_boost\output\core_renderer {
         }
 
         $hour = (int) date('G');
-        $greeting = ($hour < 18) ? 'Bonjour' : 'Bonsoir';
+        $greeting = ($hour < 18) ? theme_urdfs_str('greet_day') : theme_urdfs_str('greet_evening');
 
         $kpi = function ($value, $label, $icon, $variant) {
             return '<div class="urdfs-kpi">'
@@ -901,34 +1474,34 @@ class core_renderer extends \theme_boost\output\core_renderer {
             : '/course/index.php';
 
         $sub = !empty($cats)
-            ? 'Suivi de ' . count($cats) . ' formation' . (count($cats) > 1 ? 's' : '')
-              . ' : progression, assiduité et résultats.'
-            : 'Aucune formation ne vous est encore attribuée. Contactez le technopédagogue.';
+            ? theme_urdfs_str(count($cats) > 1 ? 'resp_sub_many'
+                : 'resp_sub_one', count($cats))
+            : theme_urdfs_str('resp_none');
 
         $h  = '<section class="urdfs-welcome urdfs-welcome--responsable">';
         $h .= '<div class="urdfs-welcome-inner"><div class="urdfs-welcome-copy">';
-        $h .= '<div class="urdfs-welcome-eyebrow">Responsable pédagogique</div>';
+        $h .= '<div class="urdfs-welcome-eyebrow">' . theme_urdfs_str('role_responsable') . '</div>';
         $h .= '<h1 class="urdfs-welcome-title">' . $greeting . ', ' . s($USER->firstname) . '</h1>';
         $h .= '<p class="urdfs-welcome-sub">' . $sub . '</p>';
         $h .= '<div class="urdfs-welcome-actions">';
-        $h .= $qa($firsturl, 'Mes formations', 'folder-tree', true);
-        $h .= $qa('/calendar/view.php?view=month', 'Calendrier', 'calendar-days');
-        $h .= $qa('/message/index.php', 'Messages', 'comments');
+        $h .= $qa($firsturl, theme_urdfs_str('nav_myprogrammes'), 'folder-tree', true);
+        $h .= $qa('/calendar/view.php?view=month', theme_urdfs_str('nav_calendar'), 'calendar-days');
+        $h .= $qa('/message/index.php', theme_urdfs_str('nav_messages'), 'comments');
         $h .= '</div></div>';
         $h .= '<div class="urdfs-welcome-badge"><i class="fa-solid fa-clipboard-check"></i></div>';
         $h .= '</div></section>';
 
         $h .= '<section class="urdfs-kpi-grid">';
-        $h .= $kpi(count($cats), 'Formations suivies', 'folder-tree', 'is-blue');
-        $h .= $kpi($courses, 'Cours du périmètre', 'book', 'is-blue');
-        $h .= $kpi($students, 'Étudiants', 'users', 'is-green');
+        $h .= $kpi(count($cats), theme_urdfs_str('programmesfollowed'), 'folder-tree', 'is-blue');
+        $h .= $kpi($courses, theme_urdfs_str('coursesinscope'), 'book', 'is-blue');
+        $h .= $kpi($students, theme_urdfs_str('nav_students'), 'users', 'is-green');
         $h .= '</section>';
 
         // Acces direct a chaque formation confiee.
         if (!empty($cats)) {
             $h .= '<div class="card urdfs-actions">'
-                . '<div class="urdfs-card-head"><div class="urdfs-card-title">Mes formations</div>'
-                . '<div class="urdfs-card-sub">Accès direct à chaque périmètre</div></div>'
+                . '<div class="urdfs-card-head"><div class="urdfs-card-title">' . theme_urdfs_str('nav_myprogrammes') . '</div>'
+                . '<div class="urdfs-card-sub">' . theme_urdfs_str('directaccess') . '</div></div>'
                 . '<div class="urdfs-actions-list">';
             foreach ($cats as $cat) {
                 $h .= '<a class="urdfs-qa" href="' . $CFG->wwwroot
@@ -985,14 +1558,722 @@ class core_renderer extends \theme_boost\output\core_renderer {
         // Si l'entrée précise une section/catégorie/type, on l'exige aussi, afin
         // de distinguer p.ex. /admin/settings.php?section=manageenrols de
         // ?section=manageauths : ainsi la bonne entrée est surlignée, et sa
-        // section reste dépliée — l'utilisateur sait toujours où il est.
+        // section reste dépliée - l'utilisateur sait toujours où il est.
         parse_str((string)(parse_url($item['url'], PHP_URL_QUERY) ?? ''), $iq);
         parse_str((string)(parse_url($currentfull, PHP_URL_QUERY) ?? ''), $cq);
-        foreach (['section', 'category', 'type'] as $k) {
+        foreach (['section', 'category', 'type', 'outil'] as $k) {
             if (isset($iq[$k]) && (!isset($cq[$k]) || (string)$cq[$k] !== (string)$iq[$k])) {
                 return false;
             }
         }
         return true;
+    }
+
+    // =====================================================================
+    // VITRINE PUBLIQUE : accueil (site-index), pages de l'offre
+    // (catalogue.php) et actualites (actualites.php)
+    // =====================================================================
+
+    /** Racines de l'offre : idnumber => [variante, clé du titre, clé de l'accroche] (lang/). */
+    protected const URDFS_SPACES = [
+        'FORMATION-INITIALE' => ['initiale', 'space_initiale', 'space_initiale_desc'],
+        'FORMATION-CONTINUE' => ['continue', 'space_continue', 'space_continue_desc'],
+        'CERTIFICATS' => ['certificats', 'space_certificats', 'space_certificats_desc'],
+    ];
+
+    /** Clé de langue du nom de chaque etage, d'apres la profondeur de la categorie. */
+    protected const URDFS_LEVELS = [1 => 'level_espace', 2 => 'level_domaine', 3 => 'level_programme',
+        4 => 'level_niveau', 5 => 'level_semestre', 6 => 'level_ue'];
+
+    /** Nombre d'actualites par page sur actualites.php. */
+    protected const URDFS_NEWS_PERPAGE = 9;
+
+    /**
+     * Lien public vers une categorie : la page vitrine du theme, pas
+     * course/index.php (reserve a l'usage interne, une fois connecte).
+     */
+    protected function urdfs_catalogue_url(int $id): string {
+        return (new \moodle_url('/theme/urdfs/catalogue.php', ['id' => $id]))->out(false);
+    }
+
+    /** Categorie racine retrouvee par son idnumber, ou null (absente / masquee). */
+    protected function urdfs_root(string $idnumber): ?\core_course_category {
+        global $DB;
+        try {
+            $id = $DB->get_field('course_categories', 'id', ['idnumber' => $idnumber]);
+            return $id ? \core_course_category::get($id, IGNORE_MISSING) : null;
+        } catch (\Throwable $e) {
+            return null;
+        }
+    }
+
+    /** Nombre de cours visibles sous une categorie, sous-categories comprises. */
+    protected function urdfs_count_courses(\core_course_category $cat): int {
+        // Une seule requete par page (et non une verification cours par cours) :
+        // cours visibles par categorie visible, puis somme sur le sous-arbre.
+        static $bypath = null;
+        global $DB;
+        if ($bypath === null) {
+            $bypath = $DB->get_records_sql_menu(
+                "SELECT cc.path, COUNT(co.id)
+                   FROM {course} co
+                   JOIN {course_categories} cc ON cc.id = co.category
+                  WHERE co.visible = 1 AND cc.visible = 1
+               GROUP BY cc.path");
+        }
+        $n = 0;
+        $prefix = $cat->path;
+        foreach ($bypath as $path => $count) {
+            if ($path === $prefix || strpos($path, $prefix . '/') === 0) {
+                $n += (int) $count;
+            }
+        }
+        return $n;
+    }
+
+    /** Description d'une categorie en texte brut, eventuellement raccourcie. */
+    protected function urdfs_plain_description(\core_course_category $cat, int $max = 0): string {
+        $text = trim(html_to_text(format_text((string)$cat->description, $cat->descriptionformat,
+            ['context' => $cat->get_context()]), 0, false));
+        return $max ? shorten_text($text, $max) : $text;
+    }
+
+    /** Libellé traduit d'un type de formation (urdfs_programme_type). */
+    protected function urdfs_type_label(string $type): string {
+        return theme_urdfs_str('ptype_' . strtolower($type));
+    }
+
+    /** Type de formation d'apres son intitule (badge des listes ; identifiant, voir urdfs_type_label). */
+    protected function urdfs_programme_type(string $name): string {
+        foreach (['BUT' => 'BUT', 'Licence' => 'Licence', 'Master' => 'Master', 'Mastère' => 'Master',
+                'Executive Certificate' => 'Certificat', 'Certificat' => 'Certificat'] as $prefix => $type) {
+            if (strpos($name, $prefix) === 0) {
+                return $type;
+            }
+        }
+        return 'Formation';
+    }
+
+    /** Bandeau d'appel a l'action, selon que l'on est connecte ou non. */
+    protected function urdfs_cta_band(): string {
+        global $CFG;
+        if (isloggedin() && !isguestuser()) {
+            $title = theme_urdfs_str('cta_logged_title');
+            $text = theme_urdfs_str('cta_logged_text');
+            $btn = '<a class="urdfs-btn urdfs-btn--light" href="' . $CFG->wwwroot . '/my/">' . theme_urdfs_str('myspace') . '</a>';
+        } else {
+            $title = theme_urdfs_str('cta_title');
+            $text = theme_urdfs_str('cta_text');
+            $btn = '<a class="urdfs-btn urdfs-btn--light" href="' . get_login_url() . '">' . theme_urdfs_str('signin') . '</a>';
+        }
+        return '<section class="urdfs-vt-band"><div><h2>' . $title . '</h2><p>' . $text . '</p></div>'
+            . $btn . '</section>';
+    }
+
+    /** En-tete (bandeau marine) commun aux pages de la vitrine. */
+    protected function urdfs_pagehead(array $crumbs, string $eyebrow, string $title, string $desc = '',
+            string $extra = '', string $icon = ''): string {
+        global $CFG;
+        $nav = '<a href="' . $CFG->wwwroot . '/"><i class="fa-solid fa-house"></i> ' . get_string('home') . '</a>';
+        foreach ($crumbs as [$url, $label]) {
+            $nav .= '<i class="fa-solid fa-chevron-right"></i><a href="' . $url . '">' . $label . '</a>';
+        }
+        return '<section class="urdfs-vt-pagehead">'
+            . '<span class="urdfs-vt-pagehead-deco" aria-hidden="true"></span>'
+            . ($icon !== '' ? '<span class="urdfs-vt-pagehead-art" aria-hidden="true">'
+                . '<i class="fa-solid fa-' . s($icon) . '"></i></span>' : '')
+            . '<div class="urdfs-vt-pagehead-text">'
+            . '<nav class="urdfs-vt-crumbs" aria-label="' . s(theme_urdfs_str('breadcrumb')) . '">' . $nav . '</nav>'
+            . '<span class="urdfs-vt-eyebrow">' . $eyebrow . '</span>'
+            . '<h1>' . $title . '</h1>' . $desc . $extra
+            . '</div></section>';
+    }
+
+    /**
+     * Contenu d'une formation : ses niveaux en escalier (niveau › semestre ›
+     * UE › cours), ou ses cours directement pour un certificat.
+     */
+    protected function urdfs_programme_body(\core_course_category $p): string {
+        $levels = $p->get_children();
+        if ($levels) {
+            $body = '<div class="urdfs-vt-levels">';
+            foreach (array_values($levels) as $i => $level) {
+                $body .= $this->urdfs_level_section($level, true, $i + 1, $i === 0);
+            }
+            return $body . '</div>';
+        }
+        $inner = $this->urdfs_ue_blocks($p);
+        return '<section class="urdfs-vt-level is-flat"><div class="urdfs-vt-sems"><div class="urdfs-vt-sem is-flat">'
+            . ($inner !== '' ? $inner : '<p class="urdfs-vt-soon">' . theme_urdfs_str('contentcoming') . '</p>')
+            . '</div></div></section>';
+    }
+
+    /**
+     * Formation (pages espace et domaine) : badges, intitule, presentation
+     * courte. Un clic la deplie sur place et montre son programme en escalier.
+     */
+    protected function urdfs_programme_row(\core_course_category $p): string {
+        $type = $this->urdfs_programme_type($p->name);
+        $years = count($p->get_children());
+        $n = $this->urdfs_count_courses($p);
+        $badges = '<span class="urdfs-vt-badge">' . $this->urdfs_type_label($type) . '</span>';
+        if ($years && $type !== 'Certificat') {
+            $badges = '<span class="urdfs-vt-badge is-plain">'
+                . theme_urdfs_str($years > 1 ? 'years_many' : 'years_one', $years)
+                . '</span>' . $badges;
+        }
+        $badges .= $n
+            ? '<span class="urdfs-vt-badge is-ok">' . theme_urdfs_str('coursesonline', $n) . '</span>'
+            : '<span class="urdfs-vt-badge is-muted">' . theme_urdfs_str('coursescoming') . '</span>';
+        $desc = $this->urdfs_plain_description($p, 180);
+        return '<details class="urdfs-vt-prow" id="formation-' . $p->id . '"><summary>'
+            . '<div class="urdfs-vt-prow-main"><div class="urdfs-vt-badges">' . $badges . '</div>'
+            . '<h3>' . $p->get_formatted_name() . '</h3>'
+            . ($desc !== '' ? '<p>' . s($desc) . '</p>' : '') . '</div>'
+            . '<span class="urdfs-vt-prow-toggle" aria-hidden="true"><i class="fa-solid fa-chevron-down"></i></span>'
+            . '</summary><div class="urdfs-vt-prow-body">' . $this->urdfs_programme_body($p) . '</div></details>';
+    }
+
+    /**
+     * Domaines d'un espace en accordeon : une carte par domaine, qui se
+     * deplie sur place pour montrer ses formations. Une seule carte ouverte
+     * a la fois (attribut name des <details>, complete par un script pour
+     * les navigateurs qui l'ignorent).
+     */
+    protected function urdfs_domain_accordion(array $domains): string {
+        $rows = '';
+        $single = count($domains) === 1;
+        foreach ($domains as $d) {
+            $progs = $d->get_children();
+            $n = count($progs);
+            $types = array_values(array_unique(array_map(fn($p) => $this->urdfs_programme_type($p->name), $progs)));
+            $label = ($types === ['Certificat'] ? 'count_certificat_' : 'count_formation_') . ($n > 1 ? 'many' : 'one');
+            $badges = '<span class="urdfs-vt-badge is-ok">' . theme_urdfs_str($label, $n) . '</span>';
+            if ($types && $types !== ['Certificat']) {
+                $badges .= '<span class="urdfs-vt-badge is-plain">'
+                    . implode(' · ', array_map([$this, 'urdfs_type_label'], $types)) . '</span>';
+            }
+            $desc = $this->urdfs_plain_description($d);
+            $body = $progs
+                ? implode('', array_map([$this, 'urdfs_programme_row'], $progs))
+                : '<p class="urdfs-vt-soon">' . theme_urdfs_str('programmessoon') . '</p>';
+            $rows .= '<details class="urdfs-vt-drow" name="urdfs-domaines" id="domaine-' . $d->id . '"'
+                . ($single ? ' open' : '') . '>'
+                . '<summary><div class="urdfs-vt-drow-main"><div class="urdfs-vt-badges">' . $badges . '</div>'
+                . '<h2>' . $d->get_formatted_name() . '</h2>'
+                . ($desc !== '' ? '<p>' . s($desc) . '</p>' : '') . '</div>'
+                . '<span class="urdfs-vt-drow-toggle" aria-hidden="true"><i class="fa-solid fa-chevron-down"></i></span>'
+                . '</summary><div class="urdfs-vt-drow-body">' . $body . '</div></details>';
+        }
+        $this->page->requires->js_amd_inline(<<<'JS'
+require([], function() {
+    var rows = document.querySelectorAll('.urdfs-vt-drow');
+    rows.forEach(function(row) {
+        row.addEventListener('toggle', function() {
+            if (!row.open) { return; }
+            rows.forEach(function(other) { if (other !== row) { other.open = false; } });
+        });
+    });
+    var target = location.hash ? document.getElementById(location.hash.slice(1)) : null;
+    if (target && target.classList.contains('urdfs-vt-drow')) {
+        target.open = true;
+        target.scrollIntoView({block: 'start'});
+    }
+});
+JS
+        );
+        return '<div class="urdfs-vt-drows">' . $rows . '</div>';
+    }
+
+    // ---------------------------------------------------------------------
+    // Actualites (forum « Annonces du site » de la page d'accueil)
+    // ---------------------------------------------------------------------
+
+    /** [forum, cm, contexte] des annonces du site, ou null si absent / masque. */
+    protected function urdfs_news_forum(): ?array {
+        global $DB;
+        $forum = $DB->get_record('forum', ['course' => SITEID, 'type' => 'news']);
+        $cm = $forum ? get_coursemodule_from_instance('forum', $forum->id, SITEID) : null;
+        if (!$cm || !$cm->visible) {
+            return null;
+        }
+        $ctx = \context_module::instance($cm->id);
+        return has_capability('mod/forum:viewdiscussion', $ctx) ? [$forum, $cm, $ctx] : null;
+    }
+
+    /** Clause SQL des annonces publiees (dates d'affichage respectees). */
+    protected function urdfs_news_where(): array {
+        $now = time();
+        return ["d.forum = :forum AND (d.timestart = 0 OR d.timestart <= :now1)
+                 AND (d.timeend = 0 OR d.timeend > :now2)", ['now1' => $now, 'now2' => $now]];
+    }
+
+    /** Annonces publiees, les epinglees d'abord puis les plus recentes. */
+    protected function urdfs_news_posts(int $forumid, int $limit, int $offset = 0, int $exclude = 0): array {
+        global $DB;
+        [$where, $params] = $this->urdfs_news_where();
+        $params['forum'] = $forumid;
+        if ($exclude) {
+            $where .= ' AND d.id <> :ex';
+            $params['ex'] = $exclude;
+        }
+        return $DB->get_records_sql("SELECT d.id, d.name, p.id AS postid, p.message, p.messageformat, p.created
+                                       FROM {forum_discussions} d
+                                       JOIN {forum_posts} p ON p.id = d.firstpost
+                                      WHERE $where
+                                   ORDER BY d.pinned DESC, p.created DESC", $params, $offset, $limit);
+    }
+
+    /** Texte du message, liens vers les fichiers integres reecrits. */
+    protected function urdfs_news_html(\stdClass $post, \context $ctx): string {
+        global $CFG;
+        require_once($CFG->libdir . '/filelib.php');
+        $text = file_rewrite_pluginfile_urls($post->message, 'pluginfile.php', $ctx->id, 'mod_forum', 'post',
+            $post->postid);
+        return format_text($text, $post->messageformat, ['context' => $ctx]);
+    }
+
+    /** URL de l'article sur la page Actualites du theme. */
+    protected function urdfs_news_url(int $id = 0, int $page = 0): string {
+        $params = $id ? ['d' => $id] : ($page ? ['page' => $page] : []);
+        return (new \moodle_url('/theme/urdfs/actualites.php', $params))->out(false);
+    }
+
+    /** Carte d'actualite : image (premiere du message), date, titre, extrait. */
+    protected function urdfs_news_card(\stdClass $post, \context $ctx): string {
+        $html = $this->urdfs_news_html($post, $ctx);
+        $img = '';
+        if (preg_match('/<img[^>]+src="([^"]+)"/i', $html, $m)) {
+            $img = '<span class="urdfs-vt-news-img" style="background-image: url(\'' . s($m[1]) . '\')"></span>';
+        }
+        $text = shorten_text(trim(html_to_text($html, 0, false)), 160);
+        return '<a class="urdfs-vt-news-card' . ($img ? ' has-img' : '') . '" href="'
+            . $this->urdfs_news_url((int)$post->id) . '">' . $img . '<span class="urdfs-vt-news-text">'
+            . '<time>' . userdate($post->created, get_string('strftimedate', 'langconfig')) . '</time>'
+            . '<h3>' . format_string($post->name, true, ['context' => $ctx]) . '</h3>'
+            . '<p>' . s($text) . '</p>'
+            . '<span class="urdfs-vt-more">' . theme_urdfs_str('readmore') . ' <i class="fa-solid fa-arrow-right"></i></span></span></a>';
+    }
+
+    /** Lien « Publier », pour qui peut ecrire dans les annonces. */
+    protected function urdfs_news_post_link(\stdClass $forum, \context $ctx, string $class): string {
+        global $CFG;
+        if (!isloggedin() || isguestuser() || !has_capability('mod/forum:addnews', $ctx)) {
+            return '';
+        }
+        return '<a class="' . $class . '" href="' . $CFG->wwwroot . '/mod/forum/post.php?forum=' . $forum->id
+            . '">' . theme_urdfs_str('publishnews') . '</a>';
+    }
+
+    /** Etat vide : fausses cartes estompees, message par-dessus. */
+    protected function urdfs_news_empty(\stdClass $forum, \context $ctx): string {
+        $ghost = str_repeat('<span class="urdfs-vt-ghost"><i></i><b></b><b></b><b class="is-short"></b></span>', 3);
+        return '<div class="urdfs-vt-news-empty"><div class="urdfs-vt-ghosts" aria-hidden="true">' . $ghost . '</div>'
+            . '<div class="urdfs-vt-news-empty-msg"><h3>' . theme_urdfs_str('nonews') . '</h3>'
+            . '<p>' . theme_urdfs_str('nonews_desc') . '</p>'
+            . $this->urdfs_news_post_link($forum, $ctx, 'urdfs-btn urdfs-btn--primary urdfs-btn--sm')
+            . '</div></div>';
+    }
+
+    /** Section Actualites de l'accueil : les 3 dernieres annonces. */
+    protected function urdfs_news(): string {
+        $nf = $this->urdfs_news_forum();
+        if (!$nf) {
+            return '';
+        }
+        [$forum, , $ctx] = $nf;
+        $posts = $this->urdfs_news_posts((int)$forum->id, 3);
+        $items = $posts
+            ? '<div class="urdfs-vt-news">' . implode('', array_map(fn($p) => $this->urdfs_news_card($p, $ctx), $posts))
+                . '</div>'
+            : $this->urdfs_news_empty($forum, $ctx);
+        $links = $posts ? '<a href="' . $this->urdfs_news_url() . '">' . theme_urdfs_str('allnews') . ' '
+            . '<i class="fa-solid fa-arrow-right"></i></a>' : '';
+        if ($posts) {
+            $links = $this->urdfs_news_post_link($forum, $ctx, '') . $links;
+        }
+        return '<section class="urdfs-vt-section" id="actualites">'
+            . '<div class="urdfs-vt-head"><div><h2>' . theme_urdfs_str('news') . '</h2>'
+            . '<p class="urdfs-vt-lead">' . theme_urdfs_str('news_lead') . '</p></div>'
+            . '<div class="urdfs-vt-head-links">' . $links . '</div></div>' . $items . '</section>';
+    }
+
+    /**
+     * Page Actualites (theme/urdfs/actualites.php) : la liste paginee, ou un
+     * article si $discussionid est fourni.
+     *
+     * @param int $discussionid 0 pour la liste
+     * @param int $page page de la liste (0 = premiere)
+     * @return string HTML
+     */
+    public function urdfs_news_page(int $discussionid, int $page = 0): string {
+        global $DB, $CFG;
+
+        $nf = $this->urdfs_news_forum();
+        if (!$nf) {
+            throw new \moodle_exception('invalidaccess');
+        }
+        [$forum, , $ctx] = $nf;
+        $listurl = $this->urdfs_news_url();
+
+        if ($discussionid) {
+            [$where, $params] = $this->urdfs_news_where();
+            $params += ['forum' => $forum->id, 'id' => $discussionid];
+            $post = $DB->get_record_sql("SELECT d.id, d.name, p.id AS postid, p.message, p.messageformat, p.created
+                                           FROM {forum_discussions} d
+                                           JOIN {forum_posts} p ON p.id = d.firstpost
+                                          WHERE $where AND d.id = :id", $params);
+            if (!$post) {
+                throw new \moodle_exception('invaliddiscussionid', 'forum');
+            }
+            $title = format_string($post->name, true, ['context' => $ctx]);
+            $this->page->set_title($title . ' | ' . theme_urdfs_str('news'));
+            $edit = has_capability('mod/forum:addnews', $ctx) && isloggedin() && !isguestuser()
+                ? '<a class="urdfs-vt-article-edit" href="' . $CFG->wwwroot . '/mod/forum/discuss.php?d='
+                    . $post->id . '">' . theme_urdfs_str('news_editforum') . '</a>'
+                : '';
+            $others = $this->urdfs_news_posts((int)$forum->id, 3, 0, (int)$post->id);
+            $more = $others
+                ? '<section class="urdfs-vt-section"><div class="urdfs-vt-head"><div><h2>' . theme_urdfs_str('othernews') . '</h2></div>'
+                    . '<div class="urdfs-vt-head-links"><a href="' . $listurl . '">' . theme_urdfs_str('allnews') . ' '
+                    . '<i class="fa-solid fa-arrow-right"></i></a></div></div><div class="urdfs-vt-news">'
+                    . implode('', array_map(fn($p) => $this->urdfs_news_card($p, $ctx), $others)) . '</div></section>'
+                : '';
+            return '<div class="urdfs-vt urdfs-vt--catalogue">'
+                . $this->urdfs_pagehead([[$listurl, theme_urdfs_str('news')]],
+                    userdate($post->created, get_string('strftimedate', 'langconfig')), $title)
+                . '<article class="urdfs-vt-article">' . $this->urdfs_news_html($post, $ctx)
+                . '<footer><a href="' . $listurl . '"><i class="fa-solid fa-arrow-left"></i> ' . theme_urdfs_str('allnews') . '</a>'
+                . $edit . '</footer></article>'
+                . $more . $this->urdfs_cta_band() . '</div>';
+        }
+
+        [$where, $params] = $this->urdfs_news_where();
+        $params['forum'] = $forum->id;
+        $total = $DB->count_records_sql("SELECT COUNT(1) FROM {forum_discussions} d WHERE $where", $params);
+        $pages = max(1, (int)ceil($total / self::URDFS_NEWS_PERPAGE));
+        $page = min(max(0, $page), $pages - 1);
+        $posts = $this->urdfs_news_posts((int)$forum->id, self::URDFS_NEWS_PERPAGE, $page * self::URDFS_NEWS_PERPAGE);
+
+        $body = $posts
+            ? '<div class="urdfs-vt-news">' . implode('', array_map(fn($p) => $this->urdfs_news_card($p, $ctx), $posts))
+                . '</div>'
+            : $this->urdfs_news_empty($forum, $ctx);
+        $pager = '';
+        if ($pages > 1) {
+            $pager = '<nav class="urdfs-vt-pager" aria-label="' . s(theme_urdfs_str('pages')) . '">'
+                . ($page > 0 ? '<a href="' . $this->urdfs_news_url(0, $page - 1) . '">'
+                    . '<i class="fa-solid fa-arrow-left"></i> ' . theme_urdfs_str('newer') . '</a>' : '<span></span>')
+                . '<span>' . theme_urdfs_str('pageof', (object) ['page' => $page + 1, 'pages' => $pages]) . '</span>'
+                . ($page < $pages - 1 ? '<a href="' . $this->urdfs_news_url(0, $page + 1) . '">' . theme_urdfs_str('older') . ' '
+                    . '<i class="fa-solid fa-arrow-right"></i></a>' : '<span></span>')
+                . '</nav>';
+        }
+        // Liste vide : le bouton est déjà dans l'état vide.
+        $publish = $posts ? $this->urdfs_news_post_link($forum, $ctx, 'urdfs-btn urdfs-btn--light urdfs-btn--sm') : '';
+        return '<div class="urdfs-vt urdfs-vt--catalogue">'
+            . $this->urdfs_pagehead([], theme_urdfs_str('theuniversity'), theme_urdfs_str('news'),
+                '<div class="urdfs-vt-desc"><p>' . theme_urdfs_str('news_desc') . '</p></div>',
+                $publish ? '<div class="urdfs-vt-chips">' . $publish . '</div>' : '')
+            . $body . $pager . $this->urdfs_cta_band() . '</div>';
+    }
+
+    // ---------------------------------------------------------------------
+    // Accueil
+    // ---------------------------------------------------------------------
+
+    /**
+     * Accueil public URDFS. Appelee depuis drawers.mustache via
+     * {{{ output.urdfs_frontpage_hero }}}, uniquement sur la page d'accueil.
+     *
+     * @return string HTML
+     */
+    public function urdfs_frontpage_hero(): string {
+        global $PAGE, $CFG;
+
+        if ($PAGE->pagetype !== 'site-index') {
+            return '';
+        }
+
+        $domains = [];
+        $nprogs = $ncourses = 0;
+        $cards = '';
+        foreach (self::URDFS_SPACES as $idn => [$variant, $title, $text]) {
+            $title = theme_urdfs_str($title);
+            $text = theme_urdfs_str($text);
+            $root = $this->urdfs_root($idn);
+            $sd = $sp = 0;
+            if ($root) {
+                $ncourses += $this->urdfs_count_courses($root);
+                foreach ($root->get_children() as $d) {
+                    // Un meme domaine existe dans plusieurs espaces : compte une fois.
+                    $domains[$d->name] = true;
+                    $sd++;
+                    $sp += count($d->get_children());
+                }
+            }
+            $nprogs += $sp;
+
+            if ($root && $sp) {
+                $label = ($variant === 'certificats' ? 'count_certificat_' : 'count_programme_') . ($sp > 1 ? 'many' : 'one');
+                $kicker = theme_urdfs_str($label, $sp) . ' · ' . theme_urdfs_str('count_domaine_' . ($sd > 1 ? 'many' : 'one'), $sd);
+                $cta = $variant === 'certificats' ? theme_urdfs_str('discovercerts')
+                    : theme_urdfs_str('exploreprogrammes');
+                $cards .= '<a class="urdfs-vt-space urdfs-vt-space--' . $variant . '" href="'
+                    . $this->urdfs_catalogue_url($root->id) . '">'
+                    . '<span class="urdfs-vt-space-kicker">' . $kicker . '</span>'
+                    . '<h3>' . $title . '</h3><p>' . $text . '</p>'
+                    . '<span class="urdfs-vt-space-cta">' . $cta . ' <i class="fa-solid fa-arrow-right"></i></span></a>';
+            } else {
+                // Espace encore vide : la carte se deplie sur place, sans page vide derriere.
+                $cards .= '<details class="urdfs-vt-space urdfs-vt-space--' . $variant . '"><summary>'
+                    . '<span class="urdfs-vt-space-kicker">' . theme_urdfs_str('comingsoon') . '</span>'
+                    . '<h3>' . $title . '</h3><p>' . $text . '</p>'
+                    . '<span class="urdfs-vt-space-cta">' . theme_urdfs_str('learnmore') . ' <i class="fa-solid fa-chevron-down"></i></span>'
+                    . '</summary><div class="urdfs-vt-space-note">'
+                    . theme_urdfs_str('comingsoon_note')
+                    . '</div></details>';
+            }
+        }
+
+        $nclusters = count($domains);
+        $logged = isloggedin() && !isguestuser();
+        $second = $logged
+            ? '<a class="urdfs-btn urdfs-btn--ghost" href="' . $CFG->wwwroot . '/my/">' . theme_urdfs_str('myspace') . '</a>'
+            : '<a class="urdfs-btn urdfs-btn--ghost" href="' . get_login_url() . '">' . theme_urdfs_str('accessmyspace') . '</a>';
+        $stat = fn($n, $label) => '<li><strong>' . $n . '</strong><span>' . $label . '</span></li>';
+        $logo = (new \moodle_url('/theme/urdfs/pix/logo-white.png'))->out(false);
+
+        return '<div class="urdfs-vt">'
+            . '<section class="urdfs-vt-hero">'
+            .   '<div class="urdfs-vt-hero-text">'
+            .     '<span class="urdfs-vt-eyebrow">Université Rose Dieng France-Sénégal</span>'
+            .     '<h1>' . theme_urdfs_str('hero_title') . '</h1>'
+            .     '<p>' . theme_urdfs_str('hero_text') . '</p>'
+            .     '<div class="urdfs-vt-actions">'
+            .       '<a class="urdfs-btn urdfs-btn--primary" href="#formations">' . theme_urdfs_str('discoverprogrammes') . '</a>'
+            .       $second
+            .     '</div>'
+            .   '</div>'
+            .   '<div class="urdfs-vt-hero-side">'
+            .     '<img src="' . $logo . '" alt="" class="urdfs-vt-hero-logo">'
+            .     '<ul class="urdfs-vt-stats">'
+            .       $stat($nclusters, theme_urdfs_str('word_domaine_' . ($nclusters > 1 ? 'many' : 'one')))
+            .       $stat($nprogs, theme_urdfs_str('word_formation_' . ($nprogs > 1 ? 'many' : 'one')))
+            .       $stat($ncourses, theme_urdfs_str('word_coursesonline'))
+            .     '</ul>'
+            .   '</div>'
+            . '</section>'
+            . '<section class="urdfs-vt-section" id="formations">'
+            .   '<div class="urdfs-vt-head"><div><h2>' . theme_urdfs_str('ourprogrammes') . '</h2>'
+            .   '<p class="urdfs-vt-lead">' . theme_urdfs_str('ourprogrammes_lead') . '</p></div></div>'
+            .   '<div class="urdfs-vt-spaces">' . $cards . '</div>'
+            . '</section>'
+            // Section Actualités retirée de l'accueil (la page actualites.php reste en place).
+            . $this->urdfs_cta_band()
+            . '</div>';
+    }
+
+    // ---------------------------------------------------------------------
+    // Pages de l'offre (catalogue.php)
+    // ---------------------------------------------------------------------
+
+    /** Liste des cours (EC) d'une categorie : lien seulement si accessible. */
+    protected function urdfs_ec_list(\core_course_category $cat): string {
+        $logged = isloggedin() && !isguestuser();
+        $out = '';
+        // Ordre de la maquette : par code (idnumber), puis par nom.
+        foreach ($cat->get_courses(['recursive' => false, 'sort' => ['idnumber' => 1, 'fullname' => 1]]) as $c) {
+            $name = $c->get_formatted_name();
+            if ($logged && can_access_course(get_course($c->id))) {
+                $url = (new \moodle_url('/course/view.php', ['id' => $c->id]))->out(false);
+                $name = '<a href="' . $url . '">' . $name . '</a>';
+            }
+            $out .= '<li>' . $name . '</li>';
+        }
+        return $out === '' ? '' : '<ul class="urdfs-vt-ec">' . $out . '</ul>';
+    }
+
+    /** Pastille « n cours » ou « À venir » d'une categorie. */
+    protected function urdfs_count_badge(\core_course_category $cat): string {
+        $n = $this->urdfs_count_courses($cat);
+        return '<span class="urdfs-vt-badge' . ($n ? ' is-ok">' . theme_urdfs_str('ncourses', $n)
+            : ' is-muted">' . theme_urdfs_str('soon')) . '</span>';
+    }
+
+    /** Chevron des blocs depliables de la page programme. */
+    protected function urdfs_chev(): string {
+        return '<i class="fa-solid fa-chevron-down urdfs-vt-chev" aria-hidden="true"></i>';
+    }
+
+    /**
+     * UE (et sous-categories eventuelles) d'une categorie, avec leurs EC.
+     * Chaque UE est un bloc depliable : un clic sur son nom montre ses cours.
+     */
+    protected function urdfs_ue_blocks(\core_course_category $cat, int $guard = 0): string {
+        if ($guard > 6) {
+            return '';
+        }
+        $out = $this->urdfs_ec_list($cat);
+        foreach ($cat->get_children() as $ue) {
+            $inner = $this->urdfs_ue_blocks($ue, $guard + 1);
+            $out .= '<details class="urdfs-vt-ue"><summary>'
+                . '<span class="urdfs-vt-ue-ico"><i class="fa-solid fa-book-open" aria-hidden="true"></i></span>'
+                . '<h4>' . $ue->get_formatted_name() . '</h4>'
+                . $this->urdfs_count_badge($ue) . $this->urdfs_chev() . '</summary>'
+                . '<div class="urdfs-vt-ue-body">'
+                . ($inner !== '' ? $inner : '<p class="urdfs-vt-soon">' . theme_urdfs_str('contentcoming') . '</p>') . '</div></details>';
+        }
+        return $out;
+    }
+
+    /**
+     * Un niveau, en escalier : niveau › semestres › UE › cours. Chaque marche
+     * se deplie au clic. Sans titre (page d'un niveau), les semestres sont
+     * affiches directement.
+     *
+     * @param \core_course_category $level
+     * @param bool $withtitle affiche la marche « niveau »
+     * @param int $index rang du niveau (numero de la marche)
+     * @param bool $open niveau deplie a l'arrivee
+     */
+    protected function urdfs_level_section(\core_course_category $level, bool $withtitle = true,
+            int $index = 1, bool $open = true): string {
+        $sems = '';
+        $first = true;
+        foreach ($level->get_children() as $sem) {
+            $inner = $this->urdfs_ue_blocks($sem);
+            $sems .= '<details class="urdfs-vt-sem"' . ($first && $inner !== '' ? ' open' : '') . '><summary>'
+                . '<h3>' . $sem->get_formatted_name() . '</h3>'
+                . $this->urdfs_count_badge($sem) . $this->urdfs_chev() . '</summary>'
+                . '<div class="urdfs-vt-sem-body">'
+                . ($inner !== '' ? $inner : '<p class="urdfs-vt-soon">' . theme_urdfs_str('contentcoming') . '</p>') . '</div></details>';
+            $first = false;
+        }
+        if ($sems === '') {
+            $inner = $this->urdfs_ue_blocks($level);
+            $sems = '<div class="urdfs-vt-sem is-flat">'
+                . ($inner !== '' ? $inner : '<p class="urdfs-vt-soon">' . theme_urdfs_str('contentcoming') . '</p>') . '</div>';
+        }
+        if (!$withtitle) {
+            return '<section class="urdfs-vt-level is-flat"><div class="urdfs-vt-sems">' . $sems . '</div></section>';
+        }
+        return '<details class="urdfs-vt-level"' . ($open ? ' open' : '') . '><summary>'
+            . '<span class="urdfs-vt-step">' . $index . '</span>'
+            . '<h2>' . $level->get_formatted_name() . '</h2>'
+            . $this->urdfs_count_badge($level) . $this->urdfs_chev() . '</summary>'
+            . '<div class="urdfs-vt-sems">' . $sems . '</div></details>';
+    }
+
+    /**
+     * Page vitrine d'une categorie (theme/urdfs/catalogue.php). L'affichage
+     * depend de l'etage : un espace presente ses domaines en accordeon, un
+     * domaine ses formations, un programme ses niveaux, semestres, UE et EC.
+     *
+     * @param \core_course_category $cat categorie visible par l'utilisateur
+     * @return string HTML
+     */
+    public function urdfs_catalogue_page(\core_course_category $cat): string {
+        global $CFG;
+
+        $depth = (int)$cat->depth;
+        $ctx = $cat->get_context();
+
+        $crumbs = [];
+        foreach ($cat->get_parents() as $pid) {
+            $p = \core_course_category::get($pid, IGNORE_MISSING);
+            if ($p) {
+                $crumbs[] = [$this->urdfs_catalogue_url($p->id), $p->get_formatted_name()];
+            }
+        }
+
+        $desc = '';
+        if (trim(strip_tags((string)$cat->description, '<img>')) !== '') {
+            require_once($CFG->libdir . '/filelib.php');
+            $text = file_rewrite_pluginfile_urls($cat->description, 'pluginfile.php', $ctx->id,
+                'coursecat', 'description', null);
+            $desc = '<div class="urdfs-vt-desc">'
+                . format_text($text, $cat->descriptionformat, ['context' => $ctx, 'overflowdiv' => false])
+                . '</div>';
+        }
+
+        $children = $cat->get_children();
+        $eyebrow = theme_urdfs_str(self::URDFS_LEVELS[$depth] ?? 'level_category');
+        if ($depth === 3 && !$children) {
+            $eyebrow = theme_urdfs_str('ptype_certificat');
+        }
+        $ncourses = $this->urdfs_count_courses($cat);
+        $chip = fn(string $ico, string $text) => '<span class="urdfs-vt-chip"><i class="fa-solid fa-' . $ico
+            . '" aria-hidden="true"></i>' . $text . '</span>';
+        $plural = fn(int $n, string $key) => theme_urdfs_str($key . ($n > 1 ? '_many' : '_one'), $n);
+
+        // Espace sans description : la phrase de présentation de l'accueil.
+        $icon = 'folder-open';
+        if ($depth === 1) {
+            foreach (self::URDFS_SPACES as $idn => [$variant, , $text]) {
+                if ($cat->idnumber === $idn) {
+                    $icon = ['initiale' => 'graduation-cap', 'continue' => 'briefcase',
+                        'certificats' => 'award'][$variant];
+                    if ($desc === '') {
+                        $desc = '<div class="urdfs-vt-desc"><p>' . theme_urdfs_str($text) . '</p></div>';
+                    }
+                }
+            }
+        } else if ($depth === 2) {
+            $icon = 'layer-group';
+        } else if ($depth === 3) {
+            $icon = $children ? 'book-open' : 'award';
+        }
+
+        $chips = '';
+        if ($depth === 1) {
+            $nprog = 0;
+            foreach ($children as $d) {
+                $nprog += count($d->get_children());
+            }
+            $chips .= $chip('layer-group', $plural(count($children), 'count_domaine'))
+                . $chip('graduation-cap', $plural($nprog, 'count_formation'));
+        } else if ($depth === 2) {
+            $chips .= $chip('graduation-cap', $plural(count($children), 'count_formation'));
+        } else if ($depth === 3 && $children) {
+            $chips .= $chip('stairs', implode(' · ', array_map(fn($c) => $c->get_formatted_name(), $children)));
+        }
+        $chips .= $chip('laptop', $ncourses ? theme_urdfs_str('coursesonline', $ncourses) : theme_urdfs_str('coursescoming'));
+
+        $body = '';
+        if ($depth === 1 && $children) {
+            $body = $this->urdfs_domain_accordion($children);
+        } else if ($depth === 2 && $children) {
+            $body = '<div class="urdfs-vt-plist">'
+                . implode('', array_map([$this, 'urdfs_programme_row'], $children)) . '</div>';
+        } else if ($depth === 3 && $children) {
+            $body = $this->urdfs_programme_body($cat);
+        } else if ($depth === 3) {
+            // Certificat : pas de niveau, ses cours sont ranges directement dedans.
+            $inner = $this->urdfs_ue_blocks($cat);
+            $body = '<section class="urdfs-vt-level is-flat"><div class="urdfs-vt-sems"><div class="urdfs-vt-sem is-flat">'
+                . ($inner !== '' ? $inner : '<p class="urdfs-vt-soon">' . theme_urdfs_str('contentcoming') . '</p>')
+                . '</div></div></section>';
+        } else if ($depth === 4) {
+            $body = $this->urdfs_level_section($cat, false);
+        } else if ($depth > 4) {
+            $inner = $this->urdfs_ue_blocks($cat);
+            $body = $inner !== '' ? '<section class="urdfs-vt-level is-flat"><div class="urdfs-vt-sems">'
+                . '<div class="urdfs-vt-sem is-flat">' . $inner . '</div></div></section>' : '';
+        }
+        if ($body === '') {
+            $body = '<div class="urdfs-vt-empty">' . theme_urdfs_str('spacesoon') . '</div>';
+        }
+
+        $note = '';
+        if ($depth >= 3 && !(isloggedin() && !isguestuser())) {
+            $note = '<p class="urdfs-vt-note">' . theme_urdfs_str('restricted_note') . ' '
+                . '<a href="' . get_login_url() . '">' . theme_urdfs_str('signin') . '</a></p>';
+        }
+
+        return '<div class="urdfs-vt urdfs-vt--catalogue">'
+            . $this->urdfs_pagehead($crumbs, $eyebrow, $cat->get_formatted_name(), $desc,
+                '<div class="urdfs-vt-chips">' . $chips . '</div>', $icon)
+            . $body . $note . $this->urdfs_cta_band() . '</div>';
     }
 }

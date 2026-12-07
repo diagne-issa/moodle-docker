@@ -194,6 +194,7 @@ a {
 $urdfs-role-accents: (
     "urdfs-role-admin": $urdfs-admin-accent,
     "urdfs-role-teacher": $urdfs-teacher-accent,
+    "urdfs-role-tuteur": $urdfs-teacher-accent,
     "urdfs-role-student": $urdfs-student-accent,
     "urdfs-role-responsable": $urdfs-brand,
 );
@@ -260,147 +261,9 @@ body.urdfs-role-student .urdfs-space-badge {
     }
 }
 
-// -------------------------------------------------------------
-// Page de connexion : carte blanche centree sur fond degrade
-// charte (bleu marine -> vert). Centrage par margin auto (sur, ne
-// s'ecrase pas). Le markup vient de templates/core/loginform.mustache.
-// -------------------------------------------------------------
-#page-login-index {
-    background: #ffffff;
-    min-height: 100vh;
-
-    // Conteneurs neutralises : transparents, pleine largeur, sans cadre
-    // (evite le double-cadre et l'ecrasement en colonnes).
-    #page,
-    #page-content,
-    #region-main-box,
-    #region-main,
-    .login-wrapper,
-    .login-container {
-        background: transparent !important;
-        border: none !important;
-        box-shadow: none !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        width: 100% !important;
-        max-width: 100% !important;
-        float: none !important;
-    }
-
-    #page {
-        padding: 3rem 1rem !important;
-    }
-
-    // La carte (fond blanc : bordure + ombre douce pour la detacher)
-    .loginform.urdfs-login-card {
-        background: $urdfs-background;
-        border: 1px solid $urdfs-border;
-        border-radius: $border-radius-lg;
-        box-shadow: 0 10px 40px rgba(15, 26, 51, 0.08);
-        padding: 2.5rem 2.25rem;
-        width: 100%;
-        max-width: 440px;
-        margin: 0 auto;
-    }
-
-    // Logo au-dessus du formulaire
-    .login-logo img {
-        max-height: 64px;
-        width: auto;
-        margin: 0 auto 1.25rem;
-    }
-
-    // Titre + sous-titre
-    .urdfs-login-title {
-        text-align: center;
-        color: $urdfs-brand;
-        font-weight: 800;
-        font-size: 1.9rem;
-        margin-bottom: 0.25rem;
-    }
-
-    .urdfs-login-subtitle {
-        text-align: center;
-        color: $urdfs-muted-fg;
-        margin-bottom: 1.75rem;
-    }
-
-    // Labels des champs
-    .urdfs-field-label {
-        display: block;
-        font-weight: 700;
-        color: $urdfs-foreground;
-        margin-bottom: 0.4rem;
-    }
-
-    // Champs de saisie
-    .form-control,
-    input[type="text"],
-    input[type="email"],
-    input[type="password"] {
-        background: $urdfs-secondary;
-        border: 1px solid $urdfs-border;
-        border-radius: $border-radius-sm;
-        padding: 0.8rem 1rem;
-        height: auto;
-
-        &:focus {
-            background: #fff;
-            border-color: $urdfs-success;
-            box-shadow: 0 0 0 3px rgba($urdfs-success, 0.15);
-        }
-    }
-
-    // Ligne "se souvenir de moi" + "mot de passe oublie"
-    .urdfs-login-options {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.75rem;
-    }
-
-    .urdfs-forgot {
-        color: $urdfs-brand;
-        font-weight: 600;
-        text-decoration: none;
-        white-space: nowrap;
-
-        &:hover {
-            color: $urdfs-success;
-            text-decoration: underline;
-        }
-    }
-
-    // Bouton "Se connecter" : vert charte, pleine largeur
-    #loginbtn {
-        background: $urdfs-success;
-        border-color: $urdfs-success;
-        border-radius: $border-radius-sm;
-        font-weight: 700;
-        padding: 0.85rem 1rem;
-
-        &:hover,
-        &:focus {
-            background: darken($urdfs-success, 6%);
-            border-color: darken($urdfs-success, 6%);
-        }
-    }
-
-    // Separateurs et pied (langue + cookies)
-    .login-divider {
-        border-top: 1px solid $urdfs-border;
-        margin: 1.25rem 0;
-    }
-
-    .urdfs-login-footer {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 0.5rem;
-        margin-top: 1.25rem;
-        flex-wrap: wrap;
-    }
-}
+// Page de connexion : mise en page propre (layout/login.php, templates/login.mustache,
+// styles dans login/*.css, repris de la connexion du Hub). Les anciens blocs
+// #page-login-index (carte centrée, palier 22 « glass ») ont été retirés.
 
 // -------------------------------------------------------------
 // Dashboard summary cards (My overview, course overview blocks).
@@ -868,7 +731,7 @@ body.pagelayout-mydashboard {
 }
 
 // =============================================================
-// PALIER 2 — RAFFINEMENTS PREMIUM
+// PALIER 2 - RAFFINEMENTS PREMIUM
 // Ajouts alignés sur le design system du prototype d'administration.
 // Purement additif : ces règles arrivent après tout ce qui précède
 // et ne suppriment aucune règle existante.
@@ -1002,7 +865,7 @@ button:focus-visible,
 }
 
 // =============================================================
-// PALIER 3 — SHELL (barre supérieure + largeur de contenu)
+// PALIER 3 - SHELL (barre supérieure + largeur de contenu)
 // Active par les surcharges de templates :
 //   templates/columns2.mustache  -> classe .urdfs-shell
 //   templates/navbar.mustache    -> classes .urdfs-navbar / .urdfs-search
@@ -1100,7 +963,7 @@ button:focus-visible,
 }
 
 // =============================================================
-// PALIER 4 — COQUILLE URDFS : sidebar sur-mesure fixe
+// PALIER 4 - COQUILLE URDFS : sidebar sur-mesure fixe
 // Rendue par classes/output/core_renderer.php -> urdfs_sidebar(),
 // injectée dans templates/theme_boost/drawers.mustache.
 // C'est la pièce qui rend Moodle « méconnaissable » : une vraie
@@ -1467,7 +1330,7 @@ body.urdfs-role-guest {
 }
 
 // =============================================================
-// PALIER 5 — DASHBOARD PREMIUM (page d'accueil admin /my/)
+// PALIER 5 - DASHBOARD PREMIUM (page d'accueil admin /my/)
 // Rendu par core_renderer.php -> urdfs_dashboard_hero(), injecté
 // dans le layout drawers. Données réelles (utilisateurs, cours…).
 // =============================================================
@@ -1587,7 +1450,7 @@ body.urdfs-role-guest {
 }
 
 // =============================================================
-// PALIER 27 — MICRO-FINITIONS TRANSVERSALES
+// PALIER 27 - MICRO-FINITIONS TRANSVERSALES
 // Dernière passe de cohérence : scrollbars, focus clavier, et
 // harmonisation des composants Bootstrap/Moodle avec le design
 // system (boutons, badges, onglets, pagination, alertes, etc.).
@@ -1718,7 +1581,7 @@ body.urdfs-role-guest {
 }
 
 // =============================================================
-// PALIER 28 — LISIBILITÉ DU FORMAT DE COURS PAR DÉFAUT
+// PALIER 28 - LISIBILITÉ DU FORMAT DE COURS PAR DÉFAUT
 // Alternative volontaire à un format tiers en tuiles, qui aurait
 // apporté sa propre palette et cassé la charte. On renforce ici
 // la hiérarchie visuelle du format natif, sous notre contrôle.
@@ -1810,7 +1673,7 @@ body[id^="page-course-view"] {
 }
 
 // =============================================================
-// PALIER 29 — PLUGIN PRÉSENCE ( mod_attendance )
+// PALIER 29 - PLUGIN PRÉSENCE ( mod_attendance )
 // Les règles génériques des pages mod-* s'appliquent déjà (cartes,
 // tables premium). On traite ici ce qui est propre au plugin :
 // barre de filtres, liste des séances, grille de saisie, statuts.
@@ -2096,7 +1959,7 @@ body[id^="page-mod-attendance"] {
 }
 
 // =============================================================
-// PALIER 31 — SUPPRESSION DU FOND CLAIR SOUS LE CONTENU
+// PALIER 31 - SUPPRESSION DU FOND CLAIR SOUS LE CONTENU
 // Une surface teintée se superposait à la carte blanche de la page.
 // Elle débordait sur plusieurs écrans et n'apportait rien : deux
 // fonds empilés se lisent comme une erreur, pas comme une intention.
@@ -2109,7 +1972,7 @@ body[id^="page-mod-attendance"] {
 }
 
 // =============================================================
-// PALIER 30 — PLUGIN ATTESTATIONS ( mod_customcert )
+// PALIER 30 - PLUGIN ATTESTATIONS ( mod_customcert )
 // Page de téléchargement pour l'étudiant, et concepteur de
 // modèle pour l'enseignant.
 // =============================================================
@@ -2156,7 +2019,7 @@ body[id^="page-mod-customcert"] {
 }
 .urdfs-chart-wrap { position: relative; height: 260px; }
 
-// Graphique en barres CSS pur (dashboard admin) — sans dépendance externe.
+// Graphique en barres CSS pur (dashboard admin) - sans dépendance externe.
 .urdfs-bars {
     display: flex;
     align-items: flex-end;
@@ -2205,7 +2068,7 @@ body[id^="page-mod-customcert"] {
 }
 
 // =============================================================
-// PALIER 16 — PAGE D'UN COURS ( /course/view.php ) refonte premium
+// PALIER 16 - PAGE D'UN COURS ( /course/view.php ) refonte premium
 // La page la plus vue (enseignant + étudiant). Sections en cartes,
 // activités en lignes modernes hoverables. Rien de la logique Moodle
 // n'est touché : uniquement la présentation.
@@ -2275,7 +2138,7 @@ body[id^="page-course-view"] {
 }
 
 // =============================================================
-// PALIER 17 — MODALES + SÉLECTEUR D'ACTIVITÉS (transverse)
+// PALIER 17 - MODALES + SÉLECTEUR D'ACTIVITÉS (transverse)
 // Utilisés partout (confirmations, dialogues, « Ajouter une
 // activité »). Rendu premium et cohérent avec le design system.
 // =============================================================
@@ -2332,7 +2195,7 @@ body[id^="page-course-view"] {
 }
 
 // =============================================================
-// PALIER 18 — BLOCS (Navigation, Administration…) + arbres
+// PALIER 18 - BLOCS (Navigation, Administration…) + arbres
 // Le tiroir de droite (mode édition) affichait des arbres tassés,
 // avec des mots coupés. On les rend lisibles et cohérents.
 // =============================================================
@@ -2395,7 +2258,7 @@ body[id^="page-course-view"] {
 }
 
 // =============================================================
-// PALIER 19 — PAGE PROFIL ( /user/profile.php )
+// PALIER 19 - PAGE PROFIL ( /user/profile.php )
 // Catégories d'infos en cartes, en-tête utilisateur soigné.
 // =============================================================
 #page-user-profile,
@@ -2479,7 +2342,7 @@ body[id^="page-user-profile"] {
 }
 
 // =============================================================
-// PALIER 6 — Page « Gestion des cours et catégories »
+// PALIER 6 - Page « Gestion des cours et catégories »
 // La sidebar réduit la largeur utile ; les colonnes internes de
 // Moodle se comprimaient au point de couper les mots verticalement.
 // Scopé à cette page uniquement : aucun effet ailleurs.
@@ -2593,7 +2456,7 @@ body[id^="page-user-profile"] {
 }
 
 // =============================================================
-// PALIER 7 — Barres de défilement + finitions transverses
+// PALIER 7 - Barres de défilement + finitions transverses
 // =============================================================
 
 // --- Scroll de la sidebar : fin, discret, aux couleurs URDFS -
@@ -2642,7 +2505,7 @@ body[id^="page-user-profile"] {
 }
 
 // =============================================================
-// PALIER 8 — Le contenu remplit bien la zone sur toutes les pages
+// PALIER 8 - Le contenu remplit bien la zone sur toutes les pages
 // =============================================================
 
 // La zone de contenu occupe toute la largeur disponible (jamais
@@ -2679,7 +2542,7 @@ body[id^="page-user-profile"] {
 }
 
 // =============================================================
-// PALIER 9 — ESPACE ÉTUDIANT
+// PALIER 9 - ESPACE ÉTUDIANT
 // Bandeau d'accueil (urdfs_student_hero) + finitions des cartes
 // de cours (bloc « Vue d'ensemble des cours »).
 // =============================================================
@@ -2914,7 +2777,7 @@ body[id^="page-user-profile"] {
 }
 
 // =============================================================
-// VARIANTE — Barre du haut BLANCHE (contenu en bleu marine)
+// VARIANTE - Barre du haut BLANCHE (contenu en bleu marine)
 // Test d'un header clair, façon Notion / Linear. La marque de la
 // sidebar (blanche) et la navbar (blanche) fusionnent : la ligne
 // du bas devient continue.
@@ -2992,7 +2855,7 @@ body[id^="page-user-profile"] {
 }
 
 // =============================================================
-// VARIANTE — Éléments de la sidebar en BLEU MARINE
+// VARIANTE - Éléments de la sidebar en BLEU MARINE
 // Test : icônes + noms de menu en bleu (au lieu du gris).
 // Les sous-liens restent plus discrets pour garder la hiérarchie.
 // =============================================================
@@ -3003,7 +2866,7 @@ body[id^="page-user-profile"] {
 .urdfs-group-label { color: $urdfs-brand; opacity: 0.55; }
 
 // =============================================================
-// PALIER 10 — Tables (participants, listes), icônes d'action,
+// PALIER 10 - Tables (participants, listes), icônes d'action,
 // et suppression du drawer natif Boost qui débordait à gauche.
 // =============================================================
 
@@ -3072,8 +2935,16 @@ body[id^="page-user-profile"] {
     }
     // Conteneurs de table : défilement HORIZONTAL si la table dépasse
     // (on ne coupe plus la colonne « Statut »), coins arrondis conservés.
-    .table-responsive,
+    // .no-overflow n'est encadré QUE s'il contient un tableau : Moodle l'utilise
+    // aussi autour des TEXTES (étiquettes, descriptions, messages de forum,
+    // résumés) qui, encadrés sans marge intérieure, collaient au bord du cadre.
     .no-overflow {
+        overflow-x: auto;
+        overflow-y: visible;
+        -webkit-overflow-scrolling: touch;
+    }
+    .table-responsive,
+    .no-overflow:has(> table) {
         overflow-x: auto;
         overflow-y: visible;
         border: 1px solid $urdfs-border;
@@ -3133,7 +3004,7 @@ body[id^="page-user-profile"] {
 }
 
 // =============================================================
-// PALIER 11 — Page « Catégories » ( /course/index.php )
+// PALIER 11 - Page « Catégories » ( /course/index.php )
 // Cours affichés en cartes claires, lisibles même en nombre.
 // =============================================================
 #page-course-index {
@@ -3244,7 +3115,7 @@ body[id^="page-user-profile"] {
 }
 
 // =============================================================
-// PALIER 12 — Sélecteurs cohérents + rapport de notes (grader)
+// PALIER 12 - Sélecteurs cohérents + rapport de notes (grader)
 // =============================================================
 
 // Tous les menus déroulants (Afficher N, Filtrer par nom, Rapport de
@@ -3395,7 +3266,7 @@ body[id^="page-user-profile"] {
 body.hasstickyfooter #page.drawers { padding-bottom: 0 !important; }
 
 // =============================================================
-// PALIER 13a — Popovers de la barre (notifications, messages)
+// PALIER 13a - Popovers de la barre (notifications, messages)
 // Ils s'ouvraient à gauche, sous la sidebar. On les ancre sous
 // leur cloche, alignés à droite, AU-DESSUS de la sidebar.
 // =============================================================
@@ -3425,7 +3296,7 @@ body.hasstickyfooter #page.drawers { padding-bottom: 0 !important; }
 }
 
 // =============================================================
-// PALIER 13 — FORMULAIRES PREMIUM (mform Moodle)
+// PALIER 13 - FORMULAIRES PREMIUM (mform Moodle)
 // Chantier n°1 de l'audit : créer un cours, un quiz, un devoir,
 // les réglages… passent d'un rendu Moodle dense à un rendu
 // « carte + libellé au-dessus + champ large », façon Notion/Linear.
@@ -3513,7 +3384,7 @@ body.hasstickyfooter #page.drawers { padding-bottom: 0 !important; }
 }
 
 // =============================================================
-// PALIER 14a — Recherche dans la sidebar (filtre les entrées)
+// PALIER 14a - Recherche dans la sidebar (filtre les entrées)
 // =============================================================
 .urdfs-navsearch {
     position: relative;
@@ -3552,7 +3423,7 @@ body.hasstickyfooter #page.drawers { padding-bottom: 0 !important; }
 .urdfs-collapsed .urdfs-navsearch { display: none; }
 
 // =============================================================
-// PALIER 14b — Bandeau « Connecté sous le nom … » : pastille discrète
+// PALIER 14b - Bandeau « Connecté sous le nom … » : pastille discrète
 // =============================================================
 .urdfs-navbar .usertext .viewingas,
 .urdfs-navbar .meta.viewingas {
@@ -3567,7 +3438,7 @@ body.hasstickyfooter #page.drawers { padding-bottom: 0 !important; }
 }
 
 // =============================================================
-// PALIER 14c — Cibles tactiles plus généreuses (accessibilité)
+// PALIER 14c - Cibles tactiles plus généreuses (accessibilité)
 // =============================================================
 .urdfs-has-sidebar {
     .action-icon {
@@ -3583,7 +3454,7 @@ body.hasstickyfooter #page.drawers { padding-bottom: 0 !important; }
 }
 
 // =============================================================
-// PALIER 14d — Pages de RÉGLAGES admin : habillage cohérent
+// PALIER 14d - Pages de RÉGLAGES admin : habillage cohérent
 // (fonds, cartes, titres) pour supprimer l'effet Moodle brut.
 // =============================================================
 body[id^="page-admin"] {
@@ -3623,7 +3494,7 @@ body[id^="page-admin"] {
 }
 
 // =============================================================
-// PALIER 14e — MODE SOMBRE (activé par html.urdfs-dark + bascule header)
+// PALIER 14e - MODE SOMBRE (activé par html.urdfs-dark + bascule header)
 // Couvre la coquille et les surfaces/texte principaux. Opt-in : le mode
 // clair reste le défaut, donc aucune régression si un widget profond n'est
 // pas encore couvert.
@@ -3697,7 +3568,7 @@ html.urdfs-dark {
 .urdfs-darktoggle { color: inherit; font-size: 1rem; }
 
 // =============================================================
-// PALIER 15 — Vague 2 : tables en cartes sur mobile,
+// PALIER 15 - Vague 2 : tables en cartes sur mobile,
 //             états vides soignés, skeletons alignés au design.
 // =============================================================
 
@@ -3774,7 +3645,7 @@ html.urdfs-dark {
 }
 
 // =============================================================
-// PALIER 20 — PAGES D'ACTIVITÉ (devoir, quiz, forum, ressource…)
+// PALIER 20 - PAGES D'ACTIVITÉ (devoir, quiz, forum, ressource…)
 // Les pages mod-* affichaient des « boîtes » et des tables Moodle
 // brutes. On les passe en cartes propres + tables premium + un
 // bouton d'action principal bien visible. Aucune logique touchée.
@@ -3894,7 +3765,7 @@ body[id^="page-mod-"] {
 }
 
 // =============================================================
-// PALIER 21 — CALENDRIER PREMIUM ( /calendar/view.php + blocs )
+// PALIER 21 - CALENDRIER PREMIUM ( /calendar/view.php + blocs )
 // La grille du mois passe d'une table Moodle brute à un vrai
 // calendrier moderne : carte, cases aérées, « aujourd'hui » mis
 // en valeur, événements en pastilles colorées par type. Le
@@ -4151,210 +4022,12 @@ body[id^="page-mod-"] {
     box-shadow: inset 0 -3px 0 $urdfs-success;
 }
 
-// =============================================================
-// PALIER 22 — PAGE DE CONNEXION « GLASS » ( /login/index.php )
-// Inspiration Netflix : fond bleu plein écran, carte en verre
-// dépoli (glassmorphism) translucide, formulaire centré et FIXE
-// (aucun défilement). Aucune logique d'auth touchée.
-// =============================================================
-body#page-login-index {
-    // Fond clair : met en valeur la carte blanche.
-    background: #f4f6f9;
-    min-height: 100vh;
-    overflow: hidden; // pas de défilement : la carte tient à l'écran
-
-    // On masque la coquille (navbar/sidebar) : page autonome.
-    .urdfs-navbar,
-    #urdfs-sidebar,
-    .urdfs-burger,
-    #nav-drawer,
-    .primary-navigation { display: none !important; }
-    #page-wrapper.urdfs-has-sidebar,
-    &.urdfs-has-sidebar { padding-left: 0 !important; }
-    #page, .drawers { margin: 0 !important; }
-
-    #page-content,
-    #region-main-box,
-    #region-main {
-        background: transparent !important;
-        border: 0 !important;
-        box-shadow: none !important;
-        padding: 0 !important;
-    }
-
-    // Conteneur FIXE, plein écran, carte centrée (pas de scroll).
-    #page {
-        position: fixed;
-        inset: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 1.5rem;
-        overflow-y: auto; // repli seulement si écran vraiment petit
-    }
-
-    // Largeur de la carte.
-    .loginform.urdfs-login-card,
-    .urdfs-login-card,
-    #region-main .card {
-        width: 100%;
-        max-width: 400px;
-        margin: 0 auto;
-    }
-
-    // LA CARTE : blanche, bordure fine, ombre douce.
-    .loginform.urdfs-login-card,
-    .urdfs-login-card,
-    #region-main .card {
-        background: #ffffff;
-        border: 1px solid $urdfs-border;
-        border-radius: 1.25rem;
-        box-shadow: 0 20px 60px rgba(15, 26, 51, 0.10);
-        padding: 2.25rem 2.1rem 2rem;
-    }
-
-    // Logo couleur du site (sur fond clair).
-    .urdfs-login-brand {
-        height: 60px;
-        margin: 0 auto 1.1rem;
-        background: url('[[pix:theme|logo]]') center center / contain no-repeat;
-    }
-    // On neutralise le logo de site éventuel en double.
-    .login-logo { display: none; }
-
-    // Titre + sous-titre foncés.
-    .urdfs-login-title,
-    .card-body h1 {
-        text-align: center;
-        font-weight: 800;
-        letter-spacing: -0.02em;
-        color: $urdfs-brand;
-        font-size: 1.5rem;
-        margin: 0 0 0.35rem;
-    }
-    .urdfs-login-subtitle {
-        text-align: center;
-        color: $urdfs-muted-fg;
-        font-size: 0.92rem;
-        margin: 0 0 1.6rem;
-    }
-
-    // Libellés de champ.
-    .urdfs-field-label {
-        color: $urdfs-foreground;
-        font-weight: 600;
-        font-size: 0.85rem;
-        margin-bottom: 0.4rem;
-    }
-
-    // Champs : fond gris clair, texte foncé.
-    .form-control,
-    input#username,
-    input#password {
-        height: 3rem;
-        border-radius: 0.7rem;
-        border: 1px solid $urdfs-border;
-        background: $urdfs-secondary;
-        color: $urdfs-foreground;
-        padding: 0 0.95rem;
-        font-size: 0.95rem;
-
-        &::placeholder { color: $urdfs-muted-fg; }
-        &:focus {
-            background: #fff;
-            border-color: $urdfs-success;
-            box-shadow: 0 0 0 3px rgba($urdfs-success, 0.15);
-            color: $urdfs-foreground;
-        }
-    }
-
-    // Ligne « se souvenir » + « mot de passe perdu ».
-    .urdfs-login-options {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.75rem;
-        margin: 0.2rem 0 1.15rem;
-    }
-    .form-check-label,
-    .urdfs-remember label { color: $urdfs-foreground; font-size: 0.88rem; }
-    .form-check-input {
-        background-color: #fff;
-        border-color: $urdfs-border;
-        &:checked { background-color: $urdfs-success; border-color: $urdfs-success; }
-    }
-    .urdfs-forgot,
-    a { color: $urdfs-brand; font-size: 0.88rem; text-decoration: none; }
-    .urdfs-forgot:hover,
-    a:hover { color: $urdfs-success; text-decoration: underline; }
-
-    .form-group,
-    .mb-3 { margin-bottom: 1rem !important; }
-
-    // Bouton de connexion : vert de charte, plein.
-    .btn-primary,
-    button#loginbtn {
-        width: 100%;
-        height: 3rem;
-        border-radius: 0.7rem;
-        background: $urdfs-success;
-        border-color: $urdfs-success;
-        color: #fff;
-        font-weight: 700;
-        font-size: 1rem;
-        box-shadow: 0 10px 24px -10px rgba(6, 132, 60, 0.5);
-        transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
-
-        &:hover { transform: translateY(-1px); filter: brightness(1.04); box-shadow: 0 14px 28px -10px rgba(6, 132, 60, 0.6); }
-    }
-
-    // Séparateur + connexions externes (OAuth).
-    .login-divider {
-        border-top: 1px solid $urdfs-border;
-        margin: 1.4rem 0;
-    }
-    .login-heading { color: $urdfs-muted-fg; text-align: center; }
-    .login-identityprovider-btn,
-    .login-identityproviders a.btn {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 0.6rem;
-        width: 100%;
-        height: 2.85rem;
-        margin-bottom: 0.6rem;
-        border: 1px solid $urdfs-border !important;
-        border-radius: 0.7rem;
-        background: #fff !important;
-        color: $urdfs-foreground !important;
-        font-weight: 600;
-        text-decoration: none;
-
-        &:hover { background: $urdfs-secondary !important; }
-    }
-
-    // Sécurité : masque tout superflu résiduel.
-    .login-instructions,
-    .instructions,
-    .login-signup,
-    .login-guest,
-    #guestlogin,
-    .cookieuse { display: none !important; }
-
-    // Pied de page discret + menu de langue.
-    .urdfs-login-footer { margin-top: 1.1rem; text-align: center; }
-    .urdfs-login-footer a,
-    .urdfs-login-footer .dropdown-toggle,
-    #page-footer > .footer-content,
-    footer > .footer-content { color: $urdfs-muted-fg; }
-    .urdfs-login-footer a:hover { color: $urdfs-brand; }
-}
 
 // =============================================================
-// PALIER 23 — BOUTON D'AIDE FLOTTANT « ? » + son popover (global)
+// PALIER 23 - BOUTON D'AIDE FLOTTANT « ? » + son popover (global)
 // Le petit bouton rond en bas à droite (aide / infos Moodle) était
 // trop gros, mal centré, et son contenu s'affichait en blanc sur
-// blanc. On le rend net, compact et lisible — partout.
+// blanc. On le rend net, compact et lisible - partout.
 // =============================================================
 
 // Le bouton rond : compact, ? centré, visible au survol.
@@ -4424,7 +4097,7 @@ body#page-login-index {
 .footer-content-popover .dropdown-divider { border-color: $urdfs-border !important; }
 
 // =============================================================
-// PALIER 24 — ACCUEIL DU SITE + LISTING COURS / CATÉGORIES
+// PALIER 24 - ACCUEIL DU SITE + LISTING COURS / CATÉGORIES
 // Les fiches de cours (.coursebox) et l'arborescence de catégories
 // passent d'un rendu Moodle brut à des cartes premium hoverables.
 // Concerne l'accueil du site et /course/index.php.
@@ -4520,7 +4193,7 @@ body#page-login-index {
 }
 
 // =============================================================
-// PALIER 25 — PAGES DU COMPTE (préférences, notifications, messagerie)
+// PALIER 25 - PAGES DU COMPTE (préférences, notifications, messagerie)
 // Les écrans atteints depuis le menu en haut à droite passent d'un
 // rendu Moodle brut à des cartes cohérentes avec le reste.
 // =============================================================
@@ -4676,7 +4349,7 @@ body#page-login-index {
 }
 
 // =============================================================
-// PALIER 26 — ADMINISTRATION & RAPPORTS (tables denses)
+// PALIER 26 - ADMINISTRATION & RAPPORTS (tables denses)
 // Les pages d'admin et de rapports affichaient des tables et des
 // boîtes Moodle brutes. On applique le traitement premium : tables
 // lisibles, boîtes de réglages en cartes, filtres soignés.
@@ -4775,7 +4448,7 @@ body[id^="page-grade-report-"] {
 }
 
 // =============================================================
-// PALIER 27 — Page BigBlueButton (visio + enregistrements)
+// PALIER 27 - Page BigBlueButton (visio + enregistrements)
 // Tableau des enregistrements propre + défilement contenu, plus
 // de débordement de page.
 // =============================================================
@@ -4919,7 +4592,7 @@ body[id^="page-grade-report-"] {
 }
 
 // =============================================================
-// PALIER 27d — Page Participants : suppression de la barre
+// PALIER 27d - Page Participants : suppression de la barre
 // alphabetique (A B C ...). Elle fait doublon avec le filtre de
 // recherche par nom, qui est plus rapide et plus propre.
 // =============================================================
@@ -5100,7 +4773,7 @@ body.path-enrol .initialbar {
 }
 
 // =============================================================
-// PALIER 27c — Ajustements espace ETUDIANT
+// PALIER 27c - Ajustements espace ETUDIANT
 // L'etudiant a peu d'entrees de menu : la recherche du menu est
 // inutile, on la masque pour alleger sa navigation.
 // =============================================================
@@ -5121,7 +4794,7 @@ body.urdfs-role-student .urdfs-nav { padding-top: 0.5rem; }
 }
 
 // =============================================================
-// PALIER 27b — Pastille de compteur (cloche / messages)
+// PALIER 27b - Pastille de compteur (cloche / messages)
 // Le compteur doit etre une pastille ronde collee en haut a droite
 // de l'icone, pas un chiffre pose sous l'icone.
 // =============================================================
@@ -5166,7 +4839,7 @@ body.urdfs-role-student .urdfs-nav { padding-top: 0.5rem; }
 }
 
 // =============================================================
-// PALIER 27e — ESPACE ENSEIGNANT (distinct de l'espace etudiant)
+// PALIER 27e - ESPACE ENSEIGNANT (distinct de l'espace etudiant)
 // Bandeau plus « gestion », 4 statistiques, panneau de corrections
 // et grille de cours avec acces rapides.
 // =============================================================
@@ -5183,20 +4856,23 @@ body.urdfs-role-student .urdfs-nav { padding-top: 0.5rem; }
     border-radius: 0.35rem;
 }
 
-// 4 statistiques (au lieu de 3 pour l'etudiant), alignees sur UNE ligne.
+// 4 statistiques (enseignant et etudiant), alignees sur UNE ligne.
 // Quatre chiffres cles se lisent d'un balayage horizontal ; sur deux
 // lignes, l'oeil doit revenir a la ligne et la comparaison se perd.
-.urdfs-sstats--teacher {
+.urdfs-sstats--teacher,
+.urdfs-sstats--four {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 1rem;
 }
 // Deux par deux sur tablette, puis empilees sur mobile.
 @media (max-width: 1100px) {
-    .urdfs-sstats--teacher { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .urdfs-sstats--teacher,
+    .urdfs-sstats--four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 560px) {
-    .urdfs-sstats--teacher { grid-template-columns: minmax(0, 1fr); }
+    .urdfs-sstats--teacher,
+    .urdfs-sstats--four { grid-template-columns: minmax(0, 1fr); }
 }
 
 // Panneau « Travaux a corriger ».
@@ -5274,7 +4950,7 @@ body.urdfs-role-student .urdfs-nav { padding-top: 0.5rem; }
 }
 
 // =============================================================
-// PALIER 27g — Sidebar : le libelle NAVIGUE, le chevron DEPLIE
+// PALIER 27g - Sidebar : le libelle NAVIGUE, le chevron DEPLIE
 // (avant, cliquer sur « Cours » ne faisait que deplier : un clic
 // de trop pour une page consultee en permanence).
 // =============================================================
@@ -5312,7 +4988,7 @@ body.urdfs-role-student .urdfs-nav { padding-top: 0.5rem; }
 .urdfs-collapsed .urdfs-chevbtn { display: none; }
 
 // =============================================================
-// PALIER 27f — ESPACE TECHNOPEDAGOGUE (pilotage / supervision)
+// PALIER 27f - ESPACE TECHNOPEDAGOGUE (pilotage / supervision)
 // Identite visuelle distincte : liseré doré (pilotage) et grille
 // de supervision, differente de l'espace enseignant.
 // =============================================================
@@ -5450,7 +5126,7 @@ body.urdfs-role-responsable .urdfs-actions { margin-top: 1.25rem; }
 }
 
 // =============================================================
-// PALIER 28 — RESPIRATION GLOBALE DU CONTENU (correctif de fond)
+// PALIER 28 - RESPIRATION GLOBALE DU CONTENU (correctif de fond)
 // Regle placee en FIN de fichier : elle s'applique a TOUTES les
 // pages. Le contenu ne colle plus au bord bas de sa zone : plus
 // aucun bloc ne semble « coupe » juste apres le dernier element.
@@ -5469,7 +5145,7 @@ body.urdfs-role-responsable .urdfs-actions { margin-top: 1.25rem; }
 }
 
 // =============================================================
-// PALIER 32 — RÈGLE GÉNÉRALE CONTRE LES TABLEAUX QUI DÉBORDENT
+// PALIER 32 - RÈGLE GÉNÉRALE CONTRE LES TABLEAUX QUI DÉBORDENT
 // Jusqu'ici le problème était traité page par page, ce qui le faisait
 // réapparaître sur chaque écran non encore visité. On pose ici une règle
 // unique : AUCUN tableau ne déborde de la page. S'il est trop large, son
@@ -5534,7 +5210,7 @@ body.urdfs-role-responsable .urdfs-actions { margin-top: 1.25rem; }
 }
 
 // =============================================================
-// PALIER 35 — LISTE DES COHORTES ( /cohort/index.php )
+// PALIER 35 - LISTE DES COHORTES ( /cohort/index.php )
 // Sept colonnes dont trois textuelles longues. Sans largeurs
 // imposées, Moodle les répartit à parts égales et les intitulés
 // se coupent mot par mot.
@@ -5582,7 +5258,7 @@ body.urdfs-role-responsable .urdfs-actions { margin-top: 1.25rem; }
 }
 
 // =============================================================
-// PALIER 33 — PAGES DE PERMISSIONS ET DE RÔLES
+// PALIER 33 - PAGES DE PERMISSIONS ET DE RÔLES
 // Écrans très denses : une capability par ligne, plusieurs rôles par
 // cellule, chacun suivi de son icône de suppression. Sans mise en forme,
 // tout se colle et devient illisible.
@@ -5844,7 +5520,7 @@ body[id^="page-admin-roles"] {
 }
 
 // =============================================================
-// PALIER 29 — TABLEAUX LARGES : DEFILEMENT DANS LEUR CADRE
+// PALIER 29 - TABLEAUX LARGES : DEFILEMENT DANS LEUR CADRE
 // Regle GLOBALE (fin de fichier) : plus aucun tableau ne deborde
 // de la page. Le cadre defile horizontalement, l'en-tete reste
 // visible, et la page elle-meme ne bouge pas.
@@ -5907,7 +5583,7 @@ body[id^="page-admin-roles"] {
 body.urdfs-has-sidebar { overflow-x: hidden; }
 
 // =============================================================
-// PALIER 31 — GESTIONNAIRE DE FICHIERS (global)
+// PALIER 31 - GESTIONNAIRE DE FICHIERS (global)
 // Composant present PARTOUT : avatar, ressources de cours, remise
 // de devoirs, badges, banque de contenus. Corrige une fois ici.
 // =============================================================
@@ -6155,7 +5831,7 @@ body.urdfs-has-sidebar { overflow-x: hidden; }
 }
 
 // =============================================================
-// PALIER 30 — INTERFACE DE CORRECTION DES DEVOIRS (grader)
+// PALIER 30 - INTERFACE DE CORRECTION DES DEVOIRS (grader)
 // Cette page utilise des panneaux FIXES (en-tete, zone centrale,
 // barre d'actions) qui ignorent notre sidebar : on les recale et
 // on les met au format du theme.
@@ -6358,7 +6034,7 @@ body.urdfs-has-sidebar { overflow-x: hidden; }
 }
 
 // =============================================================
-// PALIER 32 — BOUTONS D'ACTION COLLES AU CONTENU (correctif global)
+// PALIER 32 - BOUTONS D'ACTION COLLES AU CONTENU (correctif global)
 // Moodle place souvent un bouton isole juste avant un tableau ou une
 // pagination, sans aucune marge : ca colle. Regle transverse : tout
 // bloc de contenu qui SUIT un bouton dans la meme zone respire.
@@ -6384,7 +6060,7 @@ body.urdfs-has-sidebar { overflow-x: hidden; }
 }
 
 // =============================================================
-// PALIER 33 — RAPPORTS DE JOURNAUX : LISTE COURTE QUI DEFILE
+// PALIER 33 - RAPPORTS DE JOURNAUX : LISTE COURTE QUI DEFILE
 // Moodle fixe 100 lignes par page en dur dans report_loglive
 // (aucun parametre d'URL) : impossible de le reduire proprement
 // sans patcher le coeur. On borne donc la HAUTEUR du cadre a
@@ -6454,7 +6130,7 @@ body.urdfs-has-sidebar { overflow-x: hidden; }
 }
 
 // =============================================================
-// PALIER 36 — LISTES DÉROULANTES À LA CHARTE
+// PALIER 36 - LISTES DÉROULANTES À LA CHARTE
 //
 // Un <select> se compose de deux parties très différentes :
 //   1. le champ fermé, qui est du HTML : entièrement stylable ;
@@ -6650,7 +6326,7 @@ select[size]:not([size="1"]) {
 }
 
 // =============================================================
-// PALIER 37 — PAGE DES BADGES : LES DEUX BOUTONS QUI SE TOUCHENT
+// PALIER 37 - PAGE DES BADGES : LES DEUX BOUTONS QUI SE TOUCHENT
 //
 // « Ajouter un badge » vient de la navigation tertiaire de Moodle.
 // « Filtres » vient du report builder, qui rend la liste. Deux
@@ -6701,7 +6377,7 @@ select[size]:not([size="1"]) {
 }
 
 // =============================================================
-// PALIER 38 — UN SEUL CADRE AUTOUR D'UN TABLEAU
+// PALIER 38 - UN SEUL CADRE AUTOUR D'UN TABLEAU
 //
 // Moodle enveloppe ses tableaux de rapport dans une « generalbox »,
 // heritee d'une epoque ou les tableaux n'avaient aucun style. Avec
@@ -6796,7 +6472,7 @@ select[size]:not([size="1"]) {
 }
 
 // =============================================================
-// PALIER 39 — LES FORMATIONS FERMEES DISPARAISSENT DU CATALOGUE
+// PALIER 39 - LES FORMATIONS FERMEES DISPARAISSENT DU CATALOGUE
 //
 // Une categorie masquee reste affichee en gris a qui possede
 // « voir les categories cachees », c'est-a-dire au technopedagogue et
@@ -6832,7 +6508,7 @@ select[size]:not([size="1"]) {
 }
 
 // =============================================================
-// PALIER 40 — ARBRE DES CATEGORIES LISIBLE ( /course/management.php )
+// PALIER 40 - ARBRE DES CATEGORIES LISIBLE ( /course/management.php )
 //
 // Le probleme n'est pas la densite, c'est l'uniformite : Moodle
 // donne le meme poids visuel a l'annee, au cycle, au niveau, a la
@@ -7012,7 +6688,7 @@ select[size]:not([size="1"]) {
 }
 
 // =============================================================
-// PALIER 41 — BOUTONS D'ACTION DES FORMULAIRES QUI DEBORDENT
+// PALIER 41 - BOUTONS D'ACTION DES FORMULAIRES QUI DEBORDENT
 //
 // Moodle place la rangee de boutons dans une « row » Bootstrap.
 // Une row porte des marges NEGATIVES, destinees a compenser le
@@ -7072,7 +6748,7 @@ select[size]:not([size="1"]) {
 }
 
 // =============================================================
-// PALIER 42 — FORMULAIRE DE QUESTION DE QUIZ
+// PALIER 42 - FORMULAIRE DE QUESTION DE QUIZ
 //
 // Moodle repete un bloc complet par reponse : un bandeau gris, un
 // libelle qui redit la meme chose, un champ etroit, et un editeur
@@ -7189,4 +6865,2583 @@ html.urdfs-dark {
         background-color: #0f172a;
         color: #e2e8f0;
     }
+}
+
+
+// =============================================================
+// PAGE D'ACCUEIL PUBLIQUE (site-index) - pleine largeur
+// Rendue par core_renderer.php -> urdfs_frontpage_hero().
+// =============================================================
+
+// 1) Un visiteur non connecté n'a pas de sidebar : plus de marge à gauche.
+body.urdfs-role-guest #page.drawers,
+body.urdfs-role-guest.urdfs-has-sidebar #page.drawers,
+body#page-site-index.urdfs-role-guest #page.drawers {
+    margin-left: 0 !important;
+}
+
+// 2) Pleine largeur, sans cadre blanc ni en-tête natif, sur l'accueil et
+//    sur les pages vitrine (theme/urdfs/catalogue.php).
+body#page-site-index,
+body.urdfs-vitrine {
+    #page-content,
+    #region-main-box,
+    #region-main,
+    #region-main > div[role="main"] {
+        max-width: none !important;
+        width: 100%;
+    }
+    #region-main {
+        padding-inline: 0;
+        background: transparent !important;
+        border: 0 !important;
+        box-shadow: none !important;
+    }
+    // L'en-tête vide, et les blocs natifs de l'accueil (liste des cours,
+    // catégories, annonces), sont remplacés par la vitrine URDFS.
+    #page-header,
+    #frontpage-course-list,
+    #frontpage-available-course-list,
+    #frontpage-category-names,
+    #frontpage-category-combo,
+    #site-news-forum { display: none !important; }
+}
+
+// =============================================================
+// VITRINE - accueil public et pages programme
+// Rendue par core_renderer.php -> urdfs_frontpage_hero() et
+// urdfs_catalogue_page().
+// =============================================================
+
+// Boutons de la vitrine (indépendants des .btn Bootstrap).
+.urdfs-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+    padding: .8rem 1.4rem; border-radius: $border-radius-sm;
+    font-weight: 600; text-decoration: none !important; white-space: nowrap;
+    transition: background-color .15s ease, color .15s ease, transform .15s ease;
+    &:hover { transform: translateY(-1px); }
+    i { font-size: .85em; }
+    &--primary { background: $urdfs-brand; color: #fff !important; &:hover { background: $urdfs-brand-600; } }
+    &--ghost   { border: 1px solid rgba(255, 255, 255, .55); color: #fff !important; &:hover { background: rgba(255, 255, 255, .12); } }
+    &--light   { background: #fff; color: $urdfs-brand !important; &:hover { background: $urdfs-accent; } }
+    &--sm      { padding: .6rem 1.1rem; font-size: .95rem; }
+}
+// Dans le bandeau d'accueil, le bouton principal est vert sur fond marine.
+.urdfs-vt-hero .urdfs-btn--primary { background: $urdfs-success; &:hover { background: darken($urdfs-success, 6%); } }
+
+.urdfs-vt {
+    display: grid;
+    gap: 3rem;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 1.5rem clamp(1rem, 4vw, 2.5rem) 3rem;
+
+    h1, h2, h3, h4 { letter-spacing: -0.01em; }
+    a { text-decoration: none; }
+
+    &-eyebrow {
+        display: inline-block;
+        font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+        color: $urdfs-success;
+    }
+    &-lead { color: $urdfs-muted-fg; margin: .25rem 0 0; font-size: 1.05rem; }
+    &-soon { color: $urdfs-muted-fg; font-style: italic; margin: 0; }
+    &-chip {
+        display: inline-flex; align-items: center;
+        padding: .3rem .75rem; border-radius: 999px;
+        background: $urdfs-accent; color: $urdfs-brand;
+        font-size: .85rem; font-weight: 600;
+    }
+    &-empty {
+        padding: 2rem; text-align: center; color: $urdfs-muted-fg;
+        border: 1px dashed $urdfs-border-strong; border-radius: $border-radius;
+        background: $urdfs-background;
+    }
+
+    // Badges des listes (même langage que le site de l'université).
+    &-badges { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+    &-badge {
+        display: inline-flex; align-items: center;
+        padding: .2rem .7rem; border-radius: 999px;
+        border: 1px solid rgba($urdfs-brand, .35); color: $urdfs-brand;
+        font-size: .82rem; font-weight: 600; line-height: 1.4; white-space: nowrap;
+        &.is-ok    { border-color: rgba($urdfs-success, .45); color: $urdfs-success; }
+        &.is-muted { border-color: $urdfs-border-strong; color: $urdfs-muted-fg; }
+        &.is-plain { border-color: transparent; padding-inline: 0; color: $urdfs-muted-fg; font-weight: 500; }
+    }
+
+    // --- Bandeau d'accueil ---
+    &-hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+        gap: 2rem;
+        align-items: center;
+        background: linear-gradient(135deg, $urdfs-brand-700, $urdfs-brand 60%, $urdfs-brand-600);
+        color: #fff;
+        border-radius: $border-radius-lg;
+        padding: clamp(1.75rem, 4vw, 3.5rem);
+        @media (max-width: 991px) { grid-template-columns: 1fr; }
+
+        .urdfs-vt-eyebrow { color: #7ee2a8; }
+        h1 { color: #fff; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.1; margin: .75rem 0 1rem; }
+        p  { color: rgba(255, 255, 255, .9); font-size: 1.1rem; max-width: 52ch; margin: 0; }
+    }
+    &-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.75rem; }
+    &-hero-side {
+        display: grid; gap: 1.25rem; justify-items: center;
+        background: rgba(255, 255, 255, .07);
+        border: 1px solid rgba(255, 255, 255, .15);
+        border-radius: $border-radius;
+        padding: 1.75rem 1.25rem;
+    }
+    &-hero-logo { width: min(220px, 70%); height: auto; }
+    &-stats {
+        display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem;
+        width: 100%; list-style: none; margin: 0; padding: 0; text-align: center;
+        strong { display: block; font-size: 2rem; line-height: 1; color: #fff; }
+        span   { font-size: .85rem; color: rgba(255, 255, 255, .8); }
+    }
+
+    // --- En-tête de section ---
+    &-head {
+        display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem;
+        flex-wrap: wrap; margin-bottom: 1.5rem;
+        h2 { font-size: 1.75rem; margin: 0; }
+    }
+    &-head-links {
+        display: flex; gap: 1.25rem;
+        a { font-weight: 600; color: $urdfs-brand; i { font-size: .8em; } }
+    }
+
+    // --- Les 3 espaces (accueil) : cartes simples, sans icône ---
+    &-spaces {
+        display: grid; gap: 1.25rem; align-items: start;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        @media (max-width: 991px) { grid-template-columns: 1fr; }
+    }
+    &-space {
+        display: flex; flex-direction: column;
+        background: $urdfs-background;
+        border: 1px solid $urdfs-border;
+        border-top: 4px solid $urdfs-brand;
+        border-radius: $border-radius;
+        color: $urdfs-foreground !important;
+        transition: box-shadow .15s ease, transform .15s ease;
+        > summary { list-style: none; cursor: pointer; display: flex; flex-direction: column; }
+        > summary::-webkit-details-marker { display: none; }
+        &, > summary { padding: 1.75rem; gap: .6rem; }
+        &:is(details) { padding: 0; }
+        h3 { font-size: 1.35rem; margin: 0; }
+        p  { color: $urdfs-muted-fg; margin: 0; min-height: 3em; }
+        &:hover { box-shadow: 0 12px 30px rgba(15, 23, 42, .08); transform: translateY(-2px); }
+        &--continue { border-top-color: $urdfs-success; }
+        &--certificats { border-top-color: $urdfs-brand-600; }
+        &[open] .urdfs-vt-space-cta i { transform: rotate(180deg); }
+    }
+    &-space-kicker { font-size: .85rem; font-weight: 600; color: $urdfs-success; }
+    &-space-cta {
+        margin-top: .75rem; font-weight: 700; color: $urdfs-brand;
+        i { font-size: .8em; margin-left: .25rem; transition: transform .2s ease; }
+    }
+    &-space:hover &-space-cta i.fa-arrow-right { transform: translateX(3px); }
+    &-space-note {
+        margin: 0 1.75rem 1.75rem; padding: 1rem 1.1rem;
+        border-radius: .75rem; background: $urdfs-page; color: $urdfs-muted-fg;
+    }
+
+    // --- Actualités ---
+    &-news {
+        display: grid; gap: 1.25rem;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    }
+    &-news-card {
+        display: flex; flex-direction: column; overflow: hidden;
+        border-radius: $border-radius;
+        background: $urdfs-background; border: 1px solid $urdfs-border;
+        color: $urdfs-foreground !important;
+        transition: box-shadow .15s ease, transform .15s ease;
+        &:hover { box-shadow: 0 12px 30px rgba(15, 23, 42, .08); transform: translateY(-2px); }
+    }
+    &-news-img { display: block; aspect-ratio: 16 / 9; background: $urdfs-accent center / cover no-repeat; }
+    &-news-text {
+        display: flex; flex-direction: column; gap: .5rem; flex: 1; padding: 1.5rem;
+        time { font-size: .85rem; font-weight: 600; color: $urdfs-success; }
+        h3 { font-size: 1.15rem; margin: 0; }
+        p  { color: $urdfs-muted-fg; margin: 0; flex: 1; }
+    }
+    &-more { font-weight: 600; color: $urdfs-brand; i { font-size: .8em; } }
+
+    // État vide : trois fausses cartes estompées, le message par-dessus.
+    &-news-empty {
+        position: relative; display: grid; place-items: center;
+        min-height: 300px; padding: 1.5rem;
+        border-radius: $border-radius-lg; background: $urdfs-page; overflow: hidden;
+    }
+    &-ghosts {
+        position: absolute; inset: 1.5rem;
+        display: grid; gap: 1.25rem; grid-template-columns: repeat(3, minmax(0, 1fr));
+        opacity: .55;
+        @media (max-width: 767px) { grid-template-columns: 1fr; }
+    }
+    &-ghost {
+        display: flex; flex-direction: column; gap: .7rem;
+        background: $urdfs-background; border: 1px solid $urdfs-border; border-radius: $border-radius;
+        padding: 1.25rem;
+        i, b { display: block; border-radius: .4rem; background: $urdfs-muted; }
+        i { height: 45%; margin-bottom: .4rem; }
+        b { height: .7rem; }
+        b.is-short { width: 55%; }
+    }
+    &-news-empty-msg {
+        position: relative; max-width: 460px; text-align: center;
+        display: grid; gap: .6rem; justify-items: center;
+        padding: 1.75rem 2rem; border-radius: $border-radius;
+        background: $urdfs-background; border: 1px solid $urdfs-border;
+        box-shadow: 0 18px 40px rgba(15, 23, 42, .1);
+        h3 { font-size: 1.25rem; margin: 0; }
+        p  { color: $urdfs-muted-fg; margin: 0; }
+        .urdfs-btn { margin-top: .5rem; }
+    }
+
+    // Article (actualites.php?d=).
+    &-article {
+        background: $urdfs-background; border: 1px solid $urdfs-border;
+        border-radius: $border-radius-lg;
+        padding: clamp(1.5rem, 4vw, 3rem);
+        font-size: 1.08rem; line-height: 1.75;
+        > *:not(footer) { max-width: 75ch; }
+        img { max-width: 100%; height: auto; border-radius: $border-radius; }
+        footer {
+            display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem;
+            margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid $urdfs-border;
+            font-size: .95rem; font-weight: 600;
+            a { color: $urdfs-brand; }
+        }
+    }
+    &-pager {
+        display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+        margin-top: -1.5rem; color: $urdfs-muted-fg;
+        a { font-weight: 600; color: $urdfs-brand; }
+    }
+
+    // --- Bandeau d'appel à l'action ---
+    &-band {
+        display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap;
+        background: $urdfs-success; color: #fff;
+        border-radius: $border-radius-lg;
+        padding: clamp(1.5rem, 3vw, 2.5rem);
+        h2 { color: #fff; font-size: 1.5rem; margin: 0 0 .25rem; }
+        p  { color: rgba(255, 255, 255, .9); margin: 0; }
+    }
+
+    // --- Pages de l'offre et des actualités : en-tête en bandeau marine ---
+    &--catalogue { gap: 2rem; }
+    // En-tête des pages de l'offre : dégradé marine, cercles et quadrillage
+    // discrets (comme la page de connexion) et grande icône à droite.
+    &-pagehead {
+        position: relative; overflow: hidden;
+        background: linear-gradient(135deg, $urdfs-brand-700, $urdfs-brand 60%, $urdfs-brand-600);
+        color: #fff;
+        border-radius: $border-radius-lg;
+        padding: clamp(1.75rem, 4vw, 2.75rem) clamp(1.5rem, 4vw, 3rem) clamp(2rem, 4vw, 3rem);
+        box-shadow: 0 18px 40px rgba(16, 44, 93, .25);
+        .urdfs-vt-eyebrow {
+            display: inline-flex; align-items: center; gap: .5rem; color: #7ee2a8;
+            &::before { content: ""; width: 1.5rem; height: 2px; border-radius: 2px; background: currentColor; }
+        }
+        h1 { color: #fff; font-size: clamp(1.9rem, 3.4vw, 2.8rem); line-height: 1.12; margin: .5rem 0 .75rem; }
+        .urdfs-vt-chip {
+            gap: .45rem; padding: .4rem .85rem;
+            background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .18);
+            color: #fff; backdrop-filter: blur(4px);
+            i { color: #7ee2a8; font-size: .8em; }
+        }
+    }
+    &-pagehead-deco {
+        position: absolute; inset: 0; pointer-events: none;
+        background:
+            radial-gradient(circle at 88% 20%, rgba(255, 255, 255, .12) 0 8rem, transparent 8rem),
+            radial-gradient(circle at 100% 100%, rgba(126, 226, 168, .14) 0 11rem, transparent 11rem),
+            linear-gradient(rgba(255, 255, 255, .045) 1px, transparent 1px) 0 0 / 32px 32px,
+            linear-gradient(90deg, rgba(255, 255, 255, .045) 1px, transparent 1px) 0 0 / 32px 32px;
+        -webkit-mask-image: linear-gradient(90deg, transparent 20%, #000 75%);
+                mask-image: linear-gradient(90deg, transparent 20%, #000 75%);
+    }
+    &-pagehead-art {
+        position: absolute; right: clamp(1.5rem, 6vw, 5rem); top: 50%; transform: translateY(-50%);
+        display: flex; align-items: center; justify-content: center;
+        width: clamp(7rem, 13vw, 10rem); height: clamp(7rem, 13vw, 10rem); border-radius: 50%;
+        background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .16);
+        box-shadow: inset 0 0 0 .9rem rgba(255, 255, 255, .03);
+        i { font-size: clamp(2.6rem, 5vw, 3.8rem); color: rgba(255, 255, 255, .9); }
+        @media (max-width: 767px) { display: none; }
+    }
+    &-pagehead-text { position: relative; z-index: 1; max-width: min(70ch, calc(100% - 12rem));
+        @media (max-width: 767px) { max-width: none; } }
+    &-crumbs {
+        display: inline-flex; flex-wrap: wrap; align-items: center; gap: .5rem;
+        font-size: .85rem; margin-bottom: 1.25rem;
+        padding: .3rem .8rem; border-radius: 999px;
+        background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .12);
+        a { color: rgba(255, 255, 255, .8); &:hover { color: #fff; } i { font-size: .75rem; margin-right: .2rem; } }
+        > i { font-size: .55rem; color: rgba(255, 255, 255, .45); }
+    }
+    // format_text() peut envelopper la description dans .no-overflow, que le
+    // thème encadre ailleurs dans #region-main : on l'aplatit ici.
+    &-desc {
+        color: rgba(255, 255, 255, .9); max-width: 70ch; margin-bottom: 1.25rem; font-size: 1.08rem;
+        .no-overflow { border: 0 !important; padding: 0 !important; background: none !important;
+                       box-shadow: none !important; overflow: visible; }
+        p:last-child { margin-bottom: 0; }
+    }
+    &-chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+    // --- Domaines d'un espace : accordéon, une carte ouverte à la fois ---
+    &-drows, &-plist { display: grid; gap: 1rem; }
+    &-drow {
+        background: $urdfs-background; border: 1px solid $urdfs-border;
+        border-radius: $border-radius;
+        transition: box-shadow .15s ease, border-color .15s ease;
+        > summary {
+            display: flex; align-items: center; gap: 1.5rem;
+            padding: 1.5rem 1.75rem; cursor: pointer; list-style: none;
+        }
+        > summary::-webkit-details-marker { display: none; }
+        &:hover, &[open] { border-color: $urdfs-border-strong; box-shadow: 0 10px 28px rgba(15, 23, 42, .07); }
+        &[open] .urdfs-vt-drow-toggle { background: $urdfs-brand; color: #fff; i { transform: rotate(180deg); } }
+        h2 { font-size: 1.35rem; margin: .6rem 0 .35rem; color: $urdfs-brand; }
+        p  { color: $urdfs-muted-fg; margin: 0; max-width: 85ch; }
+    }
+    &-drow-main { flex: 1; min-width: 0; }
+    &-drow-toggle {
+        flex: none; display: grid; place-items: center;
+        width: 2.75rem; height: 2.75rem; border-radius: 50%;
+        background: $urdfs-accent; color: $urdfs-brand;
+        transition: background-color .2s ease, color .2s ease;
+        i { transition: transform .2s ease; }
+    }
+    &-drow-body {
+        display: grid; gap: .75rem;
+        padding: 0 1.75rem 1.75rem;
+        border-top: 1px solid $urdfs-border; padding-top: 1.25rem;
+        .urdfs-vt-prow { background: $urdfs-page; border-color: transparent; }
+    }
+
+    // Ligne de formation : badges, intitulé, présentation, bouton à droite.
+    // Formation : carte qui se déplie sur place et montre son programme.
+    &-prow {
+        border-radius: $border-radius;
+        background: $urdfs-background; border: 1px solid $urdfs-border;
+        color: $urdfs-foreground !important;
+        transition: box-shadow .15s ease, border-color .15s ease;
+        h3 { font-size: 1.05rem; margin: .35rem 0 .15rem; color: $urdfs-brand; line-height: 1.3; }
+        p  { color: $urdfs-muted-fg; margin: 0; font-size: .92rem; }
+        &:hover, &[open] { border-color: $urdfs-border-strong; box-shadow: 0 8px 22px rgba(15, 23, 42, .07); }
+        > summary {
+            display: flex; align-items: center; gap: 1.25rem;
+            padding: .85rem 1.25rem; cursor: pointer; list-style: none;
+            &::-webkit-details-marker { display: none; }
+            &:focus-visible { outline: 2px solid $urdfs-brand; outline-offset: 2px; border-radius: $border-radius; }
+        }
+        &[open] .urdfs-vt-prow-toggle { background: $urdfs-brand; color: #fff; i { transform: rotate(180deg); } }
+    }
+    &-prow-main { flex: 1; min-width: 0; }
+    &-prow-toggle {
+        flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+        width: 2rem; height: 2rem; border-radius: 50%;
+        background: $urdfs-accent; color: $urdfs-brand;
+        transition: background-color .2s ease, color .2s ease;
+        i { font-size: .75rem; transition: transform .2s ease; }
+    }
+    // Programme déplié : l'escalier des niveaux, en version compacte.
+    &-prow-body {
+        padding: 0 1.1rem 1rem;
+        .urdfs-vt-levels { gap: .5rem; }
+        .urdfs-vt-level { background: $urdfs-background; border-radius: .75rem; }
+        .urdfs-vt-level > summary { padding: .45rem .75rem; gap: .55rem; h2 { font-size: .98rem; } }
+        .urdfs-vt-step { width: 1.6rem; height: 1.6rem; font-size: .78rem; }
+        .urdfs-vt-sems { gap: .4rem; margin: 0 .75rem .75rem 1.55rem; padding-left: .8rem; }
+        .urdfs-vt-sem { border-radius: .6rem; }
+        .urdfs-vt-sem > summary { padding: .4rem .7rem; gap: .55rem; h3 { font-size: .9rem; } }
+        .urdfs-vt-sem-body { gap: .35rem; margin: 0 .7rem .7rem 1rem; padding-left: .7rem; }
+        .urdfs-vt-ue { border-radius: .55rem; }
+        .urdfs-vt-ue > summary { padding: .35rem .6rem; gap: .5rem; h4 { font-size: .86rem; } }
+        .urdfs-vt-ue-ico { width: 1.45rem; height: 1.45rem; border-radius: .4rem; font-size: .65rem; }
+        .urdfs-vt-ue-body { margin: 0 .6rem .55rem 1.3rem; padding-left: .7rem; }
+        .urdfs-vt-ec { font-size: .86rem; li { padding: .2rem .4rem .2rem 1rem; } li::before { top: .75em; } }
+        .urdfs-vt-badge { font-size: .7rem; padding: .05rem .5rem; }
+        .urdfs-vt-chev { font-size: .65rem; }
+        .urdfs-vt-soon { font-size: .85rem; }
+    }
+
+    // --- Programme : escalier niveau › semestre › UE › cours ---
+    // Chaque marche est un <details> : un clic sur son titre la déplie.
+    &-levels { display: grid; gap: 1rem; }
+    &-level, &-sem, &-ue {
+        > summary {
+            display: flex; align-items: center; gap: .75rem;
+            cursor: pointer; list-style: none; user-select: none;
+            &::-webkit-details-marker { display: none; }
+            h2, h3, h4 { flex: 1; min-width: 0; margin: 0; }
+            &:focus-visible { outline: 2px solid $urdfs-brand; outline-offset: 2px; border-radius: .6rem; }
+        }
+        &[open] > summary > .urdfs-vt-chev { transform: rotate(180deg); }
+    }
+    &-chev { font-size: .8rem; color: $urdfs-muted-fg; transition: transform .2s ease; }
+
+    // Marche 1 : le niveau (L1, L2…), carte avec son numéro.
+    &-level {
+        background: $urdfs-background;
+        border: 1px solid $urdfs-border;
+        border-radius: $border-radius;
+        transition: box-shadow .15s ease, border-color .15s ease;
+        &:hover, &[open] { border-color: $urdfs-border-strong; box-shadow: 0 10px 28px rgba(15, 23, 42, .06); }
+        > summary {
+            padding: 1.1rem 1.4rem;
+            h2 { font-size: 1.3rem; color: $urdfs-brand; }
+        }
+        &.is-flat { padding: 1.4rem; .urdfs-vt-sems { margin: 0; padding: 0; border: 0; } }
+    }
+    &-step {
+        flex: 0 0 auto;
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 2.5rem; height: 2.5rem; border-radius: 50%;
+        background: $urdfs-brand; color: #fff; font-weight: 800;
+    }
+
+    // Marche 2 : les semestres, décalés sous le numéro, reliés par un filet.
+    &-sems {
+        display: grid; gap: .75rem;
+        margin: 0 1.4rem 1.4rem 2.6rem;
+        padding-left: 1.4rem;
+        border-left: 2px solid $urdfs-border;
+    }
+    &-sem {
+        background: $urdfs-page; border-radius: .9rem;
+        > summary {
+            padding: .85rem 1.1rem;
+            h3 { font-size: 1.02rem; font-weight: 700; color: $urdfs-brand; }
+        }
+        &.is-flat { padding: 1.1rem 1.25rem; display: grid; gap: .6rem; }
+    }
+
+    // Marche 3 : les UE, encore décalées.
+    &-sem-body {
+        display: grid; gap: .6rem;
+        margin: 0 1.1rem 1.1rem 1.6rem;
+        padding-left: 1.1rem;
+        border-left: 2px solid $urdfs-border;
+    }
+    &-ue {
+        background: $urdfs-background; border: 1px solid $urdfs-border; border-radius: .75rem;
+        > summary {
+            padding: .7rem .9rem;
+            h4 { font-size: .95rem; font-weight: 600; }
+        }
+        &[open] { border-color: rgba($urdfs-brand, .3); }
+    }
+    &-ue-ico {
+        flex: 0 0 auto;
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 2rem; height: 2rem; border-radius: .55rem;
+        background: $urdfs-accent; color: $urdfs-brand; font-size: .8rem;
+    }
+
+    // Marche 4 : les cours.
+    &-ue-body {
+        display: grid; gap: .5rem;
+        margin: 0 .9rem .9rem 1.85rem;
+        padding-left: 1rem;
+        border-left: 2px solid $urdfs-border;
+    }
+    &-ec {
+        list-style: none; margin: 0; padding: 0; display: grid; gap: .1rem;
+        li {
+            position: relative; padding: .35rem .5rem .35rem 1.1rem; border-radius: .5rem;
+            color: $urdfs-foreground;
+            &::before {
+                content: ""; position: absolute; left: .25rem; top: .95em;
+                width: .4rem; height: .4rem; border-radius: 50%; background: $urdfs-success;
+            }
+            &:hover { background: $urdfs-accent; }
+        }
+        a { color: $urdfs-brand; font-weight: 600; &:hover { text-decoration: underline; } }
+    }
+    @media (max-width: 640px) {
+        &-sems { margin: 0 .75rem 1rem 1rem; padding-left: .75rem; }
+        &-sem-body { margin: 0 .6rem .8rem .6rem; padding-left: .6rem; }
+        &-ue-body { margin: 0 .5rem .7rem .6rem; padding-left: .6rem; }
+        &-ue-ico { display: none; }
+    }
+    &-note {
+        margin: -1rem 0 0; color: $urdfs-muted-fg;
+        a { font-weight: 600; }
+    }
+}
+
+
+// =============================================================
+// VISITEUR (non connecté / invité) : pas de « Tableau de bord »,
+// et la barre du haut porte le logo + le nom de l'université
+// (la sidebar, qui porte normalement la marque, n'existe pas).
+// =============================================================
+body.urdfs-role-guest {
+
+    // Fil d'Ariane : on retire le premier maillon « Tableau de bord ».
+    .breadcrumb .breadcrumb-item:first-child { display: none; }
+
+    // Marque dans la navbar (annule le « display: none » du palier sidebar).
+    .urdfs-navbar .navbar-brand {
+        display: flex !important;
+        align-items: center;
+        gap: .75rem;
+        font-weight: 700;
+        color: $urdfs-brand;
+        img.logo { height: 40px; width: auto; max-width: none; }
+    }
+}
+/* =========================================================
+   FICHE DE SUIVI DES VACATIONS (heures.php)
+   Filtres, en-tête de la fiche, chiffres clés, tableau.
+========================================================= */
+.urdfs-vac-filters {
+    display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1rem;
+    padding: 1.25rem; margin-bottom: 1.25rem;
+    background: $urdfs-background; border: 1px solid $urdfs-border; border-radius: 14px;
+    label { display: block; margin-bottom: .35rem; font-size: .8rem; font-weight: 600; color: $urdfs-muted-fg; }
+}
+.urdfs-vac-field { min-width: 11rem; }
+.urdfs-vac-field--wide { min-width: 15rem; }
+.urdfs-vac-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-left: auto; }
+
+.urdfs-vac-label {
+    font-size: .75rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: $urdfs-muted-fg;
+}
+.urdfs-vac-muted { color: $urdfs-muted-fg; }
+
+.urdfs-vac-sheet {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem 2rem;
+    padding: 1.25rem 1.5rem; margin-bottom: 1.25rem;
+    background: $urdfs-background; border: 1px solid $urdfs-border; border-left: 5px solid $urdfs-brand;
+    border-radius: 0 14px 14px 0;
+}
+.urdfs-vac-info .urdfs-vac-value { margin-top: .2rem; font-weight: 600; color: $urdfs-foreground; }
+
+.urdfs-vac-stats {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1rem; margin-bottom: 1.25rem;
+}
+.urdfs-vac-stat {
+    display: flex; flex-direction: column; justify-content: space-between; gap: .5rem;
+    padding: 1rem 1.25rem; background: $urdfs-background; border: 1px solid $urdfs-border; border-radius: 14px;
+}
+.urdfs-vac-stat--main { background: $urdfs-brand; border-color: $urdfs-brand;
+    .urdfs-vac-number, .urdfs-vac-label { color: #fff; } }
+.urdfs-vac-number { font-size: 1.9rem; font-weight: 800; line-height: 1.1; color: $urdfs-brand; }
+.urdfs-vac-chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+.urdfs-vac-chip {
+    padding: .2rem .6rem; border-radius: 999px; font-size: .85rem; font-weight: 700;
+    background: #eaf7ef; color: $urdfs-success;
+}
+
+.urdfs-vac-add {
+    display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: 1.25rem;
+    .urdfs-vac-label { margin-right: .25rem; }
+}
+
+.urdfs-vac-tablewrap { overflow-x: auto; border: 1px solid $urdfs-border; border-radius: 14px; background: $urdfs-background; }
+.urdfs-vac-table {
+    width: 100%; border-collapse: collapse;
+    th { padding: .75rem 1rem; background: $urdfs-brand; color: #fff; font-size: .8rem; font-weight: 600; white-space: nowrap; }
+    td { padding: .7rem 1rem; border-top: 1px solid $urdfs-border; color: $urdfs-foreground; }
+    td:last-child { min-width: 9rem; }
+    tbody tr:nth-child(even) td { background: $urdfs-page; }
+    .urdfs-vac-total td { background: #eaf7ef !important; font-weight: 700; color: $urdfs-brand; }
+}
+
+.urdfs-vac-empty {
+    padding: 2.5rem 1.5rem; text-align: center;
+    background: $urdfs-background; border: 1px dashed $urdfs-border-strong; border-radius: 14px;
+}
+.urdfs-vac-empty-icon { font-size: 2rem; color: $urdfs-subtle-fg; margin-bottom: .5rem; }
+.urdfs-vac-empty-title { font-weight: 700; color: $urdfs-foreground; margin-bottom: .35rem; }
+
+@media (max-width: 700px) {
+    .urdfs-vac-actions { margin-left: 0; width: 100%; }
+    .urdfs-vac-field, .urdfs-vac-field--wide { min-width: 100%; }
+}
+
+// =============================================================
+// PRÉSENCE - liste des séances ( manage.php ), retouches
+// Placé en fin de fichier pour l'emporter sur les règles génériques
+// des tableaux, qui faisaient de chaque table une carte : l'en-tête,
+// la liste (vide) et la barre d'actions apparaissaient comme trois
+// cartes empilées.
+// =============================================================
+body[id^="page-mod-attendance"] {
+
+    // Choix de la vue : boutons arrondis, la vue courante en bleu.
+    .viewcontrols > div { display: inline-flex; flex-wrap: wrap; gap: 0.35rem; }
+    .viewcontrols .attbtn { border: 0 !important; padding: 0 !important; background: transparent !important; }
+    .viewcontrols .attbtn a,
+    .viewcontrols .attcurbtn {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.4rem 0.9rem;
+        border: 1px solid $urdfs-border !important;
+        border-radius: 999px !important;
+        background: #fff;
+        color: $urdfs-muted-fg;
+        font-size: 0.875rem;
+        font-weight: 600;
+        text-decoration: none;
+        line-height: 1.2;
+    }
+    .viewcontrols .attbtn a:hover { border-color: $urdfs-brand !important; color: $urdfs-brand; }
+    .viewcontrols .attcurbtn { background: $urdfs-brand; border-color: $urdfs-brand !important; color: #fff; }
+
+    // Une seule carte pour la liste des séances et sa barre d'actions.
+    .attsessions_manage_table .generalbox.attwidth {
+        padding: 0 !important;
+        margin: 0;
+        background: #fff;
+        border: 1px solid $urdfs-border;
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: none;
+    }
+    .attsessions_manage_table .table-responsive,
+    .attsessions_manage_table table.generaltable {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: transparent !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+    }
+    .attsessions_manage_table table.table-hover th {
+        background: $urdfs-secondary !important;
+        border-radius: 0 !important;
+    }
+
+    // Aucune séance sur la période : un message au lieu d'une ligne vide.
+    .attsessions_manage_table table.table-hover:not(:has(tbody tr))::after {
+        content: "Aucune séance sur cette période. Affichez « Tout » ou une autre période.";
+        display: table-caption;
+        caption-side: bottom;
+        padding: 1.5rem 1rem;
+        text-align: center;
+        color: $urdfs-muted-fg;
+    }
+
+    // Barre d'actions groupées, sous la liste : une simple ligne grisée.
+    .attsessions_manage_table table.table-reboot tr {
+        background: $urdfs-page;
+        border-top: 1px solid $urdfs-border;
+        border-radius: 0 !important;
+    }
+    .attsessions_manage_table table.table-reboot td.lastcol > div {
+        color: $urdfs-muted-fg;
+        font-size: 0.875rem;
+    }
+}
+
+
+// =============================================================
+// PALIER 40 — Formulaires URDFS (tous les mform de Moodle 5)
+// Objectif : ne plus « sentir Moodle ». Libellé au-dessus du champ avec
+// l'astérisque et l'aide collées au libellé, champs pleins et arrondis,
+// sections en cartes à liseré bleu, boutons sobres alignés à droite en
+// bas du formulaire (pas de barre collante). CSS seul.
+// =============================================================
+// Toutes les pages, fenêtres modales comprises.
+.mform {
+    max-width: 980px;
+
+    // Groupes imbriqués (dates, durées…) : jamais de carte.
+    .fitem fieldset, fieldset.w-100 {
+        background: transparent !important; box-shadow: none !important;
+        border: 0 !important; padding: 0 !important; margin: 0 !important;
+    }
+
+    // --- « Tout déplier » : petit lien discret ---------------------
+    .collapsible-actions {
+        display: flex; justify-content: flex-end; margin: 0 0 .75rem;
+        .collapseexpand {
+            display: inline-flex; align-items: center; gap: .35rem;
+            padding: .3rem .75rem; border-radius: 999px;
+            font-size: .8rem; font-weight: 600; color: $urdfs-brand; text-decoration: none;
+            background: $urdfs-accent;
+            &:hover { background: rgba($urdfs-brand, .12); }
+        }
+    }
+
+    // --- Sections : cartes à liseré, titre à gauche, chevron à droite ---
+    > fieldset.collapsible, > fieldset.clearfix {
+        position: relative;
+        background: #fff; border: 1px solid $urdfs-border; border-radius: 1rem;
+        box-shadow: none; margin: 0 0 1rem; padding: 0;
+        transition: border-color .15s ease, box-shadow .15s ease;
+        &:hover { border-color: $urdfs-border-strong; }
+        &:focus-within { border-color: rgba($urdfs-brand, .35); box-shadow: 0 0 0 4px rgba($urdfs-brand, .06); }
+    }
+    > fieldset > .d-flex:first-of-type {
+        margin: 0 !important; padding: .95rem 1.25rem; border: 0;
+    }
+    > fieldset > .fcontainer {
+        padding: .25rem 1.25rem 1rem;
+        border-top: 1px solid $urdfs-border;
+    }
+    .ftoggler {
+        flex: 1; margin: 0 !important;
+        h3 {
+            order: 1; flex: 1;
+            display: flex; align-items: center; gap: .65rem;
+            font-size: 1rem; font-weight: 700; letter-spacing: -.01em; color: $urdfs-foreground;
+            &::before {
+                content: ""; width: 4px; height: 1.15rem; border-radius: 4px; background: $urdfs-brand;
+            }
+        }
+        .fheader.btn-icon {
+            order: 2; margin: 0 0 0 auto !important;
+            width: 28px; height: 28px; border-radius: 50%;
+            background: transparent; color: $urdfs-muted-fg;
+            .icon { color: inherit; margin: 0; font-size: .8rem; }
+        }
+        &:hover .fheader.btn-icon { background: $urdfs-accent; color: $urdfs-brand; }
+    }
+
+    // --- Un champ : libellé au-dessus, pleine largeur ----------------
+    .fitem {
+        display: block; margin: 0 0 1.1rem; padding-top: .9rem;
+        > .col-form-label, > [class*="col-md-3"] {
+            display: flex !important; align-items: center; justify-content: flex-start; gap: .35rem;
+            max-width: 100%; width: 100%; flex: 0 0 100%;
+            padding: 0 0 .4rem; text-align: left;
+        }
+        > .felement, > [class*="col-md-9"] {
+            max-width: 100%; width: 100%; flex: 0 0 100%; padding: 0;
+        }
+    }
+    .col-form-label label, .col-form-label p, .col-form-label .d-inline-block {
+        margin: 0; font-size: .875rem; font-weight: 600; color: $urdfs-foreground;
+    }
+    // Astérisque rouge et aide collées au libellé (Moodle les poussait à droite).
+    .form-label-addon {
+        margin: 0 !important; gap: .25rem; align-self: center !important;
+        .text-danger {
+            display: inline-flex; color: $urdfs-destructive !important;
+            .icon { display: none; }
+            &::before { content: "*"; font-weight: 700; font-size: 1rem; line-height: 1; }
+        }
+        .btn-link { padding: 0 !important; line-height: 1; }
+        .btn-link .icon {
+            margin: 0; font-size: .75rem; color: $urdfs-subtle-fg !important;
+            width: auto; height: auto;
+        }
+        .btn-link:hover .icon { color: $urdfs-brand !important; }
+    }
+    .fdescription.required {
+        font-size: .8rem; color: $urdfs-muted-fg; margin: .25rem 0 .75rem;
+        .icon { display: none; }
+        &::before { content: "* "; color: $urdfs-destructive; font-weight: 700; }
+    }
+
+    // --- Champs : fond doux, plein, arrondi ---------------------------
+    input.form-control:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+    select.form-select, select.custom-select, textarea.form-control {
+        min-height: 44px; width: 100%; max-width: 640px;
+        padding: .55rem .9rem;
+        background-color: $urdfs-page; border: 1.5px solid $urdfs-border; border-radius: .7rem;
+        font-size: .92rem; color: $urdfs-foreground;
+        transition: border-color .15s ease, background-color .15s ease, box-shadow .15s ease;
+        &:hover { border-color: $urdfs-border-strong; }
+        &:focus {
+            background-color: #fff; border-color: $urdfs-brand;
+            box-shadow: 0 0 0 4px rgba($urdfs-brand, .1); outline: none;
+        }
+    }
+    textarea.form-control { max-width: 100%; min-height: 110px; }
+    // Petits champs de date, durée, nombre : largeur naturelle.
+    .fdate_selector, .fdate_time_selector, .fduration, [data-fieldtype="date_selector"],
+    [data-fieldtype="date_time_selector"], [data-fieldtype="duration"] {
+        select.form-select, input.form-control { width: auto !important; min-width: 0; }
+    }
+    .form-check-input {
+        width: 1.1rem; height: 1.1rem; border: 1.5px solid $urdfs-border-strong;
+        &:checked { background-color: $urdfs-brand; border-color: $urdfs-brand; }
+        &:focus { box-shadow: 0 0 0 4px rgba($urdfs-brand, .12); }
+    }
+    .form-switch .form-check-input { width: 2.2rem; }
+    .tox-tinymce, .editor_atto, .filemanager .fp-content, .filemanager-container {
+        border-radius: .7rem !important; border-color: $urdfs-border !important;
+    }
+
+    // Choix déjà faits d'une liste à saisie automatique : pastilles légères.
+    .form-autocomplete-selection {
+        margin-bottom: .4rem;
+        .badge, [role="option"] {
+            display: inline-flex; align-items: center; gap: .35rem;
+            padding: .3rem .7rem; border-radius: 999px;
+            background: $urdfs-accent !important; color: $urdfs-brand !important;
+            border: 0 !important; font-size: .82rem; font-weight: 600;
+        }
+    }
+    .form-autocomplete-downarrow { color: $urdfs-muted-fg; }
+
+    // --- Aide et erreurs ----------------------------------------------
+    .is-invalid {
+        border-color: $urdfs-destructive !important;
+        &:focus { box-shadow: 0 0 0 4px rgba($urdfs-destructive, .12) !important; }
+    }
+    .invalid-feedback {
+        font-size: .8rem; font-weight: 500; color: $urdfs-destructive; margin-top: .35rem;
+        &:not(:empty)::before {
+            content: "\f06a"; font-family: "Font Awesome 6 Free"; font-weight: 900; margin-right: .35rem;
+        }
+    }
+    .felement .form-text, .form-control-feedback:not(.invalid-feedback) {
+        font-size: .8rem; color: $urdfs-muted-fg; margin-top: .3rem;
+    }
+
+    // --- Boutons : en bas, à droite, taille normale, pas collants -------
+    #fgroup_id_buttonar, > .fitem_actionbuttons, > fieldset ~ .fitem_actionbuttons {
+        position: static !important;
+        display: flex; justify-content: flex-end;
+        margin: 1.25rem 0 0; padding: 1rem 0 0;
+        background: transparent; backdrop-filter: none;
+        border: 0; border-top: 1px solid $urdfs-border; border-radius: 0; box-shadow: none;
+
+        > .col-form-label, > [class*="col-md-3"] { display: none !important; }
+        .felement, fieldset { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; width: auto; }
+        .fitem { margin: 0 !important; padding: 0 !important; }
+        .btn {
+            min-height: 40px; padding: .5rem 1.15rem; border-radius: .65rem;
+            font-size: .9rem; font-weight: 600; box-shadow: none;
+        }
+        .btn-primary { background: $urdfs-brand; border-color: $urdfs-brand;
+            &:hover { background: $urdfs-brand-700; border-color: $urdfs-brand-700; } }
+        .btn-secondary {
+            background: transparent; border: 1px solid $urdfs-border; color: $urdfs-foreground;
+            &:hover { background: $urdfs-page; border-color: $urdfs-border-strong; }
+        }
+    }
+}
+
+// =============================================================
+// PALIER 41 - Notifications : lues / non lues bien distinctes
+// Même design dans la cloche (haut à droite) et sur la page
+// « Voir tout » (/message/output/popup/notifications.php).
+// Non lue : fond bleu pâle, liseré bleu, pastille et titre en gras.
+// Lue : fond blanc, texte et icône gris, sans pastille.
+// =============================================================
+#nav-notification-popover-container,
+.notification-area [data-region="control-area"] {
+
+    .content-item-container.notification {
+        position: relative;
+        margin: 0;
+        padding: 0 !important;
+        border: 0;
+        border-bottom: 1px solid $urdfs-border;
+        background: #fff !important;
+        transition: background 0.12s ease;
+
+        > .context-link,
+        > div[tabindex] {
+            display: block;
+            padding: 0.8rem 2rem 0.75rem 3.4rem !important;
+            color: inherit;
+            text-decoration: none;
+        }
+
+        // Icône ronde à gauche.
+        &::before {
+            content: "\f0f3"; // cloche
+            font-family: "Font Awesome 6 Free";
+            font-weight: 400;
+            position: absolute;
+            left: 0.95rem;
+            top: 0.8rem;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            background: $urdfs-secondary;
+            color: $urdfs-subtle-fg;
+            pointer-events: none;
+        }
+
+        .notification-message {
+            font-size: 0.86rem;
+            line-height: 1.4;
+            font-weight: 400;
+            color: $urdfs-muted-fg;
+        }
+        .timestamp {
+            margin-top: 0.3rem;
+            font-size: 0.74rem;
+            color: $urdfs-subtle-fg;
+            &::before {
+                content: "\f017"; // horloge
+                font-family: "Font Awesome 6 Free";
+                font-weight: 400;
+                margin-right: 0.3rem;
+            }
+        }
+        .view-more {
+            display: inline-block;
+            margin-top: 0.35rem;
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: $urdfs-brand;
+        }
+
+        &:hover { background: $urdfs-secondary !important; }
+
+        // --- Non lue ---------------------------------------------
+        &.unread {
+            background: $urdfs-accent !important;
+
+            // Liseré bleu à gauche.
+            box-shadow: inset 3px 0 0 $urdfs-brand;
+
+            &::before {
+                font-weight: 900; // cloche pleine
+                background: $urdfs-brand;
+                color: #fff;
+            }
+            // Pastille « non lue » à droite.
+            &::after {
+                content: "";
+                position: absolute;
+                right: 1rem;
+                top: 1.15rem;
+                width: 9px;
+                height: 9px;
+                border-radius: 50%;
+                background: $urdfs-brand;
+                box-shadow: 0 0 0 3px rgba($urdfs-brand, 0.15);
+            }
+            .notification-message { font-weight: 700; color: $urdfs-foreground; }
+            .timestamp { color: $urdfs-brand; font-weight: 600; }
+            &:hover { background: darken($urdfs-accent, 2%) !important; }
+        }
+
+        // Notification affichée à droite (page « Voir tout »).
+        &.selected {
+            background: #fff !important;
+            box-shadow: inset 3px 0 0 $urdfs-gold;
+        }
+    }
+}
+
+// Page « Voir tout » : liste à gauche, détail à droite, en cartes.
+.urdfs-has-sidebar .notification-area {
+    border: 1px solid $urdfs-border;
+    border-radius: 0.9rem;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: $urdfs-sh-sm;
+
+    [data-region="control-area"] {
+        border-right: 1px solid $urdfs-border;
+        background: #fff;
+    }
+    [data-region="content-area"] {
+        background: #fff;
+        padding: 0;
+
+        > .header {
+            padding: 1.25rem 1.5rem 1rem;
+            border-bottom: 1px solid $urdfs-border;
+            .subject-container { font-size: 1.1rem; font-weight: 700; color: $urdfs-brand; line-height: 1.35; }
+            .timestamp { margin-top: 0.35rem; font-size: 0.8rem; color: $urdfs-muted-fg; }
+        }
+        > .content { padding: 1.25rem 1.5rem; font-size: 0.92rem; line-height: 1.6; }
+        > .footer {
+            padding: 0.8rem 1.5rem;
+            border-top: 1px solid $urdfs-border;
+            a { font-weight: 600; color: $urdfs-brand; }
+        }
+        > .empty-text {
+            padding: 3rem 1.5rem;
+            text-align: center;
+            color: $urdfs-subtle-fg;
+        }
+    }
+    .control-area > .empty-text { padding: 2rem 1rem; text-align: center; color: $urdfs-subtle-fg; }
+}
+
+// Mode sombre.
+html.urdfs-dark {
+    #nav-notification-popover-container,
+    .notification-area [data-region="control-area"] {
+        .content-item-container.notification {
+            background: #111A2C !important;
+            border-color: #1E2A44;
+            &::before { background: #17223A; color: #64748B; }
+            .notification-message { color: #94A3B8; }
+            &:hover { background: #17223A !important; }
+            &.unread {
+                background: #1C2E4E !important;
+                box-shadow: inset 3px 0 0 #8FB3F7;
+                &::before { background: #2F62CC; color: #fff; }
+                &::after { background: #8FB3F7; }
+                .notification-message { color: #E8EDF7; }
+                .timestamp { color: #8FB3F7; }
+            }
+        }
+    }
+    .urdfs-has-sidebar .notification-area,
+    .urdfs-has-sidebar .notification-area [data-region="control-area"],
+    .urdfs-has-sidebar .notification-area [data-region="content-area"] { background: #111A2C; border-color: #1E2A44; }
+    .urdfs-has-sidebar .notification-area [data-region="content-area"] .subject-container { color: #8FB3F7; }
+}
+
+// =============================================================
+// PALIER 42 — Pages publiques : bascule clair / sombre
+// Visiteur non connecté (accueil, catalogue, actualités). Le choix est
+// partagé avec la page de connexion Keycloak (cookie urdfs_theme). Les
+// couleurs reprennent celles de cette page pour que les deux s'accordent.
+// =============================================================
+.urdfs-theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    margin: 0 .5rem;
+    border: 1px solid $urdfs-border;
+    border-radius: .75rem;
+    background: transparent;
+    color: $urdfs-brand;
+    cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease;
+
+    &:hover { background: $urdfs-accent; }
+    &:focus-visible { outline: 2px solid $urdfs-brand; outline-offset: 2px; }
+    .urdfs-theme-sun { display: none; }
+}
+html.urdfs-dark .urdfs-theme-toggle {
+    border-color: #1E2A44;
+    color: #8FB3F7 !important;
+    &:hover { background: #17223A; }
+    .urdfs-theme-moon { display: none; }
+    .urdfs-theme-sun { display: inline; }
+}
+
+html.urdfs-dark {
+    // En-tête : logo blanc, sans fond clair.
+    .urdfs-navbar .navbar-brand .logo { content: url([[pix:theme|logo-white]]); }
+    .urdfs-navbar .usermenu-container a,
+    .urdfs-navbar .login a { color: #8FB3F7 !important; }
+
+    .urdfs-vt {
+        color: #E8EDF7;
+        h1, h2, h3, h4 { color: #E8EDF7; }
+        &-lead, &-soon, &-pager { color: #94A3B8; }
+        &-eyebrow, &-space-kicker { color: #4ADE80; }
+        &-head-links a, &-space-cta, &-more, &-pager a { color: #8FB3F7; }
+        &-chip { background: #1C2E4E; color: #8FB3F7; }
+        &-badge { border-color: rgba(143, 179, 247, .35); color: #8FB3F7; }
+        &-badge.is-ok { border-color: rgba(74, 222, 128, .4); color: #4ADE80; }
+        &-badge.is-muted { border-color: #2C3B5C; color: #94A3B8; }
+        // Pastille sans cadre (« 3 ans », « Licence · BUT ») : jamais de bordure.
+        &-badge.is-plain { border-color: transparent; color: #94A3B8; }
+
+        // Page programme : escalier niveau › semestre › UE › cours.
+        &-level, &-ue { background: #111A2C; border-color: #1E2A44; }
+        &-level:hover, &-level[open] { border-color: #2C3B5C; box-shadow: 0 12px 30px rgba(0, 0, 0, .35); }
+        &-level > summary h2, &-sem > summary h3 { color: #8FB3F7; }
+        &-ue > summary h4 { color: #E8EDF7; }
+        &-ue[open] { border-color: rgba(143, 179, 247, .4); }
+        &-step { background: #2F62CC; }
+        &-sem { background: #0F1A2E; }
+        &-sems, &-sem-body, &-ue-body { border-color: #1E2A44; }
+        &-ue-ico { background: #1C2E4E; color: #8FB3F7; }
+        &-chev { color: #94A3B8; }
+        &-ec li { color: #E8EDF7; &:hover { background: #17223A; } }
+        &-ec a { color: #8FB3F7; }
+
+        // Le bandeau d'accueil et l'en-tête des pages programme gardent leur
+        // dégradé marine, un peu assombri pour ne pas éblouir.
+        &-hero, &-pagehead {
+            background: linear-gradient(135deg, #0A1A38, #102C5D 60%, #143876);
+            border: 1px solid #1E2A44;
+        }
+
+        // Cartes et surfaces.
+        &-space, &-news-card, &-article, &-drow, &-prow, &-empty, &-ghost, &-news-empty-msg {
+            background: #111A2C !important;
+            border-color: #1E2A44;
+            color: #E8EDF7 !important;
+            p { color: #94A3B8; }
+        }
+        &-space { border-top-color: #8FB3F7; }
+        &-space--continue { border-top-color: #4ADE80; }
+        &-space:hover, &-drow:hover, &-drow[open] { box-shadow: 0 12px 30px rgba(0, 0, 0, .35); }
+        &-space-note, &-news-empty, &-drow-body .urdfs-vt-prow { background: #0F1A2E !important; color: #94A3B8; }
+        &-drow h2, &-prow h3 { color: #8FB3F7; }
+        &-prow-toggle { background: #1C2E4E; color: #8FB3F7; }
+        &-prow[open] .urdfs-vt-prow-toggle { background: #2F62CC; color: #fff; }
+        &-prow:hover, &-prow[open] { border-color: #2C3B5C; }
+        &-prow-body .urdfs-vt-level { background: #111A2C; }
+        &-drow-body, &-article footer { border-color: #1E2A44; }
+        &-drow-toggle { background: #1C2E4E; color: #8FB3F7; }
+        &-drow[open] .urdfs-vt-drow-toggle { background: #2F62CC; color: #fff; }
+
+        // Bandeau d'appel vert : un vert plus profond en mode sombre.
+        &-band { background: #065F2E; }
+    }
+}
+
+// =============================================================
+// PALIER 43 — Liste des cours par catégorie ( /course/index.php )
+// Même affichage « en escalier » que la page programme, en plus
+// compact : chaque catégorie est une marche qui se déplie, ses
+// sous-catégories et ses cours sont décalés dessous, reliés par un filet.
+// CSS seul : le dépliage reste celui de Moodle.
+// =============================================================
+#page-course-index,
+#page-course-index-category {
+    .course_category_tree {
+        border: 0; box-shadow: none; background: transparent; padding: 0 0 1rem; overflow: visible;
+
+        .collapsible-actions {
+            display: flex; justify-content: flex-end; margin-bottom: .5rem;
+            a { font-size: .85rem; font-weight: 600; color: $urdfs-brand; text-decoration: none; }
+        }
+        .subcategories { display: grid; gap: .45rem; }
+
+        // --- Une marche : la catégorie ---
+        .category {
+            background: #fff;
+            border: 1px solid $urdfs-border !important;
+            border-radius: .7rem;
+            transition: border-color .15s ease, box-shadow .15s ease;
+
+            &:not(.collapsed) { border-color: $urdfs-border-strong !important; box-shadow: 0 6px 18px rgba(15, 23, 42, .05); }
+
+            > .info {
+                display: flex; align-items: center; gap: .6rem;
+                margin: 0; padding: .5rem .8rem; border-radius: .7rem;
+                &:hover { background: $urdfs-accent; }
+            }
+            > .info > .categoryname {
+                flex: 1; min-width: 0; margin: 0; padding: 0;
+                display: flex; align-items: center; gap: .6rem;
+                font-size: .95rem; font-weight: 600; cursor: pointer;
+                background-image: none !important;
+                a { color: $urdfs-brand; font-weight: 600; text-decoration: none; }
+            }
+            // Chevron dans une pastille, à la place de l'icône de Moodle.
+            &.with_children > .info > .categoryname::before {
+                content: "\f054";
+                font-family: "Font Awesome 6 Free"; font-weight: 900; font-size: .6rem;
+                flex: 0 0 auto;
+                display: inline-flex; align-items: center; justify-content: center;
+                width: 1.6rem; height: 1.6rem; border-radius: 50%;
+                background: $urdfs-accent; color: $urdfs-brand;
+                transition: transform .2s ease, background-color .2s ease, color .2s ease;
+            }
+            &.with_children:not(.collapsed) > .info > .categoryname::before {
+                transform: rotate(90deg); background: $urdfs-brand; color: #fff;
+            }
+            > .info > .numberofcourse {
+                flex: 0 0 auto; padding: .1rem .55rem; border-radius: 999px;
+                border: 1px solid rgba($urdfs-success, .45); color: $urdfs-success;
+                font-size: .75rem; font-weight: 600;
+            }
+
+            // --- Le contenu de la marche, décalé et relié par un filet ---
+            > .content {
+                margin: .1rem .7rem .6rem 1.55rem;
+                padding: 0 0 0 .8rem;
+                border-left: 2px solid $urdfs-border;
+                &:empty { display: none; }
+            }
+            // Marches intérieures : fond légèrement teinté, sans ombre.
+            .category { background: $urdfs-page; box-shadow: none !important; }
+            .category .category { background: #fff; }
+        }
+
+        // --- Les cours d'une catégorie ---
+        .courses { display: grid; gap: .1rem; padding: .2rem 0 0; }
+        .courses .coursebox {
+            position: relative; margin: 0; padding: .3rem .5rem .3rem 1.1rem;
+            border: 0 !important; border-radius: .5rem; background: transparent; box-shadow: none;
+            &::before {
+                content: ""; position: absolute; left: .3rem; top: .85em;
+                width: .4rem; height: .4rem; border-radius: 50%; background: $urdfs-success;
+            }
+            &:hover { background: $urdfs-accent; }
+            > .info { display: flex; align-items: center; gap: .5rem; margin: 0; padding: 0; }
+            .coursename { margin: 0; font-size: .9rem; a { color: $urdfs-foreground; font-weight: 500; } }
+            .moreinfo { margin-left: auto; }
+        }
+        .paging.paging-morelink a { font-size: .85rem; font-weight: 600; }
+    }
+}
+
+// =============================================================
+// PALIER 44 — Gestion des cours et catégories ( course/management.php )
+// Mêmes codes que le reste du thème : panneaux arrondis, lignes aérées,
+// arborescence reliée par un filet, pastilles pour les nombres, actions
+// discrètes qui apparaissent au survol, barre d'outils pour le tri et le
+// déplacement. Les noms gardent leur casse (plus de majuscules forcées).
+// =============================================================
+#page-course-management {
+
+    // --- Panneaux --------------------------------------------------
+    #course-category-listings > .category-listing,
+    #course-category-listings > .course-listing,
+    #course-category-listings > [class*="col-"] > .card,
+    .category-listing.card, .course-listing.card, .course-detail.card {
+        border: 1px solid $urdfs-border !important;
+        border-radius: 1rem !important;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, .04) !important;
+        overflow: hidden;
+    }
+    .category-listing > .card-header, .course-listing > .card-header, .course-detail .card-title {
+        display: flex; align-items: center; gap: .6rem;
+        margin: 0; padding: 1rem 1.25rem;
+        background: #fff; border-bottom: 1px solid $urdfs-border;
+        font-size: 1.05rem; font-weight: 700; color: $urdfs-foreground;
+        &::before {
+            content: ""; width: 4px; height: 1.15rem; border-radius: 4px; background: $urdfs-brand;
+        }
+    }
+    .category-listing > .card-body, .course-listing > .card-body { padding: .6rem .75rem 1rem; }
+
+    // --- Lignes de l'arborescence ------------------------------------
+    .category-listing .listitem-category > .clearfix,
+    .course-listing .listitem-course {
+        min-height: 44px; padding: .35rem .6rem !important; border-radius: .65rem;
+        transition: background-color .15s ease;
+        &:hover { background: $urdfs-page; }
+    }
+    .category-listing .listitem-category.highlight > .clearfix,
+    .category-listing .listitem-category.active > .clearfix,
+    .course-listing .listitem-course.highlight {
+        background: $urdfs-accent !important;
+        box-shadow: inset 3px 0 0 $urdfs-brand;
+    }
+    .category-listing ul.ml {
+        margin-left: 1.15rem !important; padding-left: .8rem !important;
+        border-left: 2px solid $urdfs-border !important;
+    }
+
+    // Noms : casse d'origine, hiérarchie par la graisse seulement.
+    .category-listing .categoryname,
+    .category-listing .listitem-category .listitem-category .categoryname {
+        text-transform: none !important; letter-spacing: 0 !important;
+        background: none !important; padding: 0 !important;
+        font-size: .93rem !important; font-weight: 600 !important; color: $urdfs-foreground !important;
+        text-decoration: none;
+        &:hover { color: $urdfs-brand !important; }
+    }
+    .category-listing > .card-body > .category-list > .listitem-category > .clearfix .categoryname {
+        font-size: 1rem !important; font-weight: 700 !important;
+    }
+    .category-listing ul.ml ul.ml ul.ml .categoryname { font-weight: 500 !important; color: $urdfs-muted-fg !important; }
+
+    // Icône « + / − » : chevron dans une pastille ronde.
+    .category-listing .tree-icon {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 1.6rem; height: 1.6rem; margin-right: .1rem; border-radius: 50%;
+        background: $urdfs-accent; color: $urdfs-brand !important; font-size: .7rem;
+        transition: background-color .15s ease, color .15s ease;
+    }
+    .category-listing a:hover > .tree-icon { background: $urdfs-brand; color: #fff !important; }
+
+    // Code d'identification : petite étiquette.
+    .idnumber {
+        padding: .1rem .5rem; border-radius: .4rem;
+        background: $urdfs-page; border: 1px solid $urdfs-border;
+        font-size: .68rem !important; letter-spacing: .02em; color: $urdfs-muted-fg !important;
+    }
+
+    // Nombre de cours : pastille.
+    .course-count {
+        display: inline-flex; align-items: center; gap: .3rem;
+        min-width: 2.6rem; justify-content: center;
+        padding: .15rem .55rem; border-radius: 999px;
+        background: rgba($urdfs-success, .08); color: $urdfs-success;
+        font-size: .78rem; font-weight: 700;
+        .icon { color: inherit !important; font-size: .75rem; margin: 0; }
+    }
+
+    // Actions (voir, monter, descendre, menu) : petites et discrètes.
+    .item-actions {
+        .action-icon, .menubar > .action-menu-item > a, a.action-icon {
+            width: 30px !important; height: 30px !important;
+            display: inline-flex; align-items: center; justify-content: center;
+            border-radius: .5rem; color: $urdfs-muted-fg;
+            &:hover { background: $urdfs-accent; color: $urdfs-brand; }
+        }
+        .icon { font-size: .8rem; margin: 0; color: inherit; }
+    }
+
+    // Cases à cocher.
+    .bulk-action-checkbox {
+        width: 1.05rem; height: 1.05rem; border: 1.5px solid $urdfs-border-strong; border-radius: .3rem;
+        &:checked { background-color: $urdfs-brand; border-color: $urdfs-brand; }
+    }
+
+    // --- Barre d'outils : tri et déplacement ---------------------------
+    #course-category-listings .listing-actions,
+    #course-category-listings [class*="bulk-actions"] {
+        margin-top: .75rem; padding: .9rem 1rem !important;
+        background: $urdfs-page !important; border: 1px solid $urdfs-border; border-radius: .8rem;
+    }
+    #course-category-listings .listing-actions form,
+    #course-category-listings .listing-actions > div,
+    #course-category-listings [class*="bulk-actions"] form {
+        display: flex !important; flex-wrap: wrap; align-items: center; gap: .5rem .6rem;
+    }
+    #course-category-listings .listing-actions label,
+    #course-category-listings [class*="bulk-actions"] label {
+        flex: 0 0 auto !important; width: auto !important; margin: 0 .25rem 0 0 !important;
+        font-size: .72rem !important; font-weight: 700 !important;
+        text-transform: uppercase; letter-spacing: .06em; color: $urdfs-muted-fg !important;
+    }
+    #course-category-listings .listing-actions select,
+    #course-category-listings [class*="bulk-actions"] select {
+        width: auto !important; min-height: 38px; margin: 0 !important;
+        padding: .35rem 2rem .35rem .75rem; border-radius: .6rem;
+        border: 1.5px solid $urdfs-border; background-color: #fff; font-size: .85rem;
+        &:focus { border-color: $urdfs-brand; box-shadow: 0 0 0 4px rgba($urdfs-brand, .1); }
+    }
+    #course-category-listings .listing-actions .btn,
+    #course-category-listings [class*="bulk-actions"] .btn {
+        min-height: 38px; margin: 0 !important; padding: .35rem 1rem;
+        border-radius: .6rem; font-size: .85rem; font-weight: 600;
+        background: $urdfs-brand; border-color: $urdfs-brand; color: #fff;
+        &:hover { background: $urdfs-brand-700; }
+    }
+
+    // Boutons « Créer une catégorie / un cours » et sélecteur de vue.
+    .listing-pagination, .listing-actions .btn-secondary, .course-listing-actions .btn {
+        border-radius: .6rem;
+    }
+    .view-mode-selector .dropdown-toggle {
+        border-radius: .6rem; border: 1px solid $urdfs-border; background: #fff;
+        font-size: .85rem; font-weight: 600; color: $urdfs-foreground;
+    }
+}
+
+// =============================================================
+// PALIER 45 — Cahier de texte en lecture seule
+// Pour l'administration et le responsable pédagogique (voir
+// core_renderer::urdfs_cahier_readonly_guard) : on masque tout ce qui
+// ajoute, modifie, importe ou supprime une séance.
+// =============================================================
+body.urdfs-cahier-readonly #region-main {
+    a[href*="/mod/data/edit.php"],
+    form[action*="/mod/data/edit.php"],
+    a[href*="/mod/data/import.php"],
+    a[href*="delete="],
+    a[href*="multidelete"],
+    .data-actions .action-menu,
+    [data-action="add-entry"],
+    #checkall, #checknone, input[name="delcheck[]"],
+    .urdfs-vac-add { display: none !important; }
+}
+
+// =============================================================
+// PALIER 46 — Retouches : recherche des cours, saisie automatique,
+// réglages d'administration, cours en attente d'approbation.
+// =============================================================
+
+// Recherche des cours : champ et loupe sur une seule ligne, collés.
+.simplesearchform .input-group,
+#coursesearch .input-group,
+.course-search .input-group {
+    flex-wrap: nowrap !important;
+    width: auto; max-width: 420px;
+    > .form-control {
+        flex: 1 1 auto; width: 1% !important; min-width: 200px; min-height: 42px;
+        border-radius: .7rem 0 0 .7rem !important;
+        border: 1.5px solid $urdfs-border; border-right: 0; background: $urdfs-page;
+        &:focus { background: #fff; border-color: $urdfs-brand; box-shadow: none; }
+    }
+    .btn, .input-group-append .btn {
+        min-height: 42px; margin: 0 !important;
+        border-radius: 0 .7rem .7rem 0 !important;
+        background: $urdfs-brand; border-color: $urdfs-brand; color: #fff;
+    }
+}
+
+// Liste à saisie automatique (ex. « Catégorie supérieure ») : la zone des
+// choix n'est plus un grand cadre, juste une ligne de pastilles.
+.mform .form-autocomplete-selection {
+    min-height: 0 !important; padding: 0 !important; margin: 0 0 .4rem !important;
+    border: 0 !important; box-shadow: none !important; outline: none !important;
+    background: transparent !important;
+    font-size: .85rem; color: $urdfs-muted-fg;
+    &:focus, &:focus-within { box-shadow: none !important; }
+}
+.mform .form-autocomplete-selection + input,
+.mform input[data-fieldtype="autocomplete"],
+.mform .felement[data-fieldtype="autocomplete"] input.form-control {
+    max-width: 640px;
+}
+
+// Réglages d'administration : mêmes champs que les formulaires.
+#adminsettings, .settingsform {
+    .form-item .form-label label { font-size: .9rem; font-weight: 600; color: $urdfs-foreground; }
+    input.form-control:not([type="checkbox"]):not([type="radio"]), select.form-select, select.custom-select,
+    textarea.form-control {
+        min-height: 42px; max-width: 640px; padding: .5rem .85rem;
+        background-color: $urdfs-page; border: 1.5px solid $urdfs-border; border-radius: .7rem;
+        &:focus { background-color: #fff; border-color: $urdfs-brand; box-shadow: 0 0 0 4px rgba($urdfs-brand, .1); }
+    }
+    .form-check-input:checked { background-color: $urdfs-brand; border-color: $urdfs-brand; }
+}
+
+// Cours en attente d'approbation ( course/pending.php ) : tableau lisible.
+#page-course-pending {
+    #region-main .alert { border-radius: .8rem; }
+    #region-main .generaltable, #region-main table {
+        width: 100%; border-collapse: separate; border-spacing: 0;
+        border: 1px solid $urdfs-border; border-radius: 1rem; overflow: hidden; background: #fff;
+        thead th {
+            background: $urdfs-page !important; text-transform: none !important; letter-spacing: 0 !important;
+            font-size: .78rem; font-weight: 700; color: $urdfs-muted-fg !important;
+            text-align: left !important; white-space: nowrap; padding: .75rem .9rem;
+            border-bottom: 1px solid $urdfs-border;
+        }
+        tbody td {
+            text-align: left !important; vertical-align: top; padding: .85rem .9rem;
+            font-size: .88rem; line-height: 1.45; border-top: 1px solid $urdfs-border;
+        }
+        tbody tr:first-child td { border-top: 0; }
+        tbody tr:hover td { background: $urdfs-page; }
+        // Résumé et motif : texte courant, largeur raisonnable.
+        td.c3, td.c5 { min-width: 220px; max-width: 320px; color: $urdfs-muted-fg; }
+        td.c1 { font-family: "JetBrains Mono", Consolas, monospace; font-size: .78rem; }
+        td.c2 { font-weight: 600; color: $urdfs-foreground; }
+        // Actions : boutons compacts, empilés.
+        td:last-child { white-space: nowrap; }
+        td:last-child .btn, td:last-child input[type="submit"] {
+            display: block; width: 100%; margin: 0 0 .35rem; padding: .35rem .8rem;
+            border-radius: .55rem; font-size: .8rem; font-weight: 600;
+        }
+        .userpicture, .userinitials { width: 32px; height: 32px; font-size: .75rem; }
+    }
+    #region-main .singlebutton .btn, #region-main a.btn-secondary {
+        border-radius: .65rem; font-size: .9rem; padding: .5rem 1.1rem;
+    }
+}
+
+// =============================================================
+// PALIER 47 — Relevé de notes ( /local/urdfs/releve.php )
+// Un bloc par semestre (moyenne, crédits acquis), une carte par UE qui se
+// déplie sur ses éléments constitutifs. Vert : validé, rouge : non validé.
+// =============================================================
+.urdfs-rel {
+    max-width: 1000px;
+    .is-ok { color: $urdfs-success; }
+    .is-ko { color: $urdfs-destructive; }
+    .is-none { color: $urdfs-subtle-fg; }
+
+    &-pick {
+        display: flex; flex-wrap: wrap; align-items: center; gap: .6rem;
+        margin-bottom: 1.25rem; padding: .8rem 1rem;
+        background: $urdfs-page; border: 1px solid $urdfs-border; border-radius: .8rem;
+        label { margin: 0; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: $urdfs-muted-fg; }
+        select { width: auto; min-width: 280px; min-height: 40px; border-radius: .6rem; }
+    }
+    &-head {
+        display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem 1rem; margin-bottom: 1rem;
+        h2 { flex: 1 1 100%; margin: 0; font-size: 1.4rem; color: $urdfs-brand; }
+    }
+    &-lead { flex: 1; margin: 0; font-size: .88rem; color: $urdfs-muted-fg; }
+    &-print { border-radius: .6rem; font-size: .85rem; }
+    &-empty { padding: 1.5rem; text-align: center; color: $urdfs-muted-fg;
+        border: 1px dashed $urdfs-border-strong; border-radius: .8rem; }
+
+    // --- Semestre --------------------------------------------------
+    &-sem {
+        margin: 0 0 1.25rem; padding: 1rem; background: #fff;
+        border: 1px solid $urdfs-border; border-radius: 1rem;
+    }
+    &-sem-head {
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem;
+        margin-bottom: .8rem;
+    }
+    &-prog { display: block; font-size: .75rem; font-weight: 700; color: $urdfs-success; text-transform: uppercase; letter-spacing: .05em; }
+    &-sem-title h3 { margin: .15rem 0 0; font-size: 1.15rem; color: $urdfs-foreground; }
+    &-stats { display: flex; gap: .6rem; }
+    &-stat {
+        min-width: 120px; padding: .5rem .9rem; border-radius: .7rem; background: $urdfs-page; text-align: right;
+    }
+    &-k { display: block; font-size: .7rem; font-weight: 600; color: $urdfs-muted-fg; }
+    &-v { display: block; font-size: 1.3rem; font-weight: 800; color: $urdfs-foreground; }
+
+    // --- UE -----------------------------------------------------------
+    &-ue {
+        margin-top: .45rem; border: 1px solid $urdfs-border; border-radius: .75rem; background: #fff;
+        &.is-ok { box-shadow: inset 3px 0 0 $urdfs-success; }
+        &.is-ko { box-shadow: inset 3px 0 0 $urdfs-destructive; }
+        > summary {
+            display: flex; align-items: center; gap: .6rem; padding: .6rem .9rem;
+            cursor: pointer; list-style: none; color: $urdfs-foreground;
+            &::-webkit-details-marker { display: none; }
+        }
+        &[open] .urdfs-rel-chev { transform: rotate(180deg); }
+    }
+    &-code {
+        flex: 0 0 auto; padding: .05rem .45rem; border-radius: .35rem;
+        background: $urdfs-page; border: 1px solid $urdfs-border;
+        font-family: "JetBrains Mono", Consolas, monospace; font-size: .68rem; color: $urdfs-muted-fg;
+    }
+    &-uename { flex: 1; min-width: 0; font-size: .9rem; font-weight: 600; }
+    &-ects { font-size: .75rem; color: $urdfs-muted-fg; white-space: nowrap; }
+    &-badge {
+        padding: .1rem .55rem; border-radius: 999px; font-size: .7rem; font-weight: 700; white-space: nowrap;
+        border: 1px solid currentColor;
+    }
+    &-note { min-width: 3.2rem; text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
+    &-chev { font-size: .7rem; color: $urdfs-muted-fg; transition: transform .2s ease; }
+
+    &-ecs {
+        width: calc(100% - 1.8rem); margin: 0 .9rem .4rem; border-collapse: collapse; font-size: .85rem;
+        th { padding: .4rem .3rem; font-size: .7rem; font-weight: 700; color: $urdfs-muted-fg; text-align: left;
+            border-bottom: 1px solid $urdfs-border; text-transform: none; background: none; }
+        th:nth-child(n+2), td:nth-child(n+2) { width: 5.5rem; text-align: right; }
+        td { padding: .4rem .3rem; border-bottom: 1px solid $urdfs-border; vertical-align: top; }
+        tr:last-child td { border-bottom: 0; }
+        a { color: $urdfs-foreground; &:hover { color: $urdfs-brand; } }
+    }
+    &-shared { padding: .05rem .4rem; border-radius: 999px; background: $urdfs-accent; color: $urdfs-brand; font-size: .65rem; font-weight: 700; }
+    &-foot { padding: 0 .9rem .6rem; font-size: .72rem; color: $urdfs-subtle-fg; }
+}
+
+// Impression : le relevé seul, toutes les UE dépliées.
+@media print {
+    .urdfs-sidebar, .urdfs-navbar, .urdfs-rel-pick, .urdfs-rel-print, #page-footer, .drawer-toggles,
+    .btn-footer-popover, #page-header { display: none !important; }
+    #page.drawers, #page-wrapper #page { margin: 0 !important; padding: 0 !important; }
+    .urdfs-rel-ue { break-inside: avoid; }
+    .urdfs-rel-ue > :not(summary) { display: table !important; }
+    .urdfs-rel-foot { display: block !important; }
+}
+
+// =============================================================
+// PALIER 48 — Barre de la liste des cours ( /course/index.php )
+// Fil d'Ariane + « Aller à une formation » + recherche, à la place
+// de la liste déroulante de Moodle (toutes les catégories avec leur
+// chemin complet). Rendu par theme_urdfs\output\core\course_renderer.
+// La description de la catégorie devient un chapeau, sans cadre.
+// =============================================================
+#page-course-index,
+#page-course-index-category {
+    .urdfs-cbar {
+        display: flex; flex-direction: column; gap: .85rem;
+        margin: 0 0 1.25rem; padding: 0 0 1rem;
+        border-bottom: 1px solid $urdfs-border;
+    }
+
+    // --- Fil d'Ariane ---
+    .urdfs-cbar-crumbs ol {
+        display: flex; flex-wrap: wrap; align-items: center; gap: .15rem .35rem;
+        margin: 0; padding: 0; list-style: none; font-size: .85rem;
+    }
+    .urdfs-cbar-crumb {
+        display: inline-flex; align-items: center; gap: .35rem; min-width: 0;
+        color: $urdfs-muted-fg;
+        & + .urdfs-cbar-crumb::before {
+            content: "\f054"; font-family: "Font Awesome 6 Free"; font-weight: 900; font-size: .55rem; color: #94a3b8;
+        }
+        a {
+            color: $urdfs-muted-fg; text-decoration: none; padding: .15rem .35rem; border-radius: .4rem;
+            &:hover, &:focus-visible { color: $urdfs-brand; background: $urdfs-accent; }
+        }
+        &.is-home a { padding: .15rem .45rem; }
+        &.is-current span {
+            padding: .15rem .35rem; font-weight: 700; color: $urdfs-foreground;
+        }
+    }
+
+    // --- Outils : aller à, recherche, actions ---
+    .urdfs-cbar-tools {
+        display: flex; flex-wrap: wrap; align-items: center; gap: .6rem;
+    }
+    .urdfs-cbar-jump {
+        flex: 1 1 18rem; max-width: 26rem; margin: 0;
+        form, .urlselect { margin: 0; }
+        select {
+            width: 100%; height: 2.6rem; padding: 0 2.2rem 0 .9rem;
+            font-size: .9rem; font-weight: 600; color: $urdfs-brand;
+            background-color: #fff; border: 1px solid $urdfs-border; border-radius: .7rem;
+            cursor: pointer; text-overflow: ellipsis;
+            &:hover { border-color: #cbd5e1; }
+            &:focus { border-color: $urdfs-brand; box-shadow: 0 0 0 3px rgba(20, 56, 118, .15); outline: 0; }
+        }
+    }
+    .urdfs-cbar-search {
+        flex: 1 1 16rem; max-width: 22rem; margin-left: auto;
+        form, .simplesearchform { margin: 0 !important; width: 100%; }
+        .input-group { flex-wrap: nowrap; width: 100%; }
+        input[type="text"], input.form-control {
+            height: 2.6rem; border-radius: .7rem 0 0 .7rem !important; border-color: $urdfs-border;
+        }
+        .btn { height: 2.6rem; border-radius: 0 .7rem .7rem 0 !important; }
+    }
+    .urdfs-cbar-actions {
+        .action-menu, .dropdown { margin: 0; }
+        .btn, [data-bs-toggle="dropdown"] {
+            width: 2.6rem; height: 2.6rem; display: inline-flex; align-items: center; justify-content: center;
+            border: 1px solid $urdfs-border; border-radius: .7rem; background: #fff;
+        }
+    }
+
+    // --- Description : un chapeau, pas une boîte ---
+    #region-main .box.generalbox.info,
+    #region-main .box.py-3.generalbox.info {
+        margin: 0 0 1.1rem; padding: 0; border: 0 !important; background: none !important; box-shadow: none !important;
+        color: $urdfs-muted-fg; font-size: .95rem; line-height: 1.6;
+        p { margin: 0; }
+        .no-overflow { overflow: visible; }
+        * { border: 0 !important; background: none !important; padding: 0 !important; }
+    }
+
+    // Visiteur : Moodle affiche déjà un fil d'Ariane au-dessus du titre. Le nôtre
+    // (avec l'accueil du catalogue) suffit : on retire celui de l'en-tête.
+    #page-header .breadcrumb, #page-header nav[aria-label] .breadcrumb { display: none; }
+
+    // L'onglet secondaire « Catégorie », seul, n'apporte rien au-dessus du fil d'Ariane.
+    .secondary-navigation:has(.nav-tabs .nav-item:only-child) { display: none; }
+
+    @media (max-width: 640px) {
+        .urdfs-cbar-jump, .urdfs-cbar-search { flex-basis: 100%; max-width: none; margin-left: 0; }
+        .urdfs-cbar-crumbs ol { font-size: .8rem; }
+    }
+}
+
+html.urdfs-dark {
+    #page-course-index, #page-course-index-category {
+        .urdfs-cbar { border-color: #1E2A44; }
+        .urdfs-cbar-crumb a { color: #94A3B8 !important; }
+        .urdfs-cbar-crumb a:hover { color: #E8EDF7 !important; background: #1A2540; }
+        .urdfs-cbar-crumb.is-current span { color: #E8EDF7; }
+        .urdfs-cbar-jump select, .urdfs-cbar-actions .btn, .urdfs-cbar-actions [data-bs-toggle="dropdown"] {
+            color: #E8EDF7; background-color: #111A2C; border-color: #1E2A44;
+        }
+        .urdfs-cbar-search input { color: #E8EDF7; background: #111A2C; border-color: #1E2A44; }
+        #region-main .box.generalbox.info,
+    #region-main .box.py-3.generalbox.info { color: #94A3B8; }
+    }
+}
+
+// =============================================================
+// PALIER 49 — La page ne glisse plus sous le menu ; un seul bouton flottant
+// 1) #page.drawers est le conteneur qui défile (Boost). Un élément trop
+//    large (onglets, tableau de réglages…) le faisait défiler en largeur :
+//    tout le contenu glissait sous la barre latérale. On bloque ce défilement
+//    horizontal ; les tableaux gardent leur propre ascenseur (paliers 31 et 38).
+// 2) Le bouton « ? » de Moodle (pied de page : documentation, résumé de
+//    conservation des données…) se cachait derrière le bouton de
+//    l'assistant IA. Peu utile ici : on le retire, l'assistant reste.
+// =============================================================
+#page.drawers,
+#page-wrapper #page {
+    overflow-x: hidden;
+}
+#page-content,
+#region-main-box,
+#region-main {
+    min-width: 0;
+    max-width: 100%;
+}
+#region-main .secondary-navigation,
+#region-main .tertiary-navigation {
+    max-width: 100%;
+}
+
+#page-footer .btn-footer-popover,
+#page-footer [data-region="footer-container-popover"],
+.btn-footer-popover,
+[data-action="footer-popover"] {
+    display: none !important;
+}
+
+// =============================================================
+// PALIER 50 — Bouton de l'assistant IA (block_ai_chat)
+// Gabarit du thème : templates/block_ai_chat/floatingbutton.mustache.
+// Pastille bleu URDFS, icône de discussion, libellé.
+// =============================================================
+#ai_chat_button.urdfs-aichat-btn {
+    gap: .5rem;
+    height: 3rem;
+    padding: 0 1.15rem 0 .9rem;
+    color: #fff;
+    background: $urdfs-brand;
+    border: 0;
+    border-radius: 999px;
+    box-shadow: 0 10px 24px -8px rgba(20, 56, 118, .55), 0 2px 6px rgba(15, 23, 42, .12);
+    font-size: .92rem;
+    font-weight: 700;
+    letter-spacing: .01em;
+    transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease;
+
+    &:hover {
+        filter: none;
+        background: darken($urdfs-brand, 6%);
+        transform: translateY(-2px);
+        box-shadow: 0 14px 28px -10px rgba(20, 56, 118, .6), 0 2px 6px rgba(15, 23, 42, .12);
+    }
+    &:focus-visible { outline: 3px solid rgba(46, 179, 104, .55); outline-offset: 2px; }
+    &[aria-expanded="true"] { background: #0f2b5c; }
+
+    .urdfs-aichat-ico { margin: 0; font-size: 1.15rem; line-height: 1; width: auto; height: auto; }
+    .urdfs-aichat-label { line-height: 1; }
+
+    @media (max-width: 576px) {
+        width: 3rem; padding: 0; justify-content: center;
+        .urdfs-aichat-label { display: none; }
+    }
+}
+html.urdfs-dark #ai_chat_button.urdfs-aichat-btn {
+    background: #2a4f8f;
+    box-shadow: 0 10px 24px -8px rgba(0, 0, 0, .7);
+    &:hover { background: #335da6; }
+}
+
+// =============================================================
+// PALIER 51 — « Mes notes » (gradereport_overview), vue étudiant
+// En-tête de suivi (core_renderer::full_header) et tableau au style du
+// relevé : notes sur 20 en pastille verte (≥ 10) ou rouge (< 10).
+// =============================================================
+.urdfs-notes-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "title cta" "stats stats";
+    align-items: start;
+    gap: 1rem 1.5rem;
+    margin: 0 0 1.5rem;
+    padding: 1.4rem 1.5rem;
+    background: #fff;
+    border: 1px solid $urdfs-border;
+    border-radius: 1rem;
+
+    .urdfs-notes-title { grid-area: title; min-width: 0; }
+    .urdfs-notes-eyebrow {
+        display: block; margin-bottom: .2rem; font-size: .72rem; font-weight: 700;
+        letter-spacing: .12em; text-transform: uppercase; color: #06843c;
+    }
+    h1 { margin: 0; font-size: 1.6rem; font-weight: 800; letter-spacing: -.02em; color: $urdfs-foreground; }
+    p { margin: .35rem 0 0; color: $urdfs-muted-fg; font-size: .92rem; }
+    .urdfs-notes-cta { grid-area: cta; white-space: nowrap; border-radius: .7rem; }
+
+    .urdfs-notes-stats {
+        grid-area: stats;
+        display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem;
+    }
+    .urdfs-notes-stat {
+        display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: .75rem;
+        align-items: center; padding: .8rem 1rem; border-radius: .8rem; background: $urdfs-accent;
+        i { grid-row: 1 / 3; width: 2.3rem; height: 2.3rem; display: grid; place-items: center;
+            border-radius: .65rem; background: #fff; color: $urdfs-brand; font-size: 1rem; }
+        &.is-ok i { color: #06843c; }
+        &.is-ko i { color: #c81e1e; }
+    }
+    .urdfs-notes-k { font-size: .75rem; font-weight: 600; color: $urdfs-muted-fg; }
+    .urdfs-notes-v { font-size: 1.15rem; font-weight: 800; color: $urdfs-foreground; font-variant-numeric: tabular-nums; }
+    .is-ok .urdfs-notes-v { color: #06843c; }
+    .is-ko .urdfs-notes-v { color: #c81e1e; }
+
+    @media (max-width: 720px) {
+        grid-template-columns: 1fr;
+        grid-template-areas: "title" "stats" "cta";
+        .urdfs-notes-stats { grid-template-columns: 1fr; }
+        .urdfs-notes-cta { justify-self: start; }
+    }
+}
+
+#page-grade-report-overview-index #region-main {
+    #overview-grade {
+        border: 1px solid $urdfs-border; border-radius: .9rem; overflow: hidden; background: #fff;
+        thead th {
+            padding: .75rem 1.1rem; background: #f8fafc; color: $urdfs-muted-fg; font-size: .72rem;
+            font-weight: 700; letter-spacing: .06em; text-transform: uppercase; border-bottom: 1px solid $urdfs-border;
+        }
+        tbody td { padding: .7rem 1.1rem; vertical-align: middle; border-top: 1px solid $urdfs-border; background: #fff; }
+        tbody tr:nth-child(odd) td { background: #fff; }
+        tbody tr:hover td { background: $urdfs-accent; }
+        tbody td a { color: $urdfs-foreground; font-weight: 600; text-decoration: none; }
+        tbody td a:hover { color: $urdfs-brand; }
+        th:last-child, td:last-child { width: 9rem; text-align: right; }
+    }
+    .urdfs-note {
+        font-weight: 800; font-variant-numeric: tabular-nums;
+        &::after { content: " / 20"; font-weight: 500; font-size: .8em; color: $urdfs-muted-fg; }
+        &.is-ok { color: #06843c; }
+        &.is-ko { color: #c81e1e; }
+    }
+    .urdfs-note-none { color: $urdfs-muted-fg; }
+}
+
+html.urdfs-dark {
+    .urdfs-notes-head { background: #111A2C; border-color: #1E2A44; }
+    .urdfs-notes-head .urdfs-notes-stat { background: #16213A; }
+    .urdfs-notes-head .urdfs-notes-stat i { background: #0B1220; }
+    .urdfs-notes-head h1, .urdfs-notes-head .urdfs-notes-v { color: #E8EDF7; }
+    .urdfs-notes-head .is-ok .urdfs-notes-v { color: #4ade80; }
+    .urdfs-notes-head .is-ko .urdfs-notes-v { color: #f87171; }
+    #page-grade-report-overview-index #region-main #overview-grade {
+        background: #111A2C; border-color: #1E2A44;
+        thead th { background: #16213A; border-color: #1E2A44; }
+        tbody td { background: #111A2C !important; border-color: #1E2A44; }
+        tbody tr:hover td { background: #16213A !important; }
+        tbody td a { color: #E8EDF7 !important; }
+    }
+    #page-grade-report-overview-index #region-main .urdfs-note.is-ok { color: #4ade80; }
+    #page-grade-report-overview-index #region-main .urdfs-note.is-ko { color: #f87171; }
+}
+
+// Relevé : semestres pas encore ouverts, réunis sur une ligne discrète.
+.urdfs-rel-later {
+    margin: 0 0 1rem; padding: .65rem .9rem; border-radius: .7rem;
+    background: #f8fafc; border: 1px dashed $urdfs-border; color: $urdfs-muted-fg; font-size: .85rem;
+}
+html.urdfs-dark .urdfs-rel-later { background: #111A2C; border-color: #1E2A44; color: #94A3B8; }
+
+// « Mes notes » : la zone de contenu ne dessine plus de second cadre autour
+// du titre et du tableau ; le tableau garde le sien, le titre respire.
+#page-grade-report-overview-index {
+    section#region-main,
+    #region-main > div[role="main"] {
+        border: 0 !important;
+        box-shadow: none !important;
+        background: transparent !important;
+        padding: 0 !important;
+    }
+    #region-main > div[role="main"] > br { display: none; }
+    #region-main h2 {
+        margin: 0 0 .75rem !important;
+        padding: 0 .1rem;
+        font-size: 1.05rem !important;
+        font-weight: 700;
+        color: $urdfs-foreground;
+    }
+}
+html.urdfs-dark #page-grade-report-overview-index #region-main h2 { color: #E8EDF7; }
+
+// « Mes notes » (suite) : le cadre venait d'une enveloppe défilante générique
+// (.no-overflow, palier 31) ou d'une boîte de rapport. Sur cette page, aucune
+// enveloppe ne dessine de cadre : seul le tableau #overview-grade en a un.
+body#page-grade-report-overview-index #region-main {
+    .no-overflow,
+    .table-responsive,
+    .flexible-wrap,
+    .box,
+    .generalbox,
+    .card,
+    .card-body,
+    > div[role="main"] {
+        border: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        background: transparent !important;
+        padding: 0 !important;
+        overflow: visible !important;
+    }
+}
+
+// =============================================================
+// PALIER 52 — « Mes notes » par semestre, relevé dépliable, relevé
+// officiel réservé au personnel.
+// =============================================================
+// Le tableau à plat de Moodle est remplacé par nos blocs de semestre.
+body#page-grade-report-overview-index:has(.urdfs-notes-head) #region-main > div[role="main"] { display: none; }
+
+.urdfs-notes-head {
+    .urdfs-notes-eyebrow { text-transform: none; letter-spacing: .02em; font-size: .8rem; }
+    p strong { color: $urdfs-brand; }
+    .urdfs-notes-stat.is-none .urdfs-notes-v { color: $urdfs-muted-fg; }
+}
+
+.urdfs-notes-sem {
+    margin: 0 0 .9rem; background: #fff; border: 1px solid $urdfs-border; border-radius: 1rem; overflow: hidden;
+    > summary {
+        display: flex; align-items: center; gap: .9rem; padding: .95rem 1.2rem;
+        cursor: pointer; list-style: none; user-select: none;
+        &::-webkit-details-marker { display: none; }
+        &:hover { background: $urdfs-accent; }
+        > i { color: $urdfs-muted-fg; font-size: .8rem; transition: transform .2s ease; }
+    }
+    &[open] > summary { border-bottom: 1px solid $urdfs-border; > i { transform: rotate(180deg); } }
+    .urdfs-notes-semtitle {
+        flex: 1; font-weight: 800; font-size: 1.02rem; color: $urdfs-foreground;
+        em { margin-left: .5rem; padding: .12rem .55rem; border-radius: 999px; font-style: normal; font-size: .7rem;
+            font-weight: 700; color: #06843c; background: #e8f6ee; vertical-align: middle; }
+    }
+    .urdfs-notes-semavg { font-weight: 800; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+    small { font-weight: 500; font-size: .75em; color: $urdfs-muted-fg; }
+}
+.urdfs-notes-ue {
+    padding: .6rem 1.2rem .3rem;
+    & + & { border-top: 1px dashed $urdfs-border; }
+    ul { margin: 0; padding: 0; list-style: none; }
+}
+.urdfs-notes-uehead {
+    margin: .2rem 0 .35rem; font-size: .78rem; font-weight: 700; color: $urdfs-muted-fg;
+    span { margin-right: .45rem; color: $urdfs-brand; }
+}
+.urdfs-notes-row {
+    display: flex; align-items: center; gap: .75rem; padding: .5rem .4rem; border-radius: .55rem;
+    &:hover { background: $urdfs-accent; }
+}
+.urdfs-notes-code { flex: 0 0 5.6rem; font-family: $font-family-monospace; font-size: .72rem; color: $urdfs-muted-fg; }
+.urdfs-notes-name { flex: 1; min-width: 0; a { color: $urdfs-foreground; font-weight: 600; text-decoration: none; &:hover { color: $urdfs-brand; } } }
+.urdfs-notes-grade { flex: 0 0 auto; font-weight: 800; font-variant-numeric: tabular-nums; }
+.urdfs-notes-grade, .urdfs-notes-semavg {
+    &.is-ok { color: #06843c; } &.is-ko { color: #c81e1e; } &.is-none { color: $urdfs-muted-fg; font-weight: 600; }
+}
+@media (max-width: 576px) { .urdfs-notes-code { display: none; } }
+
+html.urdfs-dark {
+    .urdfs-notes-sem { background: #111A2C; border-color: #1E2A44; }
+    .urdfs-notes-sem > summary:hover, .urdfs-notes-row:hover { background: #16213A; }
+    .urdfs-notes-sem[open] > summary, .urdfs-notes-ue + .urdfs-notes-ue { border-color: #1E2A44; }
+    .urdfs-notes-semtitle, .urdfs-notes-name a { color: #E8EDF7 !important; }
+    .urdfs-notes-semtitle em { background: #12321f; color: #74d6a0; }
+    .urdfs-notes-grade, .urdfs-notes-semavg { &.is-ok { color: #4ade80; } &.is-ko { color: #f87171; } }
+    .urdfs-notes-head p strong { color: #8FB3F7; }
+}
+
+// --- Relevé : semestres dépliables ---
+details.urdfs-rel-sem {
+    > summary.urdfs-rel-sem-head {
+        cursor: pointer; list-style: none; margin-bottom: 0;
+        &::-webkit-details-marker { display: none; }
+    }
+    &[open] > summary.urdfs-rel-sem-head { margin-bottom: .8rem; }
+    .urdfs-rel-stats { align-items: center; }
+    .urdfs-rel-semchev { margin-left: .4rem; color: $urdfs-muted-fg; transition: transform .2s ease; }
+    &[open] .urdfs-rel-semchev { transform: rotate(180deg); }
+}
+
+// --- Relevé : l'impression est réservée au personnel (relevé officiel) ---
+@media print {
+    body.urdfs-rel-noprint #page-content { display: none !important; }
+    body.urdfs-rel-noprint::after {
+        content: "Le relevé de notes officiel est délivré par le service de scolarité.";
+        display: block; padding: 3rem; font: 600 14pt sans-serif; text-align: center;
+    }
+}
+html.urdfs-dark .urdfs-notes-uehead span { color: #8FB3F7; }
+
+// Relevé et « Mes notes » : pas de cadre noir au clic sur un en-tête dépliable,
+// un contour discret seulement à la navigation au clavier.
+details.urdfs-rel-sem > summary,
+.urdfs-notes-sem > summary,
+.urdfs-rel-ue > summary {
+    outline: none;
+    &:focus { outline: none; box-shadow: none; }
+    &:focus-visible { outline: 2px solid rgba(20, 56, 118, .35); outline-offset: 2px; border-radius: .7rem; }
+}
+.urdfs-rel-later { margin-top: .25rem; }
+
+// =============================================================
+// PALIER 53 — Survol, clic et menus déroulants : comportement uniforme
+// 1) Une activité survolée ne bouge plus (plus de translateX) : la
+//    transformation créait un contexte d'empilement et le menu
+//    « Achèvement » passait SOUS l'activité suivante.
+// 2) Un élément dont un menu est ouvert passe au-dessus des suivants.
+// 3) Les menus déroulants sont opaques, ombrés, arrondis, partout.
+// 4) Icônes de la barre du haut (notifications, messages…) : au survol,
+//    pastille bleu pâle et icône bleue — elles devenaient blanches,
+//    donc invisibles, à cause d'une règle prévue pour une barre sombre.
+// 5) Clic à la souris : pas d'anneau épais ; clavier : contour discret.
+// =============================================================
+body.format-topics .course-section .activity-item:hover,
+body.format-weeks .course-section .activity-item:hover,
+body[id^="page-course-view"] .course-section .activity-item:hover {
+    transform: none !important;
+}
+.activity-item:has(.dropdown-menu.show),
+.activity-item:has(.show > .dropdown-menu),
+.course-section:has(.activity-item .dropdown-menu.show),
+.card:has(.dropdown-menu.show),
+.block:has(.dropdown-menu.show) {
+    position: relative;
+    z-index: 30;
+}
+
+.dropdown-menu {
+    --bs-dropdown-bg: #fff;
+    background-color: #fff;
+    border: 1px solid $urdfs-border;
+    border-radius: .75rem;
+    box-shadow: 0 12px 28px -8px rgba(15, 23, 42, .18), 0 2px 6px rgba(15, 23, 42, .06);
+    padding: .35rem;
+    .dropdown-item {
+        border-radius: .5rem;
+        padding: .45rem .75rem;
+        &:hover, &:focus { background: $urdfs-accent; color: $urdfs-brand; }
+        &:active, &.active { background: $urdfs-brand; color: #fff; }
+    }
+    .dropdown-header, h6 { padding: .4rem .75rem .25rem; font-size: .75rem; font-weight: 700; color: $urdfs-muted-fg; }
+}
+// Menu d'achèvement des activités : liste propre, sans puces décalées.
+.activity-completion .dropdown-menu, .completion-dialog {
+    min-width: 14rem;
+    ul { margin: 0; padding: 0 .75rem .35rem; list-style: none; }
+    li { padding: .2rem 0; }
+}
+html.urdfs-dark .dropdown-menu {
+    --bs-dropdown-bg: #111A2C;
+    background-color: #111A2C;
+    border-color: #1E2A44;
+    box-shadow: 0 12px 28px -8px rgba(0, 0, 0, .6);
+    .dropdown-item { color: #E8EDF7; &:hover, &:focus { background: #16213A; color: #fff; } }
+}
+
+// Barre du haut : icônes lisibles au survol et au focus.
+.urdfs-navbar {
+    .nav-link, .icon-btn, .popover-region-toggle, [data-region="drawer-toggle"] {
+        transition: background-color .15s ease, color .15s ease;
+    }
+    .nav-link:hover, .nav-link:focus, .popover-region-toggle:hover, .popover-region-toggle:focus,
+    .icon-btn:hover, .icon-btn:focus {
+        color: $urdfs-brand !important;
+        background: $urdfs-accent !important;
+        border-radius: .6rem;
+        .icon, i { color: $urdfs-brand !important; }
+    }
+}
+html.urdfs-dark .urdfs-navbar {
+    .nav-link:hover, .nav-link:focus, .popover-region-toggle:hover, .icon-btn:hover {
+        color: #fff !important; background: #16213A !important;
+        .icon, i { color: #fff !important; }
+    }
+}
+
+// Clic souris : pas d'anneau ; navigation clavier : contour discret et net.
+.btn:focus:not(:focus-visible),
+a:focus:not(:focus-visible),
+[role="button"]:focus:not(:focus-visible),
+.dropdown-toggle:focus:not(:focus-visible),
+summary:focus:not(:focus-visible) {
+    outline: none !important;
+    box-shadow: none !important;
+}
+.btn:focus-visible,
+a:focus-visible,
+[role="button"]:focus-visible,
+.dropdown-toggle:focus-visible,
+summary:focus-visible {
+    outline: 2px solid rgba(20, 56, 118, .45) !important;
+    outline-offset: 2px;
+    box-shadow: none !important;
+}
+
+// =============================================================
+// PALIER 54 — Tableaux d'AI Manager (outils d'IA, quotas, droits)
+// Le plugin écrit « table-rensposive » (faute de frappe) : aucun cadre
+// défilant, et le tableau était rogné depuis que la page ne défile plus
+// en largeur (palier 49). On traite cette classe comme .table-responsive
+// et on compacte : en-têtes sur plusieurs lignes, pastilles empilées.
+// =============================================================
+#region-main .table-rensposive {
+    max-width: 100%;
+    overflow-x: auto;
+    border: 1px solid $urdfs-border;
+    border-radius: 1rem;
+    background: #fff;
+    scrollbar-width: thin;
+}
+#region-main .local_ai_manager-instancetable {
+    > .d-flex { flex-wrap: wrap; gap: .75rem; margin-bottom: 1.25rem !important; }
+    h3 { margin: 0; font-size: 1.35rem; }
+    table { margin: 0; min-width: 760px; }
+    th {
+        white-space: normal; vertical-align: bottom; line-height: 1.3;
+        padding: .75rem .9rem; font-size: .7rem; letter-spacing: .04em;
+        background: #f8fafc; color: $urdfs-muted-fg; border-bottom: 1px solid $urdfs-border;
+    }
+    td { padding: .8rem .9rem; vertical-align: top; }
+    td:nth-child(3) { white-space: nowrap; font-family: $font-family-monospace; font-size: .82rem; color: $urdfs-foreground; }
+    td:nth-child(4), td:nth-child(5) { min-width: 11rem; }
+    td:last-child, th:last-child { text-align: center; width: 6rem; }
+    .badge { display: inline-block; margin: 0 .25rem .3rem 0; padding: .3rem .6rem; font-weight: 600;
+        background: $urdfs-accent !important; color: $urdfs-brand !important; border-radius: 999px; }
+    td a { font-weight: 600; }
+}
+html.urdfs-dark #region-main {
+    .table-rensposive { background: #111A2C; border-color: #1E2A44; }
+    .local_ai_manager-instancetable th { background: #16213A; border-color: #1E2A44; }
+    .local_ai_manager-instancetable td:nth-child(3) { color: #E8EDF7; }
+    .local_ai_manager-instancetable .badge { background: #16213A !important; color: #8FB3F7 !important; }
+}
+
+// =============================================================
+// PALIER 55 — « Mes classes » (classes.php) : choix du cours pour un outil
+// Remplace les sous-menus « un lien par cours » de la barre latérale :
+// onglets d'outils, recherche + filtre par semestre, cartes rangées comme la
+// maquette (formation › semestre › UE).
+// =============================================================
+.urdfs-cls {
+    min-width: 0; max-width: 100%;
+    .urdfs-cls-tabs { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 1.1rem; }
+    .urdfs-cls-tab {
+        display: inline-flex; align-items: center; gap: .45rem; flex: none;
+        padding: .45rem .85rem; border-radius: 999px; border: 1px solid $urdfs-border; background: #fff;
+        color: $urdfs-muted-fg; font-size: .85rem; font-weight: 600; text-decoration: none;
+        transition: background-color .15s, color .15s, border-color .15s;
+        i { font-size: .85em; }
+        &:hover { color: $urdfs-brand; border-color: rgba($urdfs-brand, .35); text-decoration: none; }
+        &.is-current { background: $urdfs-brand; border-color: $urdfs-brand; color: #fff; }
+    }
+
+    .urdfs-cls-bar {
+        display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .75rem 1rem;
+        margin-bottom: 1.25rem; padding: 1rem 1.1rem; background: #fff;
+        border: 1px solid $urdfs-border; border-radius: 1rem;
+    }
+    .urdfs-cls-intro { grid-column: 1 / -1; margin: 0; color: $urdfs-muted-fg; font-size: .92rem; }
+    .urdfs-cls-filters { display: flex; flex-wrap: wrap; gap: .6rem; min-width: 0; }
+    .urdfs-cls-search {
+        position: relative; flex: 1 1 260px; margin: 0;
+        i { position: absolute; left: .85rem; top: 50%; transform: translateY(-50%); color: $urdfs-muted-fg; font-size: .85rem; }
+        input { width: 100%; padding: .55rem .85rem .55rem 2.3rem; }
+    }
+    .urdfs-cls-select { flex: 0 1 340px; margin: 0; min-width: 0; select { width: 100%; padding: .55rem 2rem .55rem .85rem; } }
+    .urdfs-cls-search input, .urdfs-cls-select select {
+        border: 1px solid $urdfs-border; border-radius: .7rem; background-color: #fff; color: $urdfs-foreground; font-size: .9rem;
+        &:focus { outline: none; border-color: $urdfs-brand; box-shadow: 0 0 0 3px rgba($urdfs-brand, .15); }
+    }
+    .urdfs-cls-count { margin: 0; color: $urdfs-muted-fg; font-size: .82rem; font-weight: 600; white-space: nowrap; }
+
+    .urdfs-cls-group + .urdfs-cls-group { margin-top: 1.75rem; }
+    .urdfs-cls-gtitle { margin: 0 0 .75rem; font-size: 1.1rem; font-weight: 800; color: $urdfs-foreground; }
+    .urdfs-cls-ue + .urdfs-cls-ue { margin-top: 1rem; }
+    .urdfs-cls-uetitle {
+        margin: 0 0 .5rem; font-size: .74rem; font-weight: 700; letter-spacing: .08em;
+        text-transform: uppercase; color: $urdfs-muted-fg;
+    }
+    .urdfs-cls-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: .7rem; }
+
+    .urdfs-cls-card {
+        position: relative; display: flex; flex-direction: column; gap: .3rem;
+        padding: .9rem 2.4rem .9rem 1rem; background: #fff; border: 1px solid $urdfs-border; border-radius: .9rem;
+        color: $urdfs-foreground; text-decoration: none;
+        transition: border-color .15s, box-shadow .15s;
+        &:hover, &:focus-visible {
+            border-color: rgba($urdfs-brand, .45); box-shadow: 0 6px 18px -10px rgba($urdfs-brand, .45);
+            text-decoration: none; color: $urdfs-foreground;
+            .urdfs-cls-go { color: $urdfs-brand; transform: translateX(2px); }
+        }
+        &:focus-visible { outline: 2px solid $urdfs-brand; outline-offset: 2px; }
+        &[hidden] { display: none; }
+    }
+    .urdfs-cls-code { font-size: .74rem; font-weight: 700; letter-spacing: .04em; color: $urdfs-brand; }
+    .urdfs-cls-name { font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+    .urdfs-cls-meta {
+        display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .75rem; margin-top: .25rem;
+        color: $urdfs-muted-fg; font-size: .8rem;
+        i { margin-right: .3rem; }
+    }
+    .urdfs-cls-tag {
+        padding: .15rem .55rem; border-radius: 999px; background: $urdfs-accent; color: $urdfs-brand; font-weight: 600;
+        &.is-create { background: #fff4dd; color: #9a5b00; }
+    }
+    .urdfs-cls-go {
+        position: absolute; right: 1rem; top: 50%; margin-top: -.5em;
+        color: $urdfs-muted-fg; font-size: .85rem; transition: transform .15s, color .15s;
+    }
+    .urdfs-cls-none, .urdfs-cls-empty { margin: 1.5rem 0; color: $urdfs-muted-fg; text-align: center; }
+    .urdfs-cls-empty i { font-size: 2rem; opacity: .5; }
+    .urdfs-cls-ue[hidden], .urdfs-cls-group[hidden] { display: none; }
+
+    @media (max-width: 640px) {
+        .urdfs-cls-bar { grid-template-columns: 1fr; }
+        .urdfs-cls-grid { grid-template-columns: 1fr; }
+    }
+}
+
+html.urdfs-dark .urdfs-cls {
+    .urdfs-cls-tab { background: #111A2C; border-color: #1E2A44; color: #9AA8C2; }
+    .urdfs-cls-tab:hover { color: #8FB3F7; }
+    .urdfs-cls-tab.is-current { background: #2F5BB7; border-color: #2F5BB7; color: #fff; }
+    .urdfs-cls-bar, .urdfs-cls-card { background: #111A2C; border-color: #1E2A44; }
+    .urdfs-cls-search input, .urdfs-cls-select select { background-color: #0B1220; border-color: #1E2A44; color: #E8EDF7; }
+    .urdfs-cls-gtitle, .urdfs-cls-name, .urdfs-cls-card:hover { color: #E8EDF7; }
+    .urdfs-cls-code { color: #8FB3F7; }
+    .urdfs-cls-card:hover .urdfs-cls-go { color: #8FB3F7; }
+    .urdfs-cls-tag { background: #16213A; color: #8FB3F7; }
+    .urdfs-cls-tag.is-create { background: #3a2e12; color: #f0c46a; }
+}
+
+// =============================================================
+// PALIER 56 — Mode édition : bouton « Ajouter une activité ou ressource »
+// Moodle 5 ne propose qu'un petit « + » qui n'apparaît qu'au survol du trait
+// entre deux activités : les enseignants ne le trouvaient pas. Le « + » de fin
+// de section (sans data-beforemod) devient un bouton libellé, toujours visible ;
+// les « + » entre activités restent discrets (survol).
+// =============================================================
+body.editing .course-content {
+    .divider:not(.always-hidden):has(.btn.add-content:not([data-beforemod])) {
+        margin-top: .75rem;
+        hr { display: none; }
+        .divider-content {
+            position: static; opacity: 1; visibility: visible; background: none; padding: 0 !important;
+        }
+    }
+    .divider:not(.always-hidden) .btn.add-content:not([data-beforemod]) {
+        gap: .5rem; white-space: nowrap; padding: .55rem 1.1rem !important; border-radius: 999px;
+        border: 1px dashed rgba($urdfs-brand, .45); background: $urdfs-accent; color: $urdfs-brand;
+        font-size: .9rem; font-weight: 600;
+        &::after { content: "Ajouter une activité ou ressource"; }
+        &:hover, &:focus { background: $urdfs-brand; border-color: $urdfs-brand; color: #fff; }
+    }
+}
+html.urdfs-dark body.editing .course-content .divider:not(.always-hidden) .btn.add-content:not([data-beforemod]) {
+    background: #16213A; border-color: #2F5BB7; color: #8FB3F7;
+    &:hover, &:focus { background: #2F5BB7; color: #fff; }
+}
+
+// =============================================================
+// PALIER 57 — Pages de profil (profil général /user/profile.php et profil
+// dans un cours /user/view.php) : carte d'identité avec bandeau, avatar
+// cerclé, rôle et ancienneté (core_renderer::urdfs_profile_head) ; sections
+// en cartes sur deux colonnes ; bloc Navigation retiré ; profils de cours en
+// pastilles. Complète le palier 19.
+// =============================================================
+#page-user-profile, #page-course-view-user, #page-user-view {
+    // Bloc Navigation : arborescence de tout le site, inutile ici et très long.
+    .block_navigation { display: none !important; }
+    // « Réinitialiser la page » : seulement utile en mode édition.
+    &:not(.editing) #page-header .singlebutton:has(input[name="reset"]) { display: none; }
+
+    #page-header {
+        position: relative; overflow: hidden;
+        margin-bottom: 1.5rem; padding: 0 1.5rem 1.4rem;
+        background: #fff; border: 1px solid $urdfs-border; border-radius: 1.1rem;
+        box-shadow: $urdfs-sh-sm;
+        &::before {
+            content: ""; display: block; height: 96px; margin: 0 -1.5rem;
+            background:
+                radial-gradient(circle at 85% -40%, rgba(255, 255, 255, .18) 0 35%, transparent 36%),
+                linear-gradient(120deg, $urdfs-brand 0%, #1f4fa3 55%, #06843c 130%);
+        }
+        > .w-100 > .d-flex.flex-wrap { position: absolute; top: .75rem; right: 1rem; z-index: 1; }
+    }
+    .page-context-header {
+        margin: -52px 0 0 !important; gap: .4rem 1.25rem; align-items: flex-start !important;
+        .page-header-image {
+            background: none !important; padding: 0 !important; margin: 0 !important;
+            box-shadow: none !important; border-radius: 50%; overflow: visible;
+            .userpicture, .userinitials {
+                width: 104px !important; height: 104px !important; border-radius: 50%;
+                border: 4px solid #fff; box-shadow: 0 8px 24px -10px rgba(15, 23, 42, .45);
+                background: $urdfs-accent; color: $urdfs-brand; font-size: 2rem; font-weight: 800;
+                display: grid; place-items: center;
+            }
+        }
+        .page-header-headings {
+            flex: 1 1 260px; min-width: 0; padding-top: 64px;
+            h1 { font-size: 1.75rem; font-weight: 800; letter-spacing: -.02em; margin: 0 0 .35rem !important; }
+        }
+        .header-button-group { margin: 64px 0 0 !important; display: flex !important; gap: .5rem; }
+        #message-user-button, .header-button-group .btn {
+            display: inline-flex; align-items: center; gap: .4rem; padding: .5rem 1rem;
+            border: 1px solid $urdfs-border; border-radius: 999px; background: #fff;
+            color: $urdfs-brand; font-weight: 600; font-size: .88rem;
+            &:hover, &:focus { background: $urdfs-accent; border-color: rgba($urdfs-brand, .35); }
+        }
+        // Sur son propre profil : « Modifier le profil » au lieu de s'écrire à soi-même.
+        &:has(.urdfs-pf-edit) #message-user-button { display: none; }
+    }
+    .urdfs-pf-meta {
+        display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; margin: 0;
+        color: $urdfs-muted-fg; font-size: .88rem;
+        i { margin-right: .35rem; }
+    }
+    .urdfs-pf-role {
+        padding: .2rem .65rem; border-radius: 999px; background: $urdfs-accent; color: $urdfs-brand;
+        font-weight: 700; font-size: .78rem; letter-spacing: .02em;
+    }
+    .urdfs-pf-edit {
+        display: inline-flex; align-items: center; gap: .45rem; margin-top: .75rem;
+        padding: .5rem 1rem; border-radius: 999px; background: $urdfs-brand; color: #fff;
+        font-weight: 600; font-size: .88rem;
+        &:hover, &:focus { background: darken($urdfs-brand, 6%); color: #fff; }
+    }
+
+    // Lien « Modifier le profil » de la carte : doublon du bouton de l'en-tête.
+    &:has(.urdfs-pf-edit) .profile_tree li.editprofile { display: none; }
+
+    // Sections : deux colonnes fluides (une sur mobile).
+    .profile_tree { column-count: 2; column-gap: 1.25rem; }
+    .profile_tree .node_category {
+        display: inline-block; width: 100%; margin: 0 0 1.25rem !important;
+        border-radius: 1rem !important; padding: 0 !important;
+        transition: box-shadow .15s, border-color .15s;
+        &:hover { border-color: rgba($urdfs-brand, .25); }
+        .card-body { position: relative; padding: 1.2rem 1.35rem 1rem; }
+        h3.lead {
+            display: flex; align-items: center; gap: .55rem; margin: 0 0 .6rem;
+            font-size: .78rem !important; font-weight: 800 !important; letter-spacing: .1em; text-transform: uppercase;
+            color: $urdfs-muted-fg !important;
+            &::before { content: ""; width: 4px; height: 1rem; border-radius: 4px; background: $urdfs-brand; }
+        }
+        ul li { padding: .6rem 0; }
+        li.editprofile {
+            position: absolute; top: .9rem; right: 1.1rem; padding: 0; border: 0;
+            a { font-size: .82rem; font-weight: 600; }
+        }
+        dl { margin: 0; }
+        dt { font-size: .74rem; font-weight: 600; color: $urdfs-muted-fg; margin-bottom: .15rem; }
+        dd { margin: 0; color: $urdfs-foreground; font-size: .93rem; overflow-wrap: anywhere; }
+        // Profils de cours : pastilles au lieu d'une longue liste.
+        dd > ul { display: flex; flex-wrap: wrap; gap: .4rem; padding-top: .2rem; }
+        dd > ul > li {
+            padding: 0; border: 0;
+            a {
+                display: inline-block; padding: .3rem .7rem; border-radius: 999px;
+                background: $urdfs-accent; font-size: .8rem; font-weight: 600; text-decoration: none;
+                &:hover { background: $urdfs-brand; color: #fff; }
+            }
+        }
+    }
+    @media (max-width: 900px) {
+        .profile_tree { column-count: 1; }
+    }
+    @media (max-width: 576px) {
+        #page-header { padding: 0 1rem 1.1rem; &::before { margin: 0 -1rem; height: 80px; } }
+        .page-context-header {
+            margin-top: -44px !important;
+            .page-header-headings { padding-top: 0; flex-basis: 100%; }
+            .header-button-group { margin-top: 0 !important; }
+            .page-header-image .userpicture, .page-header-image .userinitials { width: 84px !important; height: 84px !important; }
+            h1 { font-size: 1.4rem; }
+        }
+    }
+}
+
+html.urdfs-dark {
+    #page-user-profile, #page-course-view-user, #page-user-view {
+        #page-header { background: #111A2C; border-color: #1E2A44; }
+        .page-context-header .page-header-image .userpicture,
+        .page-context-header .page-header-image .userinitials { border-color: #111A2C; background: #16213A; color: #8FB3F7; }
+        #message-user-button, .header-button-group .btn { background: #16213A; border-color: #1E2A44; color: #8FB3F7; }
+        .urdfs-pf-role { background: #16213A; color: #8FB3F7; }
+        .urdfs-pf-edit { background: #2F5BB7; }
+        .profile_tree .node_category { background: #111A2C; border-color: #1E2A44; }
+        .profile_tree .node_category dd { color: #E8EDF7; }
+        .profile_tree .node_category ul li { border-color: #1E2A44; }
+        .profile_tree .node_category a { color: #8FB3F7; }
+        .profile_tree .node_category dd > ul > li a { background: #16213A; color: #8FB3F7; &:hover { background: #2F5BB7; color: #fff; } }
+    }
+}
+
+// =============================================================
+// PALIER 58 — Visites guidées (tool_usertours) : fenêtre compacte
+// La fenêtre de chaque étape (illustration + texte) masquait l'élément
+// qu'elle désigne. Plus étroite, texte plus petit, illustration réduite :
+// la zone mise en évidence reste visible à côté.
+// =============================================================
+span[data-flexitour="container"] {
+    .modal-dialog { max-width: 300px !important; margin: 0; }
+    .modal-content { border-radius: .9rem; box-shadow: 0 14px 40px -14px rgba(15, 23, 42, .5); }
+    .modal-header { padding: .8rem 1rem .3rem !important; border: 0;
+        .modal-title, h5 { font-size: .95rem; font-weight: 800; line-height: 1.3; } }
+    .modal-body {
+        padding: .3rem 1rem .5rem !important; font-size: .84rem; line-height: 1.45;
+        img, svg { display: block; max-width: 100%; max-height: 72px; width: auto; height: auto; margin: 0 auto .5rem; }
+        p { margin-bottom: .4rem; }
+    }
+    .modal-footer { padding: .4rem 1rem .8rem !important; gap: .4rem; border: 0;
+        .btn { padding: .35rem .8rem; font-size: .8rem; border-radius: 999px; } }
+}
+
+// =============================================================
+// PALIER 59 — Formulaires : boutons d'action espacés ; liens « Tout
+// sélectionner / Tout désélectionner » des listes à choix multiples
+// (core_renderer::urdfs_select_all_js).
+// =============================================================
+// Moodle range les boutons (Enregistrer…, Annuler) dans un conteneur
+// d-flex sans espacement : ils se touchaient.
+.mform [data-fieldtype="group"] .d-flex.flex-wrap:has(> .fitem .btn) {
+    gap: .6rem;
+    > .fitem { margin: 0 !important; }
+}
+.urdfs-selectall {
+    display: flex; align-items: center; gap: .35rem; margin: .1rem 0 .35rem;
+    color: $urdfs-muted-fg; font-size: .82rem;
+    .btn-link { padding: 0; font-size: .82rem; font-weight: 600; color: $urdfs-brand; text-decoration: none;
+        &:hover, &:focus { text-decoration: underline; } }
+}
+html.urdfs-dark .urdfs-selectall .btn-link { color: #8FB3F7; }
+
+// =============================================================
+// PALIER 60 — Liste des réunions Zoom (mod/zoom/index.php)
+// Titres au-dessus de leur tableau (« Réunions terminées » passait à côté),
+// tableaux espacés, contenu aligné à gauche, bouton « Modifier »
+// (core_renderer::urdfs_zoom_index_edit_js).
+// =============================================================
+#page-mod-zoom-index #region-main {
+    h2, h3, h4, #mod-zoom-old-meetings-header {
+        display: block; float: none; clear: both; width: 100%;
+        margin: 2rem 0 .8rem; font-size: 1.15rem; font-weight: 800;
+    }
+    [role="main"] > h2:first-child, [role="main"] > h4:first-of-type { margin-top: .25rem; }
+    table.generaltable {
+        display: table; float: none; clear: both; width: 100% !important;
+        margin: 0 0 1.75rem !important;
+        th, td { text-align: left !important; vertical-align: middle; padding: .8rem 1rem; }
+        td { font-size: .92rem; }
+        td a { font-weight: 600; }
+    }
+    .urdfs-zoom-edit {
+        display: inline-flex; align-items: center; gap: .35rem; white-space: nowrap;
+        border-radius: 999px; padding: .3rem .8rem; font-weight: 600;
+    }
+    td form + .urdfs-zoom-edit, td .btn + .urdfs-zoom-edit { margin-left: .4rem; }
+}
+
+// =====================================================================
+// PALIER 61 — Page « Étudiant(e)s » (etudiants.php) : liste filtrable par
+// classe. Reprend la barre de filtre de « Mes classes » (palier 55).
+// =====================================================================
+.urdfs-stu {
+    .urdfs-cls-bar { grid-template-columns: minmax(0, 1fr) auto; }
+    .urdfs-stu-wrap {
+        overflow-x: auto; background: #fff; border: 1px solid $urdfs-border; border-radius: 1rem;
+    }
+    .urdfs-stu-table {
+        width: 100%; border-collapse: collapse; font-size: .9rem;
+        th {
+            padding: .75rem 1rem; text-align: left; white-space: nowrap;
+            font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+            color: $urdfs-muted-fg; background: $urdfs-accent; border-bottom: 1px solid $urdfs-border;
+        }
+        td { padding: .65rem 1rem; vertical-align: middle; border-bottom: 1px solid $urdfs-border; }
+        tbody tr:last-child td { border-bottom: 0; }
+        tbody tr:hover td { background: rgba($urdfs-brand, .03); }
+        tr[hidden] { display: none; }
+        .urdfs-cls-tag { display: inline-block; margin: .1rem .3rem .1rem 0; font-size: .78rem; }
+    }
+    .urdfs-stu-name {
+        display: inline-flex; align-items: center; gap: .65rem; font-weight: 700; color: $urdfs-foreground;
+        &:hover { color: $urdfs-brand; }
+    }
+    .urdfs-stu-avatar {
+        display: inline-grid; place-items: center; flex: none; width: 2rem; height: 2rem; border-radius: 50%;
+        background: $urdfs-accent; color: $urdfs-brand; font-size: .72rem; font-weight: 800;
+    }
+    .urdfs-stu-mail { overflow-wrap: anywhere; color: $urdfs-muted-fg; }
+    .urdfs-stu-muted { color: $urdfs-muted-fg; font-size: .82rem; white-space: nowrap; }
+
+    @media (max-width: 720px) {
+        .urdfs-stu-table th:nth-child(2), .urdfs-stu-table td:nth-child(2),
+        .urdfs-stu-table th:nth-child(4), .urdfs-stu-table td:nth-child(4) { display: none; }
+    }
+}
+
+html.urdfs-dark .urdfs-stu {
+    .urdfs-stu-wrap { background: #111A2C; border-color: #1E2A44; }
+    .urdfs-stu-table th { background: #16213A; border-color: #1E2A44; color: #9AA8C2; }
+    .urdfs-stu-table td { border-color: #1E2A44; }
+    .urdfs-stu-name { color: #E8EDF7; }
+    .urdfs-stu-avatar { background: #16213A; color: #8FB3F7; }
+}
+
+// =====================================================================
+// PALIER 62 — Emploi du temps (emploi.php) : volumes, affectations,
+// créneaux. Reprend les tableaux de la page Étudiant(e)s (palier 61).
+// =====================================================================
+.urdfs-edt {
+    .urdfs-edt-pick { grid-template-columns: 1fr; }
+    .urdfs-edt-course { flex: 2 1 420px; }
+    .urdfs-edt-card {
+        margin-bottom: 1.25rem; padding: 1.1rem 1.2rem; background: #fff;
+        border: 1px solid $urdfs-border; border-radius: 1rem;
+        h2 { margin: .2rem 0 .5rem; font-size: 1.2rem; font-weight: 800; a { color: $urdfs-foreground; } }
+        h3 { margin: 0 0 .85rem; font-size: 1rem; font-weight: 800; color: $urdfs-foreground; }
+        .urdfs-stu-wrap { border-radius: .8rem; margin-top: .85rem; }
+    }
+    .urdfs-edt-chips { display: flex; flex-wrap: wrap; gap: .35rem; }
+    .urdfs-edt-stats {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: .6rem; margin-top: 1rem;
+    }
+    .urdfs-edt-stat {
+        display: flex; flex-direction: column; gap: .15rem; padding: .7rem .85rem;
+        border: 1px solid $urdfs-border; border-radius: .8rem; background: $urdfs-accent;
+        span { font-size: .74rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: $urdfs-muted-fg; }
+        strong { font-size: 1.15rem; color: $urdfs-foreground; }
+        &.is-warn { background: #fff4dd; border-color: #f3d9a4; strong { color: #9a5b00; } }
+        &.is-ok { background: #e6f4ec; border-color: #bfe3cc; strong { color: #067647; } }
+    }
+    .urdfs-edt-form {
+        display: flex; flex-wrap: wrap; align-items: flex-end; gap: .6rem; margin-top: .25rem;
+        label { display: flex; flex-direction: column; gap: .25rem; margin: 0; font-size: .78rem; font-weight: 700; color: $urdfs-muted-fg; }
+        .form-control, .form-select { min-width: 120px; }
+        label:first-of-type .form-select { min-width: 220px; }
+    }
+    .urdfs-edt-inline {
+        display: flex; align-items: center; gap: .4rem;
+        input { width: 6rem; }
+    }
+}
+
+html.urdfs-dark .urdfs-edt {
+    .urdfs-edt-card { background: #111A2C; border-color: #1E2A44; h2 a, h3 { color: #E8EDF7; } }
+    .urdfs-edt-stat { background: #16213A; border-color: #1E2A44; strong { color: #E8EDF7; } }
+}
+
+// =====================================================================
+// PALIER 63 — Recherche globale de la barre du haut (output.search_box).
+// Le palier 46 vise la recherche des cours (.simplesearchform) et atteignait
+// aussi celle-ci : boutons « Fermer » et « Rechercher » en gros blocs bleus.
+// Et le style d'origine (texte blanc translucide) datait d'une barre sombre.
+// Ici : un champ « pilule » clair, la croix et la loupe dans le champ.
+// =====================================================================
+.urdfs-search .simplesearchform {
+    .searchform-navbar { flex-wrap: nowrap !important; margin: 0; }
+    .input-group {
+        position: relative; flex-wrap: nowrap !important; align-items: center;
+        width: 300px; max-width: 46vw;
+        > .form-control {
+            width: 100% !important; min-width: 0; height: 40px; min-height: 40px;
+            padding: 0 4.6rem 0 1rem;
+            border: 1px solid $urdfs-border !important; border-radius: 999px !important;
+            background: $urdfs-page; color: $urdfs-foreground;
+            &::placeholder { color: $urdfs-muted-fg; }
+            &:focus {
+                background: #fff; color: $urdfs-foreground;
+                border-color: $urdfs-brand !important; box-shadow: 0 0 0 3px rgba($urdfs-brand, .15);
+            }
+        }
+        .btn-close, .btn-submit {
+            position: absolute; top: 50%; transform: translateY(-50%); z-index: 4;
+            display: inline-grid; place-items: center;
+            width: 2rem; height: 2rem; min-height: 0; padding: 0; margin: 0 !important;
+            border: 0 !important; border-radius: 50% !important; box-shadow: none !important;
+        }
+        .btn-submit {
+            right: .25rem; background: $urdfs-brand !important; color: #fff;
+            .icon { margin: 0; font-size: .8rem; color: #fff !important; }
+            &:hover { background: darken($urdfs-brand, 6%) !important; }
+        }
+        .btn-close {
+            right: 2.4rem; opacity: .55;
+            background: transparent var(--bs-btn-close-bg) center / .6rem auto no-repeat !important;
+            &:hover, &:focus { opacity: 1; }
+        }
+    }
+    @media (max-width: 767.98px) {
+        .input-group { width: 220px; }
+    }
+}
+
+html.urdfs-dark .urdfs-search .simplesearchform .input-group > .form-control {
+    background: #0B1220; border-color: #1E2A44 !important; color: #E8EDF7;
 }

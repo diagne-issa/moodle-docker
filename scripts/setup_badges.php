@@ -16,7 +16,7 @@
  *
  * Idempotent.
  *
- * Lancement (depuis moodle-docker/) :
+ * Lancement (depuis integrations/moodle/) :
  *   cat scripts/setup_badges.php | docker compose exec -T -u www-data moodle php
  *
  * @package   local_urdfs

@@ -34,8 +34,17 @@ $THEME->rendererfactory = 'theme_overridden_renderer_factory';
 
 // Layouts are inherited from Boost. We only override rendering via the
 // custom core_renderer (role-based body classes) and SCSS (branding).
-// NB : ne pas surcharger $THEME->layouts ici — cela remplacerait TOUTES
-// les mises en page heritees (pop-ups, selecteur de fichiers, mode examen).
-$THEME->layouts = [];
+// NB : $THEME->layouts REMPLACE les mises en page héritées (pop-ups, sélecteur
+// de fichiers, mode examen...) au lieu de les compléter. On reprend donc celles
+// de Boost, et on ne change que « login » (connexion, mot de passe oublié,
+// changement de mot de passe) : mise en page de la connexion du Hub
+// (layout/login.php, templates/login.mustache).
+$THEME->layouts = (function (): array {
+    global $CFG;
+    $THEME = new stdClass();
+    require($CFG->dirroot . '/theme/boost/config.php');
+    return $THEME->layouts;
+})();
+$THEME->layouts['login'] = ['file' => 'login.php', 'regions' => []];
 
 $THEME->csspostprocess = 'theme_urdfs_process_css';

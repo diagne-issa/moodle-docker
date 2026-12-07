@@ -1,0 +1,20 @@
+<?php
+/**
+ * Types de notifications du plugin : chacun les règle dans ses préférences
+ * (Préférences > Préférences de notification).
+ *
+ * @package    local_urdfs
+ */
+defined('MOODLE_INTERNAL') || die();
+
+$messageproviders = [
+    // Rappel avant une séance de cours : dans Moodle, par e-mail et sur
+    // l'application mobile, activé par défaut.
+    'rappel_seance' => [
+        'defaults' => [
+            'popup' => MESSAGE_PERMITTED + MESSAGE_DEFAULT_ENABLED,
+            'email' => MESSAGE_PERMITTED + MESSAGE_DEFAULT_ENABLED,
+            'airnotifier' => MESSAGE_PERMITTED + MESSAGE_DEFAULT_ENABLED,
+        ],
+    ],
+];

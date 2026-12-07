@@ -16,7 +16,7 @@
  *
  * Idempotent.
  *
- * Lancement (depuis moodle-docker/) :
+ * Lancement (depuis integrations/moodle/) :
  *   cat scripts/setup_reglages_site.php | docker compose exec -T -u www-data moodle php
  *
  * Pour repasser en mode developpement du theme :
@@ -45,6 +45,15 @@ $reglages = [
     // On laisse le service ferme tant que la plateforme est locale :
     // l'activer maintenant n'apporterait rien et ouvrirait une API.
     'enablemobilewebservice' => 0,
+
+    // --- LANGUE -----------------------------------------------------
+    // La plateforme est proposee en francais et en anglais : le
+    // selecteur de langue apparait dans l'en-tete public et dans le menu
+    // utilisateur. « langlist » limite le choix a ces deux langues (le
+    // paquet fr_wp, installe par dependance, n'est pas propose).
+    // L'anglais est fourni avec Moodle : aucun paquet a telecharger.
+    'langmenu'          => 1,
+    'langlist'          => 'fr,en',
 
     // --- NOTATION ---------------------------------------------------
     // « gradepointmax » plafonne la note maximale qu'un enseignant peut

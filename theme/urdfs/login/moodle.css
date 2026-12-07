@@ -1,0 +1,269 @@
+/*
+ * Connexion Moodle au design du Hub : ajustements propres à Moodle, chargés
+ * après les feuilles du thème Keycloak (variables, keycloak-base, login,
+ * plateforme). Seules les pages de mise en page « login » chargent ce fichier
+ * (layout/login.php) : le préfixe .urdfs-login-layout (classe du <body>) donne
+ * la priorité sur les styles de Moodle sans toucher au reste du site.
+ */
+
+/* Boost dessine une colonne blanche de 500 px sur .login-container (le même nom
+   de classe que la connexion du Hub) : on la neutralise. */
+.urdfs-login-layout .login-container {
+  width: min(1180px, calc(100% - 48px)) !important;
+  max-width: none;
+  margin: 0 auto;
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.urdfs-login-layout {
+  background: #f8fafc;
+}
+
+:root[data-theme="dark"] .urdfs-login-layout {
+  background: var(--background);
+}
+
+.urdfs-login-layout a {
+  text-decoration: none;
+}
+
+/* « Contacter le support » : un lien (formulaire de contact de Moodle) au lieu
+   du bouton du Hub, même apparence. */
+.urdfs-login-layout .login-help a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  color: var(--primary);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.urdfs-login-layout .login-help a svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.urdfs-login-layout .footer-links a {
+  color: #94a3b8;
+  font-size: 9px;
+}
+
+.urdfs-login-layout .footer-links a:hover,
+.urdfs-login-layout .login-help a:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+/* La carte : contenu de la page Moodle (connexion, mot de passe oublié...). */
+.urdfs-login-layout .urdfs-login-panel {
+  width: 100%;
+}
+
+.urdfs-login-layout .urdfs-loginform form {
+  margin: 0;
+}
+
+.urdfs-login-layout .remember-me {
+  margin-bottom: 16px;
+}
+
+.urdfs-login-layout .login-notice {
+  margin-bottom: 16px;
+  padding: 10px 12px;
+  color: var(--primary);
+  background: var(--primary-light);
+  border-radius: 9px;
+  font-size: 11px;
+}
+
+.urdfs-login-layout .login-notice p,
+.urdfs-login-layout .login-error p {
+  margin: 0;
+}
+
+/* Mode sombre : Moodle force un fond sur tous les champs et sur le <body>
+   (html.urdfs-dark ... !important). Sur la connexion, on revient aux couleurs
+   du Hub : champ transparent dans son cadre, fond de page du Hub. */
+html.urdfs-dark body.urdfs-login-layout {
+  background: var(--background) !important;
+}
+
+html.urdfs-dark .urdfs-login-layout .input-wrapper input {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: var(--text) !important;
+}
+
+.urdfs-login-layout .input-wrapper input:focus {
+  box-shadow: none;
+}
+
+/* Formulaires Moodle dans la carte (mot de passe oublié, nouveau mot de passe,
+   inscription...) : même apparence que les champs de la connexion du Hub. */
+.urdfs-login-panel .box.generalbox,
+.urdfs-login-panel > p,
+.urdfs-login-panel .mform .fdescription {
+  margin: 0 0 16px;
+  padding: 0;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.urdfs-login-panel .mform fieldset,
+.urdfs-login-panel .mform fieldset.collapsible,
+.urdfs-login-panel .mform .card {
+  margin: 0 0 14px !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+.urdfs-login-panel .mform legend,
+.urdfs-login-panel .mform .ftoggler,
+.urdfs-login-panel .mform .ftoggler h3,
+.urdfs-login-panel .mform .ftoggler a {
+  width: 100%;
+  margin: 0 0 8px !important;
+  padding: 0 !important;
+  color: var(--text) !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  font-size: 12px !important;
+  font-weight: 700;
+}
+
+.urdfs-login-panel .mform legend::before,
+.urdfs-login-panel .mform .ftoggler::before,
+.urdfs-login-panel .mform .ftoggler h3::before {
+  display: none !important;
+}
+
+.urdfs-login-panel .mform .fcontainer {
+  padding: 0 !important;
+  border: 0 !important;
+}
+
+.urdfs-login-panel .mform .form-group,
+.urdfs-login-panel .mform .fitem {
+  display: block;
+  margin: 0 0 12px;
+}
+
+.urdfs-login-panel .mform .fitem > .col-md-3,
+.urdfs-login-panel .mform .fitem > .col-md-9 {
+  flex: none;
+  width: 100%;
+  max-width: 100%;
+  padding: 0;
+}
+
+.urdfs-login-panel .mform label,
+.urdfs-login-panel .mform .col-form-label {
+  display: block;
+  margin: 0 0 7px;
+  padding: 0;
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.urdfs-login-panel .mform input[type="text"],
+.urdfs-login-panel .mform input[type="email"],
+.urdfs-login-panel .mform input[type="password"] {
+  width: 100% !important;
+  max-width: none;
+  height: 44px;
+  padding: 0 12px;
+  color: var(--text) !important;
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 9px !important;
+  font-size: 12px;
+}
+
+.urdfs-login-panel .mform input:focus {
+  background: var(--white) !important;
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 3px rgba(20, 56, 118, 0.08) !important;
+}
+
+:root[data-theme="dark"] .urdfs-login-panel .mform input[type="text"],
+:root[data-theme="dark"] .urdfs-login-panel .mform input[type="email"],
+:root[data-theme="dark"] .urdfs-login-panel .mform input[type="password"] {
+  background: var(--surface-subtle) !important;
+  border-color: var(--border) !important;
+}
+
+.urdfs-login-panel .mform hr,
+.urdfs-login-panel .mform .fdescription.required {
+  display: none;
+}
+
+.urdfs-login-panel .mform .btn-primary,
+.urdfs-login-panel .mform input[type="submit"],
+.urdfs-login-panel .mform button[type="submit"] {
+  width: 100%;
+  height: 44px;
+  color: var(--white) !important;
+  background: var(--primary) !important;
+  border: 0 !important;
+  border-radius: 9px !important;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.urdfs-login-panel .mform .btn-secondary {
+  width: 100%;
+  margin-top: 8px;
+  font-size: 12px;
+}
+
+.urdfs-login-panel .mform .fitem_actionbuttons .felement,
+.urdfs-login-panel .mform .fitem_actionbuttons > div {
+  display: block;
+  width: 100%;
+  padding: 0;
+}
+
+/* Lien de retour vers la connexion, sous le formulaire. */
+.urdfs-login-panel .continuebutton,
+.urdfs-login-panel .singlebutton {
+  margin-top: 12px;
+}
+
+/* Sections repliables de Moodle : ni icône de repli, ni retrait. */
+.urdfs-login-panel .mform .ftoggler .btn-icon,
+.urdfs-login-panel .mform .ftoggler .icons-collapse-expand,
+.urdfs-login-panel .mform .collapsible-actions {
+  display: none !important;
+}
+
+.urdfs-login-panel .mform .ftoggler > *,
+.urdfs-login-panel .mform .ftoggler .fheader {
+  margin-left: 0 !important;
+  padding-left: 0 !important;
+}
+
+.urdfs-login-panel .mform fieldset > .d-flex,
+.urdfs-login-panel .mform .ftoggler,
+.urdfs-login-panel .mform .ftoggler h3 {
+  margin-left: 0 !important;
+  padding-left: 0 !important;
+  text-indent: 0 !important;
+}

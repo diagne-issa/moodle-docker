@@ -14,7 +14,7 @@
 # signale les echecs de facon visible.
 #
 # Usage (cron) :
-#   0 2 * * * /home/issa/projets/lms-plateform/moodle-docker/scripts/cron-sauvegarde.sh
+#   0 2 * * * /chemin/vers/urdfs-hub/integrations/moodle/scripts/cron-sauvegarde.sh
 #
 # Il peut aussi se lancer a la main pour verifier qu'il fonctionne :
 #   ./scripts/cron-sauvegarde.sh
@@ -33,7 +33,10 @@ export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/mnt/w
 export HOME="${HOME:-/home/$(id -un)}"
 
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-BACKUP_DIR="${URDFS_BACKUP_DIR:-$HOME/sauvegardes-urdfs}"
+# Même dossier que sauvegarde.sh (URDFS_BACKUP_DIR du .env, relatif au projet).
+BACKUP_DIR="$(cd "$PROJECT_DIR" && sed 's/\r$//' .env | sed -n 's/^URDFS_BACKUP_DIR=//p' | tail -1)"
+BACKUP_DIR="${BACKUP_DIR:-./sauvegardes}"
+case "$BACKUP_DIR" in /*) ;; *) BACKUP_DIR="$PROJECT_DIR/${BACKUP_DIR#./}" ;; esac
 LOG_FILE="$BACKUP_DIR/sauvegarde.log"
 
 mkdir -p "$BACKUP_DIR"

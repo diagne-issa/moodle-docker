@@ -19,10 +19,10 @@
 // !default => si l'admin définit une couleur dans les réglages du thème,
 // la valeur injectée en amont par lib.php gagne. Sinon, ces défauts servent.
 // Charte URDFS : bleu marine + vert + doré (accent) + blanc.
-$urdfs-brand:         #143876 !default; // Bleu marine — couleur principale
+$urdfs-brand:         #143876 !default; // Bleu marine - couleur principale
 $urdfs-brand-600:     #1b4794; // Survol / état actif
 $urdfs-brand-700:     #102c5d; // Pressé / dégradés
-$urdfs-success:       #06843c; // Vert de charte (secondaire) — progression / positif
+$urdfs-success:       #06843c; // Vert de charte (secondaire) - progression / positif
 $urdfs-ok:            #22c55e; // Vert « succès » sémantique (charte)
 // Accent = vert de charte (#06843C). Charte définitive : marine + vert + blanc,
 // pas de doré. Le nom $urdfs-gold est conservé pour ne rien casser en aval.
@@ -33,7 +33,7 @@ $urdfs-page:          #f8fafc; // Fond général de page
 $urdfs-background:    #ffffff; // Cartes, drawer, navbar, carte de login
 $urdfs-secondary:     #f1f5f9; // Surfaces creusées (en-têtes de table, champs)
 $urdfs-muted:         #f1f5f9;
-$urdfs-accent:        #eef3fc; // Bleu très pâle — survols, états actifs légers
+$urdfs-accent:        #eef3fc; // Bleu très pâle - survols, états actifs légers
 
 // Texte
 $urdfs-foreground:    #0f172a; // Texte principal
@@ -68,11 +68,11 @@ $body-bg:    $urdfs-page;        // Fond de page gris très clair, cartes blanch
 $body-color: $urdfs-foreground;
 
 $border-color:      $urdfs-border;
-$border-radius:     1rem;        // 16px — cartes (conforme à la charte)
-$border-radius-sm:  0.625rem;    // 10px — boutons, champs
-$border-radius-lg:  1.25rem;     // 20px — grandes surfaces (carte de login)
+$border-radius:     1rem;        // 16px - cartes (conforme à la charte)
+$border-radius-sm:  0.625rem;    // 10px - boutons, champs
+$border-radius-lg:  1.25rem;     // 20px - grandes surfaces (carte de login)
 
-// Typographie — Plus Jakarta Sans, repli Inter puis polices système.
+// Typographie - Plus Jakarta Sans, repli Inter puis polices système.
 $font-family-sans-serif: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 $headings-font-weight: 700;
 

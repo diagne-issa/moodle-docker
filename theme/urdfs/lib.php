@@ -15,6 +15,17 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+/**
+ * Chaîne de langue du thème (lang/fr, lang/en) : raccourci de get_string().
+ *
+ * @param string $key identifiant de la chaîne
+ * @param mixed $a valeur à insérer ({$a}), facultative
+ * @return string
+ */
+function theme_urdfs_str(string $key, $a = null): string {
+    return get_string($key, 'theme_urdfs', $a);
+}
+
 // =====================================================================
 // PIPELINE SCSS
 // =====================================================================
@@ -173,6 +184,79 @@ function theme_urdfs_is_responsable(): bool {
     return $cache;
 }
 
+
+/**
+ * L'utilisateur courant est-il TUTEUR (enseignant non éditeur) ?
+ * Détecté par son attribution de rôle (nom court « tuteur »), car il a
+ * mod/assign:grade et serait sinon pris pour un enseignant. S'il est aussi
+ * éditeur dans un cours, l'espace enseignant prime.
+ */
+function theme_urdfs_is_tuteur(): bool {
+    global $DB, $USER;
+    static $cache = null;
+
+    if (!isloggedin() || isguestuser() || is_siteadmin()) {
+        return false;
+    }
+    if ($cache !== null) {
+        return $cache;
+    }
+    try {
+        $istutor = $DB->record_exists_sql(
+            "SELECT 1
+               FROM {role_assignments} ra
+               JOIN {role} r ON r.id = ra.roleid
+              WHERE ra.userid = ? AND r.shortname = ?",
+            [$USER->id, 'tuteur']
+        );
+        if ($istutor) {
+            foreach (enrol_get_users_courses($USER->id, true, 'id') as $c) {
+                if ($c->id != SITEID
+                        && has_capability('moodle/course:manageactivities', context_course::instance($c->id))) {
+                    $istutor = false;
+                    break;
+                }
+            }
+        }
+        $cache = $istutor;
+    } catch (Throwable $e) {
+        $cache = false;
+    }
+    return $cache;
+}
+
+/**
+ * Arbre de navigation TUTEUR : étudiants, devoirs, carnet de notes, rapports.
+ */
+function theme_urdfs_nav_tree_tuteur(): array {
+    $courses = theme_urdfs_get_teacher_courses();
+    $o = fn(string $key): array => theme_urdfs_outil_item($courses, $key);
+
+    $tree = [
+        ['group' => theme_urdfs_str('nav_pilotage'), 'items' => [
+            ['label' => theme_urdfs_str('nav_dashboard'), 'icon' => 'gauge-high', 'url' => '/my/'],
+            ['label' => theme_urdfs_str('nav_mycourses'), 'icon' => 'book', 'url' => '/my/courses.php'],
+        ]],
+    ];
+
+    $accompagnement = array_merge($o('etudiants'), $o('devoirs'), $o('notes'), $o('rapports'));
+    if ($accompagnement) {
+        $tree[] = ['group' => theme_urdfs_str('nav_support'), 'items' => $accompagnement];
+    }
+    $seances = array_merge($o('cahier'), $o('presences'), $o('rendezvous'));
+    if ($seances) {
+        $tree[] = ['group' => theme_urdfs_str('nav_sessions'), 'items' => $seances];
+    }
+
+    $tree[] = ['group' => theme_urdfs_str('nav_organisation'), 'items' => [
+        ['label' => theme_urdfs_str('nav_mytimetable'), 'icon' => 'calendar-week', 'url' => '/theme/urdfs/emploi.php'],
+        ['label' => theme_urdfs_str('nav_calendar'), 'icon' => 'calendar-days', 'url' => '/calendar/view.php?view=month'],
+        ['label' => theme_urdfs_str('nav_messages'), 'icon' => 'comments', 'url' => '/message/index.php'],
+    ]];
+
+    return $tree;
+}
+
 /**
  * Catégories (formations) dont l'utilisateur courant est responsable.
  *
@@ -259,7 +343,7 @@ function theme_urdfs_nav_tree_responsable(): array {
     }
 
     $formations = [
-        'label' => 'Mes formations',
+        'label' => theme_urdfs_str('nav_myprogrammes'),
         'icon'  => 'folder-tree',
         'url'   => !empty($cats)
             ? '/course/index.php?categoryid=' . $cats[0]->id
@@ -272,18 +356,23 @@ function theme_urdfs_nav_tree_responsable(): array {
     }
 
     return [
-        ['group' => 'Pilotage', 'items' => [
-            ['label' => 'Tableau de bord', 'icon' => 'gauge-high', 'url' => '/my/'],
+        ['group' => theme_urdfs_str('nav_pilotage'), 'items' => [
+            ['label' => theme_urdfs_str('nav_dashboard'), 'icon' => 'gauge-high', 'url' => '/my/'],
         ]],
 
-        ['group' => 'Suivi pédagogique', 'items' => [
+        ['group' => theme_urdfs_str('nav_academic'), 'items' => [
             $formations,
-            ['label' => 'Tous les cours', 'icon' => 'book', 'url' => '/course/index.php'],
+            ['label' => theme_urdfs_str('nav_allcourses'), 'icon' => 'book', 'url' => '/course/index.php'],
+            ...theme_urdfs_cahier_consult_item(theme_urdfs_get_responsable_category_ids()),
+            ['label' => theme_urdfs_str('nav_students'), 'icon' => 'users', 'url' => '/theme/urdfs/etudiants.php'],
+            ['label' => theme_urdfs_str('nav_timetable'), 'icon' => 'calendar-week', 'url' => '/theme/urdfs/emploi.php'],
+            ['label' => theme_urdfs_str('nav_transcripts'), 'icon' => 'file-lines', 'url' => '/local/urdfs/releve.php'],
+            ['label' => theme_urdfs_str('nav_hoursheets'), 'icon' => 'file-signature', 'url' => '/theme/urdfs/heures.php'],
         ]],
 
-        ['group' => 'Organisation', 'items' => [
-            ['label' => 'Calendrier', 'icon' => 'calendar-days', 'url' => '/calendar/view.php?view=month'],
-            ['label' => 'Messages', 'icon' => 'comments', 'url' => '/message/index.php'],
+        ['group' => theme_urdfs_str('nav_organisation'), 'items' => [
+            ['label' => theme_urdfs_str('nav_calendar'), 'icon' => 'calendar-days', 'url' => '/calendar/view.php?view=month'],
+            ['label' => theme_urdfs_str('nav_messages'), 'icon' => 'comments', 'url' => '/message/index.php'],
         ]],
     ];
 }
@@ -295,43 +384,46 @@ function theme_urdfs_nav_tree_responsable(): array {
  */
 function theme_urdfs_nav_tree_technopedagogue(): array {
     return [
-        ['group' => 'Pilotage', 'items' => [
-            ['label' => 'Tableau de bord', 'icon' => 'gauge-high', 'url' => '/my/'],
+        ['group' => theme_urdfs_str('nav_pilotage'), 'items' => [
+            ['label' => theme_urdfs_str('nav_dashboard'), 'icon' => 'gauge-high', 'url' => '/my/'],
         ]],
 
-        ['group' => 'Pédagogie', 'items' => [
-            ['label' => 'Cours', 'icon' => 'book',
+        ['group' => theme_urdfs_str('nav_teaching'), 'items' => [
+            ['label' => theme_urdfs_str('nav_courses'), 'icon' => 'book',
              'url' => '/course/management.php?view=courses', 'children' => [
-                ['label' => 'Créer un cours', 'url' => '/course/edit.php'],
-                ['label' => 'Cours (vue publique)', 'url' => '/course/index.php'],
+                ['label' => theme_urdfs_str('nav_createcourse'), 'url' => '/course/edit.php'],
+                ['label' => theme_urdfs_str('nav_courserequests'), 'url' => '/course/pending.php'],
+                ['label' => theme_urdfs_str('nav_publiccourses'), 'url' => '/course/index.php'],
             ]],
-            ['label' => 'Catégories', 'icon' => 'folder-tree',
+            ['label' => theme_urdfs_str('nav_categories'), 'icon' => 'folder-tree',
              'url' => '/course/management.php?view=categories', 'children' => [
-                ['label' => 'Gérer les catégories', 'url' => '/course/management.php?view=categories'],
-                ['label' => 'Créer une catégorie', 'url' => '/course/editcategory.php?parent=0'],
+                ['label' => theme_urdfs_str('nav_managecategories'), 'url' => '/course/management.php?view=categories'],
+                ['label' => theme_urdfs_str('nav_createcategory'), 'url' => '/course/editcategory.php?parent=0'],
             ]],
             // Badges de site : décernés hors d'un cours (assiduité, parcours
             // complet). Les badges de cours se gèrent depuis le cours.
-            ['label' => 'Badges', 'icon' => 'award',
+            ['label' => theme_urdfs_str('nav_badges'), 'icon' => 'award',
              'url' => '/badges/index.php?type=1', 'children' => [
-                ['label' => 'Badges du site', 'url' => '/badges/index.php?type=1'],
-                ['label' => 'Ajouter un badge', 'url' => '/badges/edit.php?action=new&type=1'],
+                ['label' => theme_urdfs_str('nav_sitebadges'), 'url' => '/badges/index.php?type=1'],
+                ['label' => theme_urdfs_str('nav_addbadge'), 'url' => '/badges/edit.php?action=new&type=1'],
+            ]],
+            theme_urdfs_attestations_item(),
+        ]],
+
+        ['group' => theme_urdfs_str('nav_users'), 'items' => [
+            ['label' => theme_urdfs_str('nav_users'), 'icon' => 'users', 'url' => '/admin/user.php', 'children' => [
+                ['label' => theme_urdfs_str('nav_allusers'), 'url' => '/admin/user.php'],
+                ['label' => theme_urdfs_str('nav_studentsbyclass'), 'url' => '/theme/urdfs/etudiants.php'],
+                ['label' => theme_urdfs_str('nav_adduser'), 'url' => '/user/editadvanced.php?id=-1'],
+            ]],
+            ['label' => theme_urdfs_str('nav_classescohorts'), 'icon' => 'user-group', 'url' => '/cohort/index.php', 'children' => [
+                ['label' => theme_urdfs_str('nav_allcohorts'), 'url' => '/cohort/index.php'],
+                ['label' => theme_urdfs_str('nav_createcohort'), 'url' => '/cohort/edit.php?contextid=1'],
+                ['label' => theme_urdfs_str('nav_importcsv'), 'url' => '/admin/tool/uploaduser/index.php'],
             ]],
         ]],
 
-        ['group' => 'Utilisateurs', 'items' => [
-            ['label' => 'Utilisateurs', 'icon' => 'users', 'url' => '/admin/user.php', 'children' => [
-                ['label' => 'Tous les utilisateurs', 'url' => '/admin/user.php'],
-                ['label' => 'Ajouter un utilisateur', 'url' => '/user/editadvanced.php?id=-1'],
-            ]],
-            ['label' => 'Classes / Cohortes', 'icon' => 'user-group', 'url' => '/cohort/index.php', 'children' => [
-                ['label' => 'Toutes les cohortes', 'url' => '/cohort/index.php'],
-                ['label' => 'Créer une cohorte', 'url' => '/cohort/edit.php?contextid=1'],
-                ['label' => 'Importer (CSV)', 'url' => '/admin/tool/uploaduser/index.php'],
-            ]],
-        ]],
-
-        ['group' => 'Suivi', 'items' => [
+        ['group' => theme_urdfs_str('nav_monitoring'), 'items' => [
             // Moodle n'a pas de carnet de notes global : il vit dans chaque
             // cours. Deux chemins existent, et aucun n'est une page unique.
             //
@@ -341,20 +433,24 @@ function theme_urdfs_nav_tree_technopedagogue(): array {
             //    nulle part. On passe donc par la liste des utilisateurs,
             //    puis le profil de l'etudiant, section Rapports.
             //  - par cours : rapport de l'evaluateur, depuis le cours.
-            ['label' => 'Notes par étudiant', 'icon' => 'chart-line',
+            ['label' => theme_urdfs_str('nav_gradesbystudent'), 'icon' => 'chart-line',
              'url' => '/admin/user.php'],
-            ['label' => 'Notes par cours', 'icon' => 'table-list',
+            ['label' => theme_urdfs_str('nav_gradesbycourse'), 'icon' => 'table-list',
              'url' => '/course/management.php?view=courses'],
-            ['label' => 'Rapports', 'icon' => 'chart-column',
+            ...theme_urdfs_cahier_consult_item(),
+            ['label' => theme_urdfs_str('nav_timetable'), 'icon' => 'calendar-week', 'url' => '/theme/urdfs/emploi.php'],
+            ['label' => theme_urdfs_str('nav_transcripts'), 'icon' => 'file-lines', 'url' => '/local/urdfs/releve.php'],
+            ['label' => theme_urdfs_str('nav_hoursheets'), 'icon' => 'file-signature', 'url' => '/theme/urdfs/heures.php'],
+            ['label' => theme_urdfs_str('nav_reports'), 'icon' => 'chart-column',
              'url' => '/report/log/index.php', 'children' => [
-                ['label' => 'Journaux d\'activité', 'url' => '/report/log/index.php'],
-                ['label' => 'Utilisateurs en ligne', 'url' => '/report/loglive/index.php'],
+                ['label' => theme_urdfs_str('nav_logs'), 'url' => '/report/log/index.php'],
+                ['label' => theme_urdfs_str('nav_onlineusers'), 'url' => '/report/loglive/index.php'],
             ]],
         ]],
 
-        ['group' => 'Organisation', 'items' => [
-            ['label' => 'Calendrier', 'icon' => 'calendar-days', 'url' => '/calendar/view.php?view=month'],
-            ['label' => 'Messages', 'icon' => 'comments', 'url' => '/message/index.php'],
+        ['group' => theme_urdfs_str('nav_organisation'), 'items' => [
+            ['label' => theme_urdfs_str('nav_calendar'), 'icon' => 'calendar-days', 'url' => '/calendar/view.php?view=month'],
+            ['label' => theme_urdfs_str('nav_messages'), 'icon' => 'comments', 'url' => '/message/index.php'],
         ]],
     ];
 }
@@ -370,36 +466,43 @@ function theme_urdfs_nav_tree_technopedagogue(): array {
  */
 function theme_urdfs_nav_tree(): array {
     return [
-        ['group' => 'Pilotage', 'items' => [
-            ['label' => 'Tableau de bord', 'icon' => 'gauge-high', 'url' => '/my/'],
+        ['group' => theme_urdfs_str('nav_pilotage'), 'items' => [
+            ['label' => theme_urdfs_str('nav_dashboard'), 'icon' => 'gauge-high', 'url' => '/my/'],
         ]],
-        ['group' => 'Gestion', 'items' => [
-            ['label' => 'Utilisateurs', 'icon' => 'users', 'url' => '/admin/user.php', 'children' => [
-                ['label' => 'Tous les utilisateurs', 'url' => '/admin/user.php'],
-                ['label' => 'Ajouter un utilisateur', 'url' => '/user/editadvanced.php?id=-1'],
-                ['label' => 'Cohortes', 'url' => '/cohort/index.php'],
+        ['group' => theme_urdfs_str('nav_management'), 'items' => [
+            ['label' => theme_urdfs_str('nav_users'), 'icon' => 'users', 'url' => '/admin/user.php', 'children' => [
+                ['label' => theme_urdfs_str('nav_allusers'), 'url' => '/admin/user.php'],
+                ['label' => theme_urdfs_str('nav_studentsbyclass'), 'url' => '/theme/urdfs/etudiants.php'],
+                ['label' => theme_urdfs_str('nav_adduser'), 'url' => '/user/editadvanced.php?id=-1'],
+                ['label' => theme_urdfs_str('nav_cohorts'), 'url' => '/cohort/index.php'],
             ]],
-            ['label' => 'Cours', 'icon' => 'book', 'url' => '/course/management.php', 'children' => [
-                ['label' => 'Gérer cours & catégories', 'url' => '/course/management.php'],
-                ['label' => 'Créer un cours', 'url' => '/course/edit.php'],
-                ['label' => 'Créer une catégorie', 'url' => '/course/editcategory.php?parent=0'],
+            ['label' => theme_urdfs_str('nav_courses'), 'icon' => 'book', 'url' => '/course/management.php', 'children' => [
+                ['label' => theme_urdfs_str('nav_managecoursescats'), 'url' => '/course/management.php'],
+                ['label' => theme_urdfs_str('nav_createcourse'), 'url' => '/course/edit.php'],
+                ['label' => theme_urdfs_str('nav_courserequests'), 'url' => '/course/pending.php'],
+                ['label' => theme_urdfs_str('nav_createcategory'), 'url' => '/course/editcategory.php?parent=0'],
             ]],
+            theme_urdfs_attestations_item(),
         ]],
-        ['group' => 'Suivi', 'items' => [
-            ['label' => 'Rapports', 'icon' => 'chart-column',
+        ['group' => theme_urdfs_str('nav_monitoring'), 'items' => [
+            ...theme_urdfs_cahier_consult_item(),
+            ['label' => theme_urdfs_str('nav_timetable'), 'icon' => 'calendar-week', 'url' => '/theme/urdfs/emploi.php'],
+            ['label' => theme_urdfs_str('nav_transcripts'), 'icon' => 'file-lines', 'url' => '/local/urdfs/releve.php'],
+            ['label' => theme_urdfs_str('nav_hoursheets'), 'icon' => 'file-signature', 'url' => '/theme/urdfs/heures.php'],
+            ['label' => theme_urdfs_str('nav_reports'), 'icon' => 'chart-column',
              'url' => '/report/log/index.php', 'children' => [
-                ['label' => 'Journaux d\'activité', 'url' => '/report/log/index.php'],
-                ['label' => 'Utilisateurs en ligne', 'url' => '/report/loglive/index.php'],
+                ['label' => theme_urdfs_str('nav_logs'), 'url' => '/report/log/index.php'],
+                ['label' => theme_urdfs_str('nav_onlineusers'), 'url' => '/report/loglive/index.php'],
             ]],
-            ['label' => 'Calendrier', 'icon' => 'calendar-days', 'url' => '/calendar/view.php?view=month'],
+            ['label' => theme_urdfs_str('nav_calendar'), 'icon' => 'calendar-days', 'url' => '/calendar/view.php?view=month'],
         ]],
-        ['group' => 'Système', 'items' => [
-            ['label' => 'Administration', 'icon' => 'gear', 'url' => '/admin/search.php', 'children' => [
-                ['label' => 'Réglages du site', 'url' => '/admin/search.php'],
-                ['label' => 'Plugins', 'url' => '/admin/plugins.php'],
-                ['label' => 'Apparence', 'url' => '/admin/category.php?category=appearance'],
-                ['label' => 'Serveur', 'url' => '/admin/category.php?category=server'],
-                ['label' => 'Sécurité', 'url' => '/admin/category.php?category=security'],
+        ['group' => theme_urdfs_str('nav_system'), 'items' => [
+            ['label' => theme_urdfs_str('nav_administration'), 'icon' => 'gear', 'url' => '/admin/search.php', 'children' => [
+                ['label' => theme_urdfs_str('nav_sitesettings'), 'url' => '/admin/search.php'],
+                ['label' => theme_urdfs_str('nav_plugins'), 'url' => '/admin/plugins.php'],
+                ['label' => theme_urdfs_str('nav_appearance'), 'url' => '/admin/category.php?category=appearance'],
+                ['label' => theme_urdfs_str('nav_server'), 'url' => '/admin/category.php?category=server'],
+                ['label' => theme_urdfs_str('nav_security'), 'url' => '/admin/category.php?category=security'],
             ]],
         ]],
     ];
@@ -411,54 +514,60 @@ function theme_urdfs_nav_tree(): array {
  * @return array
  */
 function theme_urdfs_nav_tree_teacher(): array {
-    // Les cours ou l'utilisateur enseigne : ils alimentent les sous-menus
-    // (Moodle n'a pas de page globale « tous mes devoirs / quiz / etudiants »,
-    // on la reconstitue par cours).
+    global $CFG;
+
+    // Les cours ou l'utilisateur enseigne. Un outil par cours (étudiants,
+    // devoirs...) mène à la page « Mes classes » qui les présente en catalogue
+    // filtrable, au lieu d'un sous-menu d'un lien par cours.
     $courses = theme_urdfs_get_teacher_courses();
+    $o = fn(string $key): array => theme_urdfs_outil_item($courses, $key);
 
-    $students = [];
-    $assignments = [];
-    $quizzes = [];
-    $grades = [];
-    $badges = [];
-    foreach ($courses as $c) {
-        $label = format_string($c->shortname ?: $c->fullname);
-        $students[]    = ['label' => $label, 'url' => '/user/index.php?id=' . $c->id];
-        $assignments[] = ['label' => $label, 'url' => '/mod/assign/index.php?id=' . $c->id];
-        $quizzes[]     = ['label' => $label, 'url' => '/mod/quiz/index.php?id=' . $c->id];
-        $grades[]      = ['label' => $label, 'url' => '/grade/report/grader/index.php?id=' . $c->id];
-        $badges[]      = ['label' => $label, 'url' => '/badges/index.php?type=2&id=' . $c->id];
+    $pilotage = [
+        ['label' => theme_urdfs_str('nav_dashboard'), 'icon' => 'gauge-high', 'url' => '/my/'],
+        ['label' => theme_urdfs_str('nav_mycourses'), 'icon' => 'book', 'url' => '/my/courses.php'],
+    ];
+    // Création de cours sur demande : l'enseignant décrit le cours voulu, un
+    // technopédagogue valide (Demandes de cours de Moodle).
+    try {
+        if (!empty($CFG->enablecourserequests)
+                && core_course_category::make_categories_list('moodle/course:request')) {
+            $pilotage[] = ['label' => theme_urdfs_str('nav_requestcourse'), 'icon' => 'circle-plus', 'url' => '/course/request.php'];
+        }
+    } catch (Throwable $e) {
+        // Pas de lien si la vérification échoue.
     }
-
     $tree = [
-        ['group' => 'Pilotage', 'items' => [
-            ['label' => 'Tableau de bord', 'icon' => 'gauge-high', 'url' => '/my/'],
-            ['label' => 'Mes cours', 'icon' => 'book', 'url' => '/my/courses.php'],
-        ]],
+        ['group' => theme_urdfs_str('nav_pilotage'), 'items' => $pilotage],
     ];
 
-    $pedago = [];
-    if (!empty($students)) {
-        $pedago[] = ['label' => 'Étudiants', 'icon' => 'users',
-                     'url' => '/user/index.php?id=' . $courses[0]->id, 'children' => $students];
-        $pedago[] = ['label' => 'Devoirs', 'icon' => 'file-pen',
-                     'url' => '/mod/assign/index.php?id=' . $courses[0]->id, 'children' => $assignments];
-        $pedago[] = ['label' => 'Quiz', 'icon' => 'clipboard-question',
-                     'url' => '/mod/quiz/index.php?id=' . $courses[0]->id, 'children' => $quizzes];
-        // Le carnet de notes est natif et vit DANS le cours : un lien par
-        // cours, comme pour les devoirs et les quiz.
-        $pedago[] = ['label' => 'Carnet de notes', 'icon' => 'chart-line',
-                     'url' => '/grade/report/grader/index.php?id=' . $courses[0]->id, 'children' => $grades];
-        $pedago[] = ['label' => 'Badges', 'icon' => 'award',
-                     'url' => '/badges/index.php?type=2&id=' . $courses[0]->id, 'children' => $badges];
-    }
-    if ($pedago) {
-        $tree[] = ['group' => 'Pédagogie', 'items' => $pedago];
+    // Le menu est découpé en petits groupes repliables (voir urdfs_sidebar) :
+    // seul le groupe utile est ouvert, le reste se déplie au besoin.
+
+    // Mes étudiants : qui ils sont, leurs notes, leur assiduité.
+    $etudiants = array_merge($o('etudiants'), $o('notes'), $o('presences'));
+    if ($etudiants) {
+        $tree[] = ['group' => theme_urdfs_str('nav_mystudents'), 'items' => $etudiants];
     }
 
-    $tree[] = ['group' => 'Organisation', 'items' => [
-        ['label' => 'Calendrier', 'icon' => 'calendar-days', 'url' => '/calendar/view.php?view=month'],
-        ['label' => 'Messages', 'icon' => 'comments', 'url' => '/message/index.php'],
+    // Activités : ce que l'enseignant crée et corrige dans ses cours.
+    $activites = array_merge($o('devoirs'), $o('quiz'), $o('questionnaires'), $o('rendezvous'), $o('checklists'));
+    if ($activites) {
+        $tree[] = ['group' => theme_urdfs_str('nav_activities'), 'items' => $activites];
+    }
+
+    // Suivi : séances (cahier de texte, fiche de vacations calculée à partir
+    // des séances saisies) et reconnaissance (attestations, badges).
+    $suivi = array_merge(
+        $o('cahier'),
+        [['label' => theme_urdfs_str('nav_hoursheet'), 'icon' => 'file-signature', 'url' => '/theme/urdfs/heures.php']],
+        $o('attestations'),
+        $o('badges'));
+    $tree[] = ['group' => theme_urdfs_str('nav_monitoring'), 'items' => $suivi];
+
+    $tree[] = ['group' => theme_urdfs_str('nav_organisation'), 'items' => [
+        ['label' => theme_urdfs_str('nav_mytimetable'), 'icon' => 'calendar-week', 'url' => '/theme/urdfs/emploi.php'],
+        ['label' => theme_urdfs_str('nav_calendar'), 'icon' => 'calendar-days', 'url' => '/calendar/view.php?view=month'],
+        ['label' => theme_urdfs_str('nav_messages'), 'icon' => 'comments', 'url' => '/message/index.php'],
     ]];
 
     return $tree;
@@ -491,21 +600,293 @@ function theme_urdfs_get_teacher_courses(): array {
 }
 
 /**
+ * Outils « par cours » de l'enseignant et du tuteur, présentés par la page
+ * Mes classes (classes.php?outil=<clé>).
+ *
+ * url : page du cours (%d = id du cours) ; mod : type d'activité. Avec mod, un
+ * cours qui a déjà l'activité mène à sa page d'index, un cours qui n'en a pas
+ * mène au formulaire de création (pour qui peut en ajouter) ; sinon il est
+ * ignoré. « cahier » : cahiers de texte (voir theme_urdfs_cahiers_de_texte).
+ *
+ * @return array clé => ['label', 'icon', 'url'?, 'mod'?, 'desc']
+ */
+function theme_urdfs_outils(): array {
+    return [
+        'etudiants' => ['label' => theme_urdfs_str('nav_students'), 'icon' => 'users', 'url' => '/user/index.php?id=%d',
+            'desc' => theme_urdfs_str('outil_etudiants')],
+        'notes' => ['label' => theme_urdfs_str('nav_gradebook'), 'icon' => 'chart-line', 'url' => '/grade/report/grader/index.php?id=%d',
+            'desc' => theme_urdfs_str('outil_notes')],
+        'presences' => ['label' => theme_urdfs_str('nav_attendance'), 'icon' => 'clipboard-user', 'mod' => 'attendance',
+            'desc' => theme_urdfs_str('outil_presences')],
+        'devoirs' => ['label' => theme_urdfs_str('nav_assignments'), 'icon' => 'file-pen', 'mod' => 'assign', 'desc' => theme_urdfs_str('outil_devoirs')],
+        'quiz' => ['label' => theme_urdfs_str('nav_quizzes'), 'icon' => 'clipboard-question', 'mod' => 'quiz', 'desc' => theme_urdfs_str('outil_quiz')],
+        'questionnaires' => ['label' => theme_urdfs_str('nav_questionnaires'), 'icon' => 'square-poll-vertical', 'mod' => 'questionnaire',
+            'desc' => theme_urdfs_str('outil_questionnaires')],
+        'rendezvous' => ['label' => theme_urdfs_str('nav_appointments'), 'icon' => 'calendar-check', 'mod' => 'scheduler',
+            'desc' => theme_urdfs_str('outil_rendezvous')],
+        'checklists' => ['label' => theme_urdfs_str('nav_checklists'), 'icon' => 'list-check', 'mod' => 'checklist',
+            'desc' => theme_urdfs_str('outil_checklists')],
+        'cahier' => ['label' => theme_urdfs_str('nav_classlog'), 'icon' => 'book-open', 'desc' => theme_urdfs_str('outil_cahier')],
+        'attestations' => ['label' => theme_urdfs_str('nav_certificates'), 'icon' => 'certificate', 'mod' => 'customcert',
+            'desc' => theme_urdfs_str('outil_attestations')],
+        'badges' => ['label' => theme_urdfs_str('nav_badges'), 'icon' => 'award', 'url' => '/badges/index.php?type=2&id=%d',
+            'desc' => theme_urdfs_str('outil_badges')],
+        'rapports' => ['label' => theme_urdfs_str('nav_reports'), 'icon' => 'chart-pie', 'url' => '/report/view.php?courseid=%d',
+            'desc' => theme_urdfs_str('outil_rapports')],
+    ];
+}
+
+/**
+ * Lien de chaque cours pour un outil, dans l'ordre des cours.
+ *
+ * @param array $courses objets cours {id, ...}
+ * @param string $key clé de theme_urdfs_outils()
+ * @return array id du cours => ['url', 'create' => bool, 'count' => ?int]
+ */
+function theme_urdfs_outil_links(array $courses, string $key): array {
+    global $DB;
+    static $cache = [];
+
+    $outil = theme_urdfs_outils()[$key] ?? null;
+    if (!$outil || empty($courses)) {
+        return [];
+    }
+    $ids = array_map(fn($c) => (int)$c->id, $courses);
+    $cachekey = $key . ':' . implode(',', $ids);
+    if (isset($cache[$cachekey])) {
+        return $cache[$cachekey];
+    }
+
+    $links = [];
+    if ($key === 'cahier') {
+        foreach (theme_urdfs_cahiers_de_texte($courses) as $c) {
+            $links[$c['courseid']] ??= ['url' => $c['url'], 'create' => false, 'count' => null];
+        }
+    } else if (empty($outil['mod'])) {
+        foreach ($ids as $id) {
+            $links[$id] = ['url' => sprintf($outil['url'], $id), 'create' => false, 'count' => null];
+        }
+    } else if ($DB->record_exists('modules', ['name' => $outil['mod'], 'visible' => 1])) {
+        try {
+            [$insql, $params] = $DB->get_in_or_equal($ids, SQL_PARAMS_NAMED);
+            $params['modname'] = $outil['mod'];
+            $counts = $DB->get_records_sql_menu(
+                "SELECT cm.course, COUNT(cm.id)
+                   FROM {course_modules} cm
+                   JOIN {modules} m ON m.id = cm.module AND m.name = :modname
+                  WHERE cm.course $insql AND cm.deletioninprogress = 0
+               GROUP BY cm.course",
+                $params
+            );
+        } catch (Throwable $e) {
+            return $cache[$cachekey] = [];
+        }
+        foreach ($ids as $id) {
+            if (!empty($counts[$id])) {
+                $links[$id] = ['url' => '/mod/' . $outil['mod'] . '/index.php?id=' . $id, 'create' => false,
+                    'count' => (int)$counts[$id]];
+            } else if (has_capability('moodle/course:manageactivities', context_course::instance($id))) {
+                $links[$id] = ['url' => '/course/modedit.php?add=' . $outil['mod'] . '&course=' . $id
+                    . '&section=0&return=0', 'create' => true, 'count' => 0];
+            }
+        }
+    }
+    return $cache[$cachekey] = $links;
+}
+
+/**
+ * Entrée de menu d'un outil : lien direct s'il ne concerne qu'un cours,
+ * sinon la page Mes classes de cet outil (plus de sous-menu d'un lien par
+ * cours, illisible au-delà de quelques cours).
+ *
+ * @param array $courses objets cours
+ * @param string $key clé de theme_urdfs_outils()
+ * @return array liste de 0 ou 1 entrée
+ */
+function theme_urdfs_outil_item(array $courses, string $key): array {
+    $links = theme_urdfs_outil_links($courses, $key);
+    if (!$links) {
+        return [];
+    }
+    $outil = theme_urdfs_outils()[$key];
+    if ($key === 'etudiants') {
+        // Tous les étudiants de ses cours, filtrables par classe (etudiants.php).
+        $url = '/theme/urdfs/etudiants.php';
+    } else {
+        $url = count($links) === 1 ? reset($links)['url'] : '/theme/urdfs/classes.php?outil=' . $key;
+    }
+    return [['label' => $outil['label'], 'icon' => $outil['icon'], 'url' => $url]];
+}
+
+/**
+ * Cahiers de texte des cours donnés : activités Base de données créées depuis
+ * le modèle « Cahier de texte URDFS » (reconnues à leur champ Seance).
+ *
+ * @param array $courses objets cours {id, shortname, fullname}
+ * @return array sous-menu : ['label' => cours, 'url' => cahier], dans l'ordre des cours
+ */
+function theme_urdfs_cahiers_de_texte(array $courses): array {
+    global $DB;
+
+    if (empty($courses)) {
+        return [];
+    }
+    $labels = [];
+    foreach ($courses as $c) {
+        $labels[$c->id] = format_string($c->shortname ?: $c->fullname);
+    }
+    try {
+        [$insql, $params] = $DB->get_in_or_equal(array_keys($labels), SQL_PARAMS_NAMED);
+        $cahiers = $DB->get_records_sql(
+            "SELECT DISTINCT d.id, d.course
+               FROM {data} d
+               JOIN {data_fields} f ON f.dataid = d.id AND f.name = 'Seance'
+              WHERE d.course $insql
+           ORDER BY d.id",
+            $params
+        );
+    } catch (Throwable $e) {
+        return [];
+    }
+    $items = [];
+    foreach ($labels as $courseid => $label) {
+        foreach ($cahiers as $cahier) {
+            if ($cahier->course == $courseid) {
+                $items[] = ['label' => $label, 'url' => '/mod/data/view.php?d=' . $cahier->id,
+                    'courseid' => (int)$courseid];
+            }
+        }
+    }
+    return $items;
+}
+
+/**
+ * Entrée « Cahier de texte » : un lien par cours qui en a un.
+ *
+ * @param array $courses objets cours
+ * @return array liste de 0 ou 1 entrée
+ */
+function theme_urdfs_cahier_item(array $courses): array {
+    $cahiers = theme_urdfs_cahiers_de_texte($courses);
+    if (empty($cahiers)) {
+        return [];
+    }
+    $item = ['label' => theme_urdfs_str('nav_classlog'), 'icon' => 'book-open', 'url' => $cahiers[0]['url']];
+    if (count($cahiers) > 1) {
+        $item['children'] = $cahiers;
+    }
+    return [$item];
+}
+
+/**
+ * Entrées d'administration des attestations (Certificat personnalisé).
+ *
+ * @return array
+ */
+function theme_urdfs_attestations_item(): array {
+    return ['label' => theme_urdfs_str('nav_certificates'), 'icon' => 'certificate',
+        'url' => '/mod/customcert/manage_templates.php', 'children' => [
+            ['label' => theme_urdfs_str('nav_certtemplates'), 'url' => '/mod/customcert/manage_templates.php'],
+            ['label' => theme_urdfs_str('nav_verifycert'), 'url' => '/mod/customcert/verify_certificate.php'],
+        ]];
+}
+
+/**
  * Arbre de navigation ÉTUDIANT.
  *
  * @return array
  */
 function theme_urdfs_nav_tree_student(): array {
+    global $USER;
+
+    try {
+        $courses = array_values(array_filter(enrol_get_users_courses($USER->id, true, 'id, fullname, shortname'),
+            fn($c) => $c->id != SITEID));
+    } catch (Throwable $e) {
+        $courses = [];
+    }
+
     return [
-        ['group' => 'Apprentissage', 'items' => [
-            ['label' => 'Tableau de bord', 'icon' => 'gauge-high', 'url' => '/my/'],
-            ['label' => 'Mes cours', 'icon' => 'book', 'url' => '/my/courses.php'],
-            ['label' => 'Calendrier', 'icon' => 'calendar-days', 'url' => '/calendar/view.php?view=month'],
-            ['label' => 'Mes notes', 'icon' => 'chart-line', 'url' => '/grade/report/overview/index.php'],
-            ['label' => 'Mes badges', 'icon' => 'award', 'url' => '/badges/mybadges.php'],
+        ['group' => theme_urdfs_str('nav_learning'), 'items' => [
+            ['label' => theme_urdfs_str('nav_dashboard'), 'icon' => 'gauge-high', 'url' => '/my/'],
+            ['label' => theme_urdfs_str('nav_mycourses'), 'icon' => 'book', 'url' => '/my/courses.php'],
+            // Contenu des séances et travail à faire, cours par cours.
+            ...theme_urdfs_cahier_item($courses),
+            ['label' => theme_urdfs_str('nav_calendar'), 'icon' => 'calendar-days', 'url' => '/calendar/view.php?view=month'],
+            ['label' => theme_urdfs_str('nav_mygrades'), 'icon' => 'chart-line', 'url' => '/grade/report/overview/index.php'],
+            ['label' => theme_urdfs_str('nav_transcript'), 'icon' => 'file-lines', 'url' => '/local/urdfs/releve.php'],
+            ['label' => theme_urdfs_str('nav_mybadges'), 'icon' => 'award', 'url' => '/badges/mybadges.php'],
         ]],
-        ['group' => 'Communication', 'items' => [
-            ['label' => 'Messages', 'icon' => 'comments', 'url' => '/message/index.php'],
+        ['group' => theme_urdfs_str('nav_communication'), 'items' => [
+            ['label' => theme_urdfs_str('nav_messages'), 'icon' => 'comments', 'url' => '/message/index.php'],
         ]],
     ];
+}
+
+/**
+ * Le module Base de données $dataid est-il un cahier de texte URDFS ?
+ * (reconnu à son champ « Seance », comme dans theme_urdfs_cahiers_de_texte).
+ *
+ * @param int $dataid
+ * @return bool
+ */
+function theme_urdfs_is_cahier(int $dataid): bool {
+    global $DB;
+    try {
+        return $DB->record_exists('data_fields', ['dataid' => $dataid, 'name' => 'Seance']);
+    } catch (Throwable $e) {
+        return false;
+    }
+}
+
+/**
+ * L'utilisateur courant peut-il saisir des séances dans le cahier de texte
+ * du cours ? L'enseignant, le tuteur et le responsable de classe (étudiant(e)
+ * délégué(e), rôle responsableclasse, dans le cours ou sur sa catégorie)
+ * remplissent le cahier ; les autres étudiants le consultent.
+ * L'administration, le responsable pédagogique et le technopédagogue le
+ * consultent (lecture seule), même si Moodle leur en donnerait le droit.
+ *
+ * @param int $courseid
+ * @return bool
+ */
+function theme_urdfs_can_fill_cahier(int $courseid): bool {
+    global $USER;
+    if (!isloggedin() || isguestuser()) {
+        return false;
+    }
+    $roles = get_user_roles(context_course::instance($courseid), $USER->id, true);
+    foreach ($roles as $role) {
+        if (in_array($role->shortname, ['editingteacher', 'teacher', 'tuteur', 'responsableclasse'], true)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/**
+ * Entrée « Cahier de texte » en consultation (administration, technopédagogue,
+ * responsable pédagogique) : un lien par cours qui a un cahier.
+ *
+ * @param array|null $catids catégories à couvrir (null = toute la plateforme)
+ * @return array 0 ou 1 entrée de menu
+ */
+function theme_urdfs_cahier_consult_item(?array $catids = null): array {
+    global $DB;
+    if ($catids !== null && !$catids) {
+        return [];
+    }
+    try {
+        $where = 'id <> :site';
+        $params = ['site' => SITEID];
+        if ($catids !== null) {
+            [$insql, $inparams] = $DB->get_in_or_equal(array_values($catids), SQL_PARAMS_NAMED);
+            $where .= " AND category $insql";
+            $params += $inparams;
+        }
+        $courses = array_values($DB->get_records_select('course', $where, $params, 'fullname', 'id, fullname, shortname'));
+    } catch (Throwable $e) {
+        return [];
+    }
+    return theme_urdfs_cahier_item($courses);
 }

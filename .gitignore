@@ -20,15 +20,14 @@ postgres_data/
 commit-message.txt
 notes.md
 
-# Documentation MkDocs : environnement Python et site généré
-moodle-docs/.venv/
-moodle-docs/site/
+# Caches Python
 __pycache__/
 
 # Sauvegardes (elles ne doivent jamais entrer dans le dépôt)
 sauvegardes/
 *.sql.gz
 *.tar.gz
+*.dump
 
 # Artefacts Windows créés par WSL lors des copies depuis l'explorateur
 *:Zone.Identifier

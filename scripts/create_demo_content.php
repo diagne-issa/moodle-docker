@@ -2,11 +2,11 @@
 /**
  * URDFS - Remplit le cours vitrine de contenu pour la demo V1.
  *
- * Cours cible : "Algorithmique — L1 Data & IA — 2026".
+ * Cours cible : "Algorithmique - L1 Data & IA - 2026".
  * Ajoute : suivi d'achevement + une Page (support), un Forum, un Devoir.
  * Chaque activite est isolee (try/catch) : un echec n'empeche pas les autres.
  *
- * Lancement (depuis moodle-docker/) :
+ * Lancement (depuis integrations/moodle/) :
  *   cat scripts/create_demo_content.php | docker compose exec -T -u www-data moodle php
  *
  * @package   local_urdfs
@@ -64,13 +64,13 @@ function urdfs_addmod($course, stdClass $data): void {
     }
 }
 
-// 2) PAGE — support de cours.
+// 2) PAGE - support de cours.
 urdfs_addmod($course, (object) [
     'modulename'    => 'page',
-    'name'          => 'Support de cours — Introduction à l\'algorithmique',
+    'name'          => 'Support de cours - Introduction à l\'algorithmique',
     'intro'         => '<p>Support de la séance d\'introduction.</p>',
     'introformat'   => FORMAT_HTML,
-    'content'       => '<h3>Chapitre 1 — Les bases</h3>'
+    'content'       => '<h3>Chapitre 1 - Les bases</h3>'
                      . '<p>Un <strong>algorithme</strong> est une suite finie d\'instructions '
                      . 'permettant de résoudre un problème. Nous verrons : variables, conditions, '
                      . 'boucles et fonctions.</p><ul><li>Variables et types</li>'
@@ -84,7 +84,7 @@ urdfs_addmod($course, (object) [
     'completionview' => 1,  // termine quand consulte
 ]);
 
-// 3) FORUM — discussion.
+// 3) FORUM - discussion.
 urdfs_addmod($course, (object) [
     'modulename'    => 'forum',
     'name'          => 'Forum de discussion',
@@ -102,10 +102,10 @@ urdfs_addmod($course, (object) [
     'completion'    => 1,   // achevement manuel
 ]);
 
-// 4) DEVOIR (assign) — remise en ligne.
+// 4) DEVOIR (assign) - remise en ligne.
 urdfs_addmod($course, (object) [
     'modulename'    => 'assign',
-    'name'          => 'Devoir 1 — Exercices d\'algorithmique',
+    'name'          => 'Devoir 1 - Exercices d\'algorithmique',
     'intro'         => '<p>Rendez vos exercices (texte en ligne ou fichier PDF).</p>',
     'introformat'   => FORMAT_HTML,
     'alwaysshowdescription' => 1,

@@ -1,0 +1,111 @@
+site_name: Documentation Plateforme LMS URDFS
+site_description: Documentation de la plateforme d'apprentissage Moodle de l'URDFS
+site_author: Équipe URDFS
+docs_dir: docs
+
+# Thème Material : même présentation que la documentation du Hub
+# (urdfs-hub/docs/mkdocs.yml).
+theme:
+  name: material
+  language: fr
+  logo: assets/img/logo/logo-urdfs.png
+  favicon: assets/img/logo/icon.png
+  icon:
+    admonition:
+      tip: fontawesome/solid/key
+  features:
+    - content.code.copy
+
+  palette:
+    # Mode clair
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-7
+        name: Passer en mode sombre
+
+    # Mode sombre
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-4
+        name: Passer en mode clair
+
+  font:
+    text: Inter
+    code: Fira Code
+
+# CSS personnalisé : celui du Hub, plus quelques composants propres à cette
+# documentation (pastilles d'état, nuancier de la charte).
+extra_css:
+  - assets/css/custom.css
+  - assets/css/moodle.css
+
+extra_javascript:
+  - assets/js/mermaid-init.js
+  - https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js
+
+# Plugins
+plugins:
+  - search:
+      lang: fr
+
+# Navigation
+nav:
+  - Accueil: index.md
+
+  - Démarrer:
+      - Lancer la plateforme: demarrer/demarrage.md
+
+  - Technique:
+      - Architecture Docker: technique/architecture.md
+      - Le thème theme_urdfs: technique/theme.md
+      - Charte & design system: technique/charte.md
+      - Rôles & permissions: technique/roles.md
+      - Architecture pédagogique: technique/pedagogie.md
+      - Scripts d'automatisation: technique/scripts.md
+      - Connexion unique (Hub): technique/sso.md
+      - Inscriptions et relevé de notes: technique/inscriptions-hub.md
+      - Volumes horaires et emploi du temps: technique/emploi-du-temps.md
+
+  - Modes d'emploi:
+      - Technopédagogue: utiliser/technopedagogue.md
+      - Responsable pédagogique: utiliser/responsable.md
+      - Enseignant: utiliser/enseignant.md
+      - Étudiant: utiliser/etudiant.md
+
+  - Référence:
+      - Planning du projet: reference/planning.md
+      - Parcours de gestion d'une formation: reference/parcours-formation.md
+      - Créer et organiser un cours: technique/creation-cours.md
+      - Journal des décisions: reference/decisions.md
+      - Dépannage: reference/depannage.md
+      - Reste à faire: reference/roadmap.md
+
+# Extensions Markdown (celles du Hub, plus attr_list et md_in_html pour
+# les quelques blocs HTML conservés)
+markdown_extensions:
+  - attr_list
+  - md_in_html
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - admonition
+  - pymdownx.details
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid-source
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+# Copyright
+copyright: Copyright &copy; 2026 URDFS - Tous droits réservés

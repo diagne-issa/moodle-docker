@@ -1,0 +1,158 @@
+{{!
+    Theme URDFS - mise en page des pages de connexion (voir layout/login.php).
+
+    Structure et classes identiques à la connexion du Hub (thème Keycloak
+    urdfs-base, urdfs-layout.ftl + login.ftl) : les feuilles login/*.css du
+    thème s'appliquent telles quelles. Le contenu de la carte vient de la page
+    Moodle (output.main_content) : formulaire de connexion
+    (core/loginform.mustache), mot de passe oublié, changement de mot de passe...
+}}
+{{{ output.doctype }}}
+<html {{{ output.htmlattributes }}}>
+<head>
+    <title>{{{ output.page_title }}}</title>
+    <link rel="shortcut icon" href="{{{ output.favicon }}}" />
+    {{{ output.standard_head_html }}}
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {{{ styles }}}
+</head>
+
+<body {{{ bodyattributes }}}>
+{{> core/local/toast/wrapper}}
+{{{ output.standard_top_of_body_html }}}
+
+<main class="login-page">
+    <div class="login-background" aria-hidden="true">
+        <div class="login-circle login-circle-one"></div>
+        <div class="login-circle login-circle-two"></div>
+        <div class="login-grid"></div>
+    </div>
+
+    <div class="login-container">
+        <header class="login-header">
+            <a class="brand" href="{{homeurl}}">
+                <div class="brand-mark">
+                    <img src="{{logo}}" alt="{{sitename}}">
+                </div>
+                <div class="brand-name">
+                    <strong>URDFS</strong>
+                    <span>{{#str}}login_brandproduct, theme_urdfs{{/str}}</span>
+                </div>
+            </a>
+            <div class="login-header-actions">
+                <div class="institution">
+                    <span>{{#str}}login_institution, theme_urdfs{{/str}}</span>
+                    <span>{{#str}}login_country, theme_urdfs{{/str}}</span>
+                </div>
+                {{#langtoggle}}
+                    <nav class="login-locale" aria-label="{{#str}}language{{/str}}">
+                        <a class="login-locale-toggle" href="{{url}}" aria-label="{{label}}" title="{{label}}">{{code}}</a>
+                    </nav>
+                {{/langtoggle}}
+                {{! Même identifiant que le bouton de la vitrine : le script du
+                    thème (core_renderer::standard_head_html) gère le mode et le
+                    cookie partagé avec le Hub. }}
+                <button type="button" class="theme-toggle" id="urdfs-theme-toggle"
+                    data-light-label="{{#str}}lightmode, theme_urdfs{{/str}}"
+                    data-dark-label="{{#str}}darkmode, theme_urdfs{{/str}}"
+                    aria-label="{{#str}}darkmode, theme_urdfs{{/str}}" title="{{#str}}darkmode, theme_urdfs{{/str}}">
+                    <svg class="theme-icon-moon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13z"></path></svg>
+                    <svg class="theme-icon-sun" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></svg>
+                </button>
+            </div>
+        </header>
+
+        <div class="login-content">
+            <section class="login-left">
+                <div class="login-form urdfs-login-panel">
+                    {{#panelheader}}
+                        <div class="login-form-header">
+                            <div class="login-icon">
+                                <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"></path><circle cx="16.5" cy="7.5" r=".5"></circle></svg>
+                            </div>
+                            <div>
+                                <h1>{{title}}</h1>
+                                {{#subtitle}}<p>{{subtitle}}</p>{{/subtitle}}
+                            </div>
+                        </div>
+                    {{/panelheader}}
+                    {{{ output.course_content_header }}}
+                    {{{ output.main_content }}}
+                    {{{ output.course_content_footer }}}
+                </div>
+
+                <div class="login-help">
+                    <span>{{#str}}login_help, theme_urdfs{{/str}}</span>
+                    <a href="{{supporturl}}">
+                        {{#str}}login_support, theme_urdfs{{/str}}
+                        <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+                    </a>
+                </div>
+            </section>
+
+            <section class="sso-info">
+                <div class="sso-info-header">
+                    <div>
+                        <span>{{#str}}login_featurelabel, theme_urdfs{{/str}}</span>
+                        <h2>{{#str}}login_featureline1, theme_urdfs{{/str}}<br>{{#str}}login_featureline2, theme_urdfs{{/str}}</h2>
+                    </div>
+                </div>
+                <p class="sso-description">{{#str}}login_featureintro, theme_urdfs{{/str}}</p>
+                <div class="sso-features">
+                    <div class="sso-feature">
+                        <div class="sso-feature-icon" aria-hidden="true">
+                            <svg focusable="false" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M9 21V9"></path></svg>
+                        </div>
+                        <div>
+                            <strong>{{#str}}login_feature1, theme_urdfs{{/str}}</strong>
+                            <span>{{#str}}login_feature1_desc, theme_urdfs{{/str}}</span>
+                        </div>
+                        <svg class="sso-check" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m20 6-11 11-5-5"></path></svg>
+                    </div>
+                    <div class="sso-feature">
+                        <div class="sso-feature-icon" aria-hidden="true">
+                            <svg focusable="false" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg>
+                        </div>
+                        <div>
+                            <strong>{{#str}}login_feature2, theme_urdfs{{/str}}</strong>
+                            <span>{{#str}}login_feature2_desc, theme_urdfs{{/str}}</span>
+                        </div>
+                        <svg class="sso-check" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m20 6-11 11-5-5"></path></svg>
+                    </div>
+                    <div class="sso-feature">
+                        <div class="sso-feature-icon" aria-hidden="true">
+                            <svg focusable="false" viewBox="0 0 24 24"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg>
+                        </div>
+                        <div>
+                            <strong>{{#str}}login_feature3, theme_urdfs{{/str}}</strong>
+                            <span>{{#str}}login_feature3_desc, theme_urdfs{{/str}}</span>
+                        </div>
+                        <svg class="sso-check" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m20 6-11 11-5-5"></path></svg>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <footer class="login-footer">
+            <div>
+                <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg>
+                <span>{{#str}}login_secure, theme_urdfs{{/str}}</span>
+            </div>
+            <span>© {{year}} {{#str}}login_institution, theme_urdfs{{/str}}</span>
+            <div class="footer-links">
+                <a href="{{websiteurl}}">{{#str}}login_website, theme_urdfs{{/str}}</a>
+            </div>
+        </footer>
+    </div>
+</main>
+
+{{{ output.standard_after_main_region_html }}}
+{{{ output.standard_end_of_body_html }}}
+</body>
+</html>
+{{#js}}
+M.util.js_pending('theme_boost/loader');
+require(['theme_boost/loader'], function() {
+    M.util.js_complete('theme_boost/loader');
+});
+{{/js}}

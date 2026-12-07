@@ -1,0 +1,7892 @@
+{
+ "annee": "2026-2027",
+ "source": "Maquettes pédagogiques 26-27.xlsx ; MAQUETTE DE PROGRAMME LDIA V0",
+ "programmes": [
+  {
+   "name": "BUT Management de la Logistique et des Transports (MLT)",
+   "levels": [
+    {
+     "name": "BUT 1",
+     "semestres": [
+      {
+       "name": "S1",
+       "ues": [
+        {
+         "code": "MLT0111",
+         "name": "C1 - TRANSPORTER des marchandises et/ou des personnes (solutions de transport",
+         "description": "multimodal) 1",
+         "credits": 8,
+         "ecs": [
+          {
+           "code": "MLT01111",
+           "name": "R1.01 - Géographie des échanges",
+           "parts": [],
+           "coef": 3.5,
+           "cm": 10,
+           "td": 10,
+           "tpe": 2,
+           "vht": 22,
+           "ues": [
+            "MLT0111"
+           ],
+           "codes": [
+            "MLT01111"
+           ],
+           "coefs": {
+            "MLT0111": 3.5
+           }
+          },
+          {
+           "code": "MLT01112",
+           "name": "R1.02 - Transport routier de marchandises : contexte et techniques",
+           "parts": [],
+           "coef": 3.5,
+           "cm": 6,
+           "td": 10,
+           "tpe": 4,
+           "vht": 20,
+           "ues": [
+            "MLT0111"
+           ],
+           "codes": [
+            "MLT01112"
+           ],
+           "coefs": {
+            "MLT0111": 3.5
+           }
+          },
+          {
+           "code": "MLT01113",
+           "name": "R1.03 - Introduction générale au droit",
+           "parts": [],
+           "coef": 3,
+           "cm": 8,
+           "td": 8,
+           "tpe": 4,
+           "vht": 20,
+           "ues": [
+            "MLT0111"
+           ],
+           "codes": [
+            "MLT01113"
+           ],
+           "coefs": {
+            "MLT0111": 3
+           }
+          },
+          {
+           "code": "MLT01114",
+           "name": "R1.04 - Economie générale",
+           "parts": [],
+           "coef": 3,
+           "cm": 14,
+           "td": 14,
+           "tpe": 12,
+           "vht": 40,
+           "ues": [
+            "MLT0111"
+           ],
+           "codes": [
+            "MLT01114"
+           ],
+           "coefs": {
+            "MLT0111": 3
+           }
+          },
+          {
+           "code": "MLT01115",
+           "name": "SAÉ 1.01 - Étude des activités et acteurs du transport routier de marchandises en vue de la réponse à un appel d'offre",
+           "parts": [],
+           "coef": 15,
+           "tp": 12,
+           "sae": 46,
+           "vht": 58,
+           "ues": [
+            "MLT0111"
+           ],
+           "codes": [
+            "MLT01115"
+           ],
+           "coefs": {
+            "MLT0111": 15
+           }
+          }
+         ]
+        },
+        {
+         "code": "MLT0112",
+         "name": "C2 - ORGANISER la chaine logistique globale (opération logistique",
+         "description": "simple) 1",
+         "credits": 5,
+         "ecs": [
+          {
+           "code": "MLT01121",
+           "name": "R1.05 - Logistique globale",
+           "parts": [],
+           "coef": 3.5,
+           "cm": 10,
+           "td": 14,
+           "tpe": 6,
+           "vht": 30,
+           "ues": [
+            "MLT0112"
+           ],
+           "codes": [
+            "MLT01121"
+           ],
+           "coefs": {
+            "MLT0112": 3.5
+           }
+          },
+          {
+           "code": "MLT01122",
+           "name": "R1.06 - Entrepôts et plateformes logistiques",
+           "parts": [],
+           "coef": 3.5,
+           "cm": 6,
+           "td": 18,
+           "tpe": 6,
+           "vht": 30,
+           "ues": [
+            "MLT0112"
+           ],
+           "codes": [
+            "MLT01122"
+           ],
+           "coefs": {
+            "MLT0112": 3.5
+           }
+          },
+          {
+           "code": "MLT01123",
+           "name": "SAÉ 1.02 - Étude de l’entreposage et de la logistique",
+           "parts": [],
+           "coef": 12,
+           "tp": 8,
+           "sae": 32,
+           "vht": 40,
+           "ues": [
+            "MLT0112"
+           ],
+           "codes": [
+            "MLT01123"
+           ],
+           "coefs": {
+            "MLT0112": 12
+           }
+          }
+         ]
+        },
+        {
+         "code": "MLT0113",
+         "name": "C3 - MANAGER les ressources et les flux logistiques et transports (activité logistique ou",
+         "description": "transport simple) 1",
+         "credits": 7,
+         "ecs": [
+          {
+           "code": "MLT01131",
+           "name": "R1.07 - Comptabilité générale",
+           "parts": [],
+           "coef": 2.75,
+           "cm": 8,
+           "td": 16,
+           "tpe": 16,
+           "vht": 40,
+           "ues": [
+            "MLT0113"
+           ],
+           "codes": [
+            "MLT01131"
+           ],
+           "coefs": {
+            "MLT0113": 2.75
+           }
+          },
+          {
+           "code": "MLT01132",
+           "name": "R1.08 - Approche projet",
+           "parts": [],
+           "coef": 1.5,
+           "cm": 4,
+           "td": 8,
+           "tpe": 18,
+           "vht": 30,
+           "ues": [
+            "MLT0113"
+           ],
+           "codes": [
+            "MLT01132"
+           ],
+           "coefs": {
+            "MLT0113": 1.5
+           }
+          },
+          {
+           "code": "MLT01133",
+           "name": "R1.09 - Organisation et responsabilité sociétale de l’entreprise (RSE)",
+           "parts": [],
+           "coef": 2.75,
+           "cm": 8,
+           "td": 16,
+           "tpe": 6,
+           "vht": 30,
+           "ues": [
+            "MLT0113"
+           ],
+           "codes": [
+            "MLT01133"
+           ],
+           "coefs": {
+            "MLT0113": 2.75
+           }
+          },
+          {
+           "code": "MLT01134",
+           "name": "SAÉ 1.03 - Étude du fonctionnement d’une organisation de production de biens ou services",
+           "parts": [],
+           "coef": 12,
+           "tp": 8,
+           "sae": 32,
+           "vht": 40,
+           "ues": [
+            "MLT0113"
+           ],
+           "codes": [
+            "MLT01134"
+           ],
+           "coefs": {
+            "MLT0113": 12
+           }
+          }
+         ]
+        },
+        {
+         "code": "MLT0114",
+         "name": "CT1- Informatique, mathématiques et statistiques 1",
+         "description": "",
+         "credits": 4,
+         "ecs": [
+          {
+           "code": "MLT01141",
+           "name": "R1.10 - Initiation aux outils de la bureautique",
+           "parts": [],
+           "coef": 4.5,
+           "tp": 26,
+           "tpe": 14,
+           "vht": 40,
+           "ues": [
+            "MLT0114"
+           ],
+           "codes": [
+            "MLT01141"
+           ],
+           "coefs": {
+            "MLT0114": 4.5
+           }
+          },
+          {
+           "code": "MLT01142",
+           "name": "R1.14 - Calculs mathématiques pour la logistique et le transport",
+           "parts": [],
+           "coef": 4.5,
+           "td": 24,
+           "tpe": 16,
+           "vht": 40,
+           "ues": [
+            "MLT0114"
+           ],
+           "codes": [
+            "MLT01142"
+           ],
+           "coefs": {
+            "MLT0114": 4.5
+           }
+          }
+         ]
+        },
+        {
+         "code": "MLT0115",
+         "name": "CT2-Langues et communication 1",
+         "description": "",
+         "credits": 4.8,
+         "ecs": [
+          {
+           "code": "MLT01151",
+           "name": "R1.11 - Expression, communication et méthodologie de travail universitaire",
+           "parts": [],
+           "coef": 4.5,
+           "td": 16,
+           "tp": 6,
+           "tpe": 10,
+           "vht": 32,
+           "ues": [
+            "MLT0115"
+           ],
+           "codes": [
+            "MLT01151"
+           ],
+           "coefs": {
+            "MLT0115": 4.5
+           }
+          },
+          {
+           "code": "MLT01152",
+           "name": "R1.12 - Anglais professionnel et de communication",
+           "parts": [],
+           "coef": 4.5,
+           "td": 14,
+           "tp": 10,
+           "tpe": 12,
+           "vht": 36,
+           "ues": [
+            "MLT0115"
+           ],
+           "codes": [
+            "MLT01152"
+           ],
+           "coefs": {
+            "MLT0115": 4.5
+           }
+          },
+          {
+           "code": "MLT01153",
+           "name": "R1.13 - Langue vivante 2, langue professionnelle et de communication (Mandarin)",
+           "parts": [],
+           "coef": 3,
+           "td": 10,
+           "tp": 6,
+           "tpe": 12,
+           "vht": 28,
+           "ues": [
+            "MLT0115"
+           ],
+           "codes": [
+            "MLT01153"
+           ],
+           "coefs": {
+            "MLT0115": 3
+           }
+          }
+         ]
+        },
+        {
+         "code": "MLT0116",
+         "name": "CT3-Projet de l'étudiant 1",
+         "description": "",
+         "credits": 1.2,
+         "ecs": [
+          {
+           "code": "MLT01161",
+           "name": "R1.15 - PPP (Projet personnel et professionnel)",
+           "parts": [],
+           "coef": 3,
+           "tp": 8,
+           "tpe": 2,
+           "vht": 10,
+           "ues": [
+            "MLT0116"
+           ],
+           "codes": [
+            "MLT01161"
+           ],
+           "coefs": {
+            "MLT0116": 3
+           }
+          },
+          {
+           "code": "MLT01162",
+           "name": "Portfolio S1",
+           "parts": [],
+           "coef": 14,
+           "tp": 4,
+           "tpe": 10,
+           "vht": 14,
+           "ues": [
+            "MLT0116"
+           ],
+           "codes": [
+            "MLT01162"
+           ],
+           "coefs": {
+            "MLT0116": 14
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "S2",
+       "ues": [
+        {
+         "code": "MLT0121",
+         "name": "CF1 - Transporter des marchandises et/ou des personnes 2",
+         "description": "",
+         "credits": 9.3,
+         "ecs": [
+          {
+           "code": "MLT01211",
+           "name": "R2.01 - Economie des transports",
+           "parts": [],
+           "coef": 3.5,
+           "cm": 18,
+           "td": 18,
+           "tpe": 4,
+           "vht": 40,
+           "ues": [
+            "MLT0121"
+           ],
+           "codes": [
+            "MLT01211"
+           ],
+           "coefs": {
+            "MLT0121": 3.5
+           }
+          },
+          {
+           "code": "MLT01212",
+           "name": "R2.02 - Calcul de coûts de transport",
+           "parts": [],
+           "coef": 2,
+           "td": 12,
+           "tpe": 8,
+           "vht": 20,
+           "ues": [
+            "MLT0121"
+           ],
+           "codes": [
+            "MLT01212"
+           ],
+           "coefs": {
+            "MLT0121": 2
+           }
+          },
+          {
+           "code": "MLT01213",
+           "name": "R2.03 - Transport routier de marchandises : exploitation",
+           "parts": [],
+           "coef": 2.5,
+           "cm": 6,
+           "td": 10,
+           "tpe": 4,
+           "vht": 20,
+           "ues": [
+            "MLT0121"
+           ],
+           "codes": [
+            "MLT01213"
+           ],
+           "coefs": {
+            "MLT0121": 2.5
+           }
+          },
+          {
+           "code": "MLT01214",
+           "name": "R2.04 - Mobilités et transports de personnes",
+           "parts": [],
+           "coef": 2.5,
+           "cm": 8,
+           "td": 8,
+           "tpe": 4,
+           "vht": 20,
+           "ues": [
+            "MLT0121"
+           ],
+           "codes": [
+            "MLT01214"
+           ],
+           "coefs": {
+            "MLT0121": 2.5
+           }
+          },
+          {
+           "code": "MLT01215",
+           "name": "R2.05 - Transport maritime et opérations portuaires",
+           "parts": [],
+           "coef": 4,
+           "cm": 14,
+           "td": 16,
+           "tpe": 10,
+           "vht": 40,
+           "ues": [
+            "MLT0121"
+           ],
+           "codes": [
+            "MLT01215"
+           ],
+           "coefs": {
+            "MLT0121": 4
+           }
+          },
+          {
+           "code": "MLT01216",
+           "name": "SAÉ 2.01 - Étude de solutions de transport TRM et/ou Maritime",
+           "parts": [],
+           "coef": 6,
+           "tp": 12,
+           "sae": 20,
+           "vht": 32,
+           "ues": [
+            "MLT0121"
+           ],
+           "codes": [
+            "MLT01216"
+           ],
+           "coefs": {
+            "MLT0121": 6
+           }
+          },
+          {
+           "code": "MLT01217",
+           "name": "SAÉ 2.02 - Étude des activités et acteurs du transport de voyageurs",
+           "parts": [],
+           "coef": 3,
+           "tp": 4,
+           "sae": 10,
+           "vht": 14,
+           "ues": [
+            "MLT0121"
+           ],
+           "codes": [
+            "MLT01217"
+           ],
+           "coefs": {
+            "MLT0121": 3
+           }
+          }
+         ]
+        },
+        {
+         "code": "MLT0122",
+         "name": "CF2 - Organiser la chaine logistique globale 2",
+         "description": "",
+         "credits": 4,
+         "ecs": [
+          {
+           "code": "MLT01221",
+           "name": "R2.06 - Logistique et commerce international",
+           "parts": [],
+           "coef": 3.5,
+           "cm": 10,
+           "td": 14,
+           "tpe": 6,
+           "vht": 30,
+           "ues": [
+            "MLT0122"
+           ],
+           "codes": [
+            "MLT01221"
+           ],
+           "coefs": {
+            "MLT0122": 3.5
+           }
+          },
+          {
+           "code": "MLT01222",
+           "name": "R2.07 - Introduction à la gestion des stocks et des approvisionnements",
+           "parts": [],
+           "coef": 2.5,
+           "cm": 4,
+           "td": 6,
+           "tpe": 5,
+           "vht": 15,
+           "ues": [
+            "MLT0122"
+           ],
+           "codes": [
+            "MLT01222"
+           ],
+           "coefs": {
+            "MLT0122": 2.5
+           }
+          },
+          {
+           "code": "MLT01223",
+           "name": "R2.08 - Achats",
+           "parts": [],
+           "coef": 2.5,
+           "td": 12,
+           "tpe": 3,
+           "vht": 15,
+           "ues": [
+            "MLT0122"
+           ],
+           "codes": [
+            "MLT01223"
+           ],
+           "coefs": {
+            "MLT0122": 2.5
+           }
+          },
+          {
+           "code": "MLT01224",
+           "name": "SAÉ 2.03 - Pilotage d’un processus d’achats et gestion des stocks",
+           "parts": [],
+           "coef": 6,
+           "tp": 12,
+           "sae": 22,
+           "vht": 34,
+           "ues": [
+            "MLT0122"
+           ],
+           "codes": [
+            "MLT01224"
+           ],
+           "coefs": {
+            "MLT0122": 6
+           }
+          }
+         ]
+        },
+        {
+         "code": "MLT0123",
+         "name": "CF3 - Manager les ressources et les flux logistiques et transports 2",
+         "description": "",
+         "credits": 5,
+         "ecs": [
+          {
+           "code": "MLT01231",
+           "name": "R2.09 - Droit commercial",
+           "parts": [],
+           "coef": 2.25,
+           "cm": 4,
+           "td": 6,
+           "tpe": 5,
+           "vht": 15,
+           "ues": [
+            "MLT0123"
+           ],
+           "codes": [
+            "MLT01231"
+           ],
+           "coefs": {
+            "MLT0123": 2.25
+           }
+          },
+          {
+           "code": "MLT01232",
+           "name": "R2.10 - Marketing et négociation commerciale",
+           "parts": [],
+           "coef": 3.5,
+           "cm": 12,
+           "td": 14,
+           "tpe": 5,
+           "vht": 31,
+           "ues": [
+            "MLT0123"
+           ],
+           "codes": [
+            "MLT01232"
+           ],
+           "coefs": {
+            "MLT0123": 3.5
+           }
+          },
+          {
+           "code": "MLT01233",
+           "name": "R2.11 - Conduite de projet",
+           "parts": [],
+           "coef": 2.75,
+           "td": 8,
+           "tp": 4,
+           "tpe": 18,
+           "vht": 30,
+           "ues": [
+            "MLT0123"
+           ],
+           "codes": [
+            "MLT01233"
+           ],
+           "coefs": {
+            "MLT0123": 2.75
+           }
+          },
+          {
+           "code": "MLT01234",
+           "name": "SAÉ 2.04 - Proposition d’une offre de produit ou de service",
+           "parts": [],
+           "coef": 6,
+           "tp": 12,
+           "sae": 22,
+           "vht": 34,
+           "ues": [
+            "MLT0123"
+           ],
+           "codes": [
+            "MLT01234"
+           ],
+           "coefs": {
+            "MLT0123": 6
+           }
+          }
+         ]
+        },
+        {
+         "code": "MLT0124",
+         "name": "CT1-Informatique, mathématiques et statistiques 2",
+         "description": "",
+         "credits": 3,
+         "ecs": [
+          {
+           "code": "MLT01241",
+           "name": "R2.12 - Utilisation d’un tableur",
+           "parts": [],
+           "coef": 3.75,
+           "tp": 26,
+           "tpe": 4,
+           "vht": 30,
+           "ues": [
+            "MLT0124"
+           ],
+           "codes": [
+            "MLT01241"
+           ],
+           "coefs": {
+            "MLT0124": 3.75
+           }
+          },
+          {
+           "code": "MLT01242",
+           "name": "R2.16 - Statistiques et prévisions",
+           "parts": [],
+           "coef": 3.75,
+           "td": 10,
+           "tp": 16,
+           "tpe": 4,
+           "vht": 30,
+           "ues": [
+            "MLT0124"
+           ],
+           "codes": [
+            "MLT01242"
+           ],
+           "coefs": {
+            "MLT0124": 3.75
+           }
+          }
+         ]
+        },
+        {
+         "code": "MLT0125",
+         "name": "CT2-Langues et communication 2",
+         "description": "",
+         "credits": 4,
+         "ecs": [
+          {
+           "code": "MLT01251",
+           "name": "R2.13 - Expression, communication et méthodologie de travail universitaire",
+           "parts": [],
+           "coef": 3.75,
+           "td": 16,
+           "tp": 8,
+           "tpe": 6,
+           "vht": 30,
+           "ues": [
+            "MLT0125"
+           ],
+           "codes": [
+            "MLT01251"
+           ],
+           "coefs": {
+            "MLT0125": 3.75
+           }
+          },
+          {
+           "code": "MLT01252",
+           "name": "R2.14 - Anglais professionnel et de communication",
+           "parts": [],
+           "coef": 3.75,
+           "td": 10,
+           "tp": 16,
+           "tpe": 4,
+           "vht": 30,
+           "ues": [
+            "MLT0125"
+           ],
+           "codes": [
+            "MLT01252"
+           ],
+           "coefs": {
+            "MLT0125": 3.75
+           }
+          },
+          {
+           "code": "MLT01253",
+           "name": "R2.15 - Langue vivante 2, langue professionnelle et de communication (Mandarin)",
+           "parts": [],
+           "coef": 3,
+           "td": 8,
+           "tp": 8,
+           "tpe": 4,
+           "vht": 20,
+           "ues": [
+            "MLT0125"
+           ],
+           "codes": [
+            "MLT01253"
+           ],
+           "coefs": {
+            "MLT0125": 3
+           }
+          }
+         ]
+        },
+        {
+         "code": "MLT0126",
+         "name": "CT3-Projet de l'étudiant 2",
+         "description": "",
+         "credits": 2,
+         "ecs": [
+          {
+           "code": "MLT01261",
+           "name": "R2.17 - PPP (Projet personnel et professionnel)",
+           "parts": [],
+           "coef": 3,
+           "tp": 10,
+           "sae": 6,
+           "vht": 16,
+           "ues": [
+            "MLT0126"
+           ],
+           "codes": [
+            "MLT01261"
+           ],
+           "coefs": {
+            "MLT0126": 3
+           }
+          },
+          {
+           "code": "MLT01263",
+           "name": "Portfolio S2",
+           "parts": [],
+           "coef": 3,
+           "tp": 8,
+           "tpe": 26,
+           "vht": 34,
+           "ues": [
+            "MLT0126"
+           ],
+           "codes": [
+            "MLT01263"
+           ],
+           "coefs": {
+            "MLT0126": 3
+           }
+          }
+         ]
+        },
+        {
+         "code": "MLT0127",
+         "name": "STAGE de 1 mois (4 semaines x 35 heures)",
+         "description": "",
+         "credits": 3,
+         "ecs": [
+          {
+           "code": "MLT01271",
+           "name": "STAGE de 1 mois (4 semaines x 35 heures)",
+           "parts": [],
+           "ues": [
+            "MLT0127"
+           ],
+           "codes": [
+            "MLT01271"
+           ],
+           "coefs": {
+            "MLT0127": null
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "BUT 2",
+     "semestres": [
+      {
+       "name": "S3",
+       "ues": [
+        {
+         "code": "MLT0231",
+         "name": "C1 - TRANSPORTER des marchandises et/ou des personnes. Construire un schéma transport 1",
+         "description": "",
+         "credits": 10.2,
+         "ecs": [
+          {
+           "code": "MLT02311",
+           "name": "R3.01 - Transports urbains et interurbains de personnes : exploitation",
+           "parts": [],
+           "coef": 3,
+           "cm": 8,
+           "td": 8,
+           "tpe": 8,
+           "vht": 24,
+           "ues": [
+            "MLT0231"
+           ],
+           "codes": [
+            "MLT02311"
+           ],
+           "coefs": {
+            "MLT0231": 3
+           }
+          },
+          {
+           "code": "MLT02312",
+           "name": "R3.02 - Droit des transports",
+           "parts": [],
+           "coef": 3.5,
+           "cm": 14,
+           "td": 4,
+           "tpe": 9,
+           "vht": 27,
+           "ues": [
+            "MLT0231"
+           ],
+           "codes": [
+            "MLT02312"
+           ],
+           "coefs": {
+            "MLT0231": 3.5
+           }
+          },
+          {
+           "code": "MLT02313",
+           "name": "R3.03 - Transport maritime et fluvial",
+           "parts": [],
+           "coef": 2.25,
+           "cm": 6,
+           "td": 6,
+           "tpe": 6,
+           "vht": 18,
+           "ues": [
+            "MLT0231"
+           ],
+           "codes": [
+            "MLT02313"
+           ],
+           "coefs": {
+            "MLT0231": 2.25
+           }
+          },
+          {
+           "code": "MLT02314",
+           "name": "R3.04 - Transport aérien",
+           "parts": [],
+           "coef": 3,
+           "cm": 8,
+           "td": 8,
+           "tpe": 8,
+           "vht": 24,
+           "ues": [
+            "MLT0231"
+           ],
+           "codes": [
+            "MLT02314"
+           ],
+           "coefs": {
+            "MLT0231": 3
+           }
+          },
+          {
+           "code": "MLT02315",
+           "name": "R3.05 - Transport routier de marchandises : approfondissement",
+           "parts": [],
+           "coef": 2.25,
+           "td": 14,
+           "tpe": 7,
+           "vht": 21,
+           "ues": [
+            "MLT0231"
+           ],
+           "codes": [
+            "MLT02315"
+           ],
+           "coefs": {
+            "MLT0231": 2.25
+           }
+          },
+          {
+           "code": "MLT02316",
+           "name": "R3.06 - Gestion financière",
+           "parts": [],
+           "coef": 3,
+           "cm": 6,
+           "td": 10,
+           "tpe": 8,
+           "vht": 24,
+           "ues": [
+            "MLT0231"
+           ],
+           "codes": [
+            "MLT02316"
+           ],
+           "coefs": {
+            "MLT0231": 3
+           }
+          },
+          {
+           "code": "MLT02317",
+           "name": "SAÉ 3.MSCC.01 - Création de services pour les voyageurs dans un environnement connecté",
+           "parts": [],
+           "coef": 12.5,
+           "td": 8,
+           "tp": 14,
+           "tpe": 4,
+           "sae": 40,
+           "vht": 66,
+           "ues": [
+            "MLT0231"
+           ],
+           "codes": [
+            "MLT02317"
+           ],
+           "coefs": {
+            "MLT0231": 12.5
+           }
+          }
+         ]
+        },
+        {
+         "code": "MLT0232",
+         "name": "C2 - ORGANISER la chaine logistique globale. Organiser une opération logistique",
+         "description": "complexe 1",
+         "credits": 3.4,
+         "ecs": [
+          {
+           "code": "MLT02321",
+           "name": "R3.07 - Systèmes d’information appliqués",
+           "parts": [],
+           "coef": 2.5,
+           "td": 8,
+           "tp": 8,
+           "tpe": 4,
+           "vht": 20,
+           "ues": [
+            "MLT0232"
+           ],
+           "codes": [
+            "MLT02321"
+           ],
+           "coefs": {
+            "MLT0232": 2.5
+           }
+          },
+          {
+           "code": "MLT02322",
+           "name": "R3.08 - Gestion des stocks et des approvisionnements : approfondissement",
+           "parts": [],
+           "coef": 3,
+           "cm": 6,
+           "td": 10,
+           "tpe": 8,
+           "vht": 24,
+           "ues": [
+            "MLT0232"
+           ],
+           "codes": [
+            "MLT02322"
+           ],
+           "coefs": {
+            "MLT0232": 3
+           }
+          },
+          {
+           "code": "MLT02323",
+           "name": "R3.09 - Logistique de distribution",
+           "parts": [],
+           "coef": 2.5,
+           "cm": 6,
+           "td": 10,
+           "tpe": 8,
+           "vht": 24,
+           "ues": [
+            "MLT0232"
+           ],
+           "codes": [
+            "MLT02323"
+           ],
+           "coefs": {
+            "MLT0232": 2.5
+           }
+          }
+         ]
+        },
+        {
+         "code": "MLT0233",
+         "name": "C3 - MANAGER les ressources et les flux logistiques et transport. Piloter une activité logistique ou",
+         "description": "transport complexe 1",
+         "credits": 7,
+         "ecs": [
+          {
+           "code": "MLT02331",
+           "name": "R3.10 - Calcul de coûts complets",
+           "parts": [],
+           "coef": 2.75,
+           "cm": 6,
+           "td": 10,
+           "tpe": 8,
+           "vht": 24,
+           "ues": [
+            "MLT0233"
+           ],
+           "codes": [
+            "MLT02331"
+           ],
+           "coefs": {
+            "MLT0233": 2.75
+           }
+          },
+          {
+           "code": "MLT02332",
+           "name": "R3.11 - Démarche qualité",
+           "parts": [],
+           "coef": 1.75,
+           "cm": 6,
+           "td": 6,
+           "tpe": 6,
+           "vht": 18,
+           "ues": [
+            "MLT0233"
+           ],
+           "codes": [
+            "MLT02332"
+           ],
+           "coefs": {
+            "MLT0233": 1.75
+           }
+          },
+          {
+           "code": "MLT02333",
+           "name": "R3.12 - Management de projet et méthodes agiles",
+           "parts": [],
+           "coef": 1.75,
+           "cm": 2,
+           "td": 4,
+           "tp": 6,
+           "tpe": 3,
+           "vht": 15,
+           "ues": [
+            "MLT0233"
+           ],
+           "codes": [
+            "MLT02333"
+           ],
+           "coefs": {
+            "MLT0233": 1.75
+           }
+          },
+          {
+           "code": "MLT02334",
+           "name": "R3.13 - Logistique internationale",
+           "parts": [],
+           "coef": 1.75,
+           "cm": 8,
+           "td": 4,
+           "tpe": 9,
+           "vht": 21,
+           "ues": [
+            "MLT0233"
+           ],
+           "codes": [
+            "MLT02334"
+           ],
+           "coefs": {
+            "MLT0233": 1.75
+           }
+          },
+          {
+           "code": "MLT02335",
+           "name": "SAÉ 3.MSCC.02 - Conception de solutions logistiques en approvisionnement et distribution dans un environnement connecté",
+           "parts": [],
+           "coef": 23.75,
+           "td": 8,
+           "tp": 10,
+           "tpe": 4,
+           "sae": 40,
+           "vht": 62,
+           "ues": [
+            "MLT0233"
+           ],
+           "codes": [
+            "MLT02335"
+           ],
+           "coefs": {
+            "MLT0233": 23.75
+           }
+          }
+         ]
+        },
+        {
+         "code": "MLT0234",
+         "name": "C4_MSCC - Mettre en oeuvre la digitalisation des processus. Participer au déploiement des",
+         "description": "solutions connectées simples 1",
+         "credits": 2,
+         "ecs": [
+          {
+           "code": "MLT02341",
+           "name": "R3.MSCC.20 - Initiation au développement d’applications informatiques",
+           "parts": [],
+           "coef": 1.25,
+           "tp": 12,
+           "tpe": 10,
+           "vht": 22,
+           "ues": [
+            "MLT0234"
+           ],
+           "codes": [
+            "MLT02341"
+           ],
+           "coefs": {
+            "MLT0234": 1.25
+           }
+          },
+          {
+           "code": "MLT02342",
+           "name": "R3.MSCC.21 - Innovations technologiques pour la mobilité et la supply chain",
+           "parts": [],
+           "coef": 1.25,
+           "td": 10,
+           "tpe": 8,
+           "vht": 18,
+           "ues": [
+            "MLT0234"
+           ],
+           "codes": [
+            "MLT02342"
+           ],
+           "coefs": {
+            "MLT0234": 1.25
+           }
+          }
+         ]
+        },
+        {
+         "code": "MLT0235",
+         "name": "CT1- Informatique, mathématiques et statistiques 3",
+         "description": "",
+         "credits": 2,
+         "ecs": [
+          {
+           "code": "MLT02352",
+           "name": "R3.14 - Utilisation approfondie d’un tableur",
+           "parts": [],
+           "coef": 4,
+           "td": 2,
+           "tp": 14,
+           "tpe": 5,
+           "vht": 21,
+           "ues": [
+            "MLT0235"
+           ],
+           "codes": [
+            "MLT02352"
+           ],
+           "coefs": {
+            "MLT0235": 4
+           }
+          },
+          {
+           "code": "MLT02351",
+           "name": "R3.18 - Probabilités et mathématiques financières",
+           "parts": [],
+           "coef": 4,
+           "td": 4,
+           "tp": 16,
+           "tpe": 2,
+           "vht": 22,
+           "ues": [
+            "MLT0235"
+           ],
+           "codes": [
+            "MLT02351"
+           ],
+           "coefs": {
+            "MLT0235": 4
+           }
+          }
+         ]
+        },
+        {
+         "code": "MLT0236",
+         "name": "CT2-Langues et communication 3",
+         "description": "",
+         "credits": 3.25,
+         "ecs": [
+          {
+           "code": "MLT02361",
+           "name": "R3.15 - Expression et communication",
+           "parts": [],
+           "coef": 3,
+           "td": 8,
+           "tp": 8,
+           "tpe": 4,
+           "vht": 20,
+           "ues": [
+            "MLT0236"
+           ],
+           "codes": [
+            "MLT02361"
+           ],
+           "coefs": {
+            "MLT0236": 3
+           }
+          },
+          {
+           "code": "MLT02362",
+           "name": "R3.16 - Anglais professionnel et de communication",
+           "parts": [],
+           "coef": 4,
+           "td": 6,
+           "tp": 16,
+           "tpe": 3,
+           "vht": 25,
+           "ues": [
+            "MLT0236"
+           ],
+           "codes": [
+            "MLT02362"
+           ],
+           "coefs": {
+            "MLT0236": 4
+           }
+          },
+          {
+           "code": "MLT02363",
+           "name": "R3.17 - Langue vivante 2, langue professionnelle et de communication( Mandarin)",
+           "parts": [],
+           "coef": 2,
+           "td": 8,
+           "tp": 8,
+           "tpe": 4,
+           "vht": 20,
+           "ues": [
+            "MLT0236"
+           ],
+           "codes": [
+            "MLT02363"
+           ],
+           "coefs": {
+            "MLT0236": 2
+           }
+          }
+         ]
+        },
+        {
+         "code": "MLT0237",
+         "name": "CT3-Projet de l'étudiant 3",
+         "description": "",
+         "credits": 2,
+         "ecs": [
+          {
+           "code": "MLT02371",
+           "name": "R3.19 - PPP (Projet personnel et professionnel)",
+           "parts": [],
+           "td": 2,
+           "tp": 6,
+           "tpe": 4,
+           "vht": 12,
+           "ues": [
+            "MLT0237"
+           ],
+           "codes": [
+            "MLT02371"
+           ],
+           "coefs": {
+            "MLT0237": null
+           }
+          },
+          {
+           "code": "MLT02372",
+           "name": "PORTFOLIO - Portfolio S3",
+           "parts": [],
+           "coef": 1,
+           "td": 2,
+           "tp": 6,
+           "sae": 20,
+           "vht": 28,
+           "ues": [
+            "MLT0237"
+           ],
+           "codes": [
+            "MLT02372"
+           ],
+           "coefs": {
+            "MLT0237": 1
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "S4",
+       "ues": [
+        {
+         "code": "MLT0241",
+         "name": "C1 - TRANSPORTER des marchandises et/ou des personnes. Construire un schéma transport 2",
+         "description": "",
+         "credits": 4.03,
+         "ecs": [
+          {
+           "code": "MLT02411",
+           "name": "R4.01 - Droit du travail",
+           "parts": [],
+           "coef": 4.25,
+           "cm": 8,
+           "td": 8,
+           "tpe": 4.8,
+           "vht": 20.8,
+           "ues": [
+            "MLT0241"
+           ],
+           "codes": [
+            "MLT02411"
+           ],
+           "coefs": {
+            "MLT0241": 4.25
+           }
+          },
+          {
+           "code": "MLT02412",
+           "name": "R4.02 - Transport routier de marchandises : affrètement",
+           "parts": [],
+           "coef": 4,
+           "td": 10,
+           "tpe": 3,
+           "vht": 13,
+           "ues": [
+            "MLT0241"
+           ],
+           "codes": [
+            "MLT02412"
+           ],
+           "coefs": {
+            "MLT0241": 4
+           }
+          },
+          {
+           "code": "MLT02413",
+           "name": "R4.03 - Douane et logistique",
+           "parts": [],
+           "coef": 4.5,
+           "cm": 16,
+           "td": 4,
+           "tpe": 6,
+           "vht": 26,
+           "ues": [
+            "MLT0241"
+           ],
+           "codes": [
+            "MLT02413"
+           ],
+           "coefs": {
+            "MLT0241": 4.5
+           }
+          },
+          {
+           "code": "MLT02414",
+           "name": "R4.04 - Transport ferroviaire",
+           "parts": [],
+           "coef": 4.25,
+           "cm": 8,
+           "td": 8,
+           "tpe": 4.8,
+           "vht": 20.8,
+           "ues": [
+            "MLT0241"
+           ],
+           "codes": [
+            "MLT02414"
+           ],
+           "coefs": {
+            "MLT0241": 4.25
+           }
+          }
+         ]
+        },
+        {
+         "code": "MLT0242",
+         "name": "C2 - ORGANISER la chaine logistique globale. Organiser une opération logistique 2",
+         "description": "complexe",
+         "credits": 4.38,
+         "ecs": [
+          {
+           "code": "MLT02421",
+           "name": "R4.05 - Gestion de production",
+           "parts": [],
+           "coef": 4.5,
+           "cm": 6,
+           "td": 10,
+           "tpe": 4.8,
+           "vht": 20.8,
+           "ues": [
+            "MLT0242"
+           ],
+           "codes": [
+            "MLT02421"
+           ],
+           "coefs": {
+            "MLT0242": 4.5
+           }
+          },
+          {
+           "code": "MLT02422",
+           "name": "R4.06 - Organisation logistique",
+           "parts": [],
+           "coef": 3.5,
+           "cm": 6,
+           "td": 10,
+           "tpe": 4.8,
+           "vht": 20.8,
+           "ues": [
+            "MLT0242"
+           ],
+           "codes": [
+            "MLT02422"
+           ],
+           "coefs": {
+            "MLT0242": 3.5
+           }
+          },
+          {
+           "code": "MLT02423",
+           "name": "SAÉ 4.MSCC.02 - Conception de solutions intralogistiques dans un environnement connecté",
+           "parts": [],
+           "td": 8,
+           "tp": 8,
+           "sae": 30,
+           "vht": 46,
+           "ues": [
+            "MLT0242"
+           ],
+           "codes": [
+            "MLT02423"
+           ],
+           "coefs": {
+            "MLT0242": null
+           }
+          }
+         ]
+        },
+        {
+         "code": "MLT0243",
+         "name": "C3 - MANAGER les ressources et les flux logistiques et transport. Piloter une activité logistique ou transport complexe 2",
+         "description": "",
+         "credits": 5,
+         "ecs": [
+          {
+           "code": "MLT02431",
+           "name": "R4.07 - Contrôle de gestion",
+           "parts": [],
+           "coef": 2.5,
+           "td": 14,
+           "tpe": 4.2,
+           "vht": 18.2,
+           "ues": [
+            "MLT0243"
+           ],
+           "codes": [
+            "MLT02431"
+           ],
+           "coefs": {
+            "MLT0243": 2.5
+           }
+          },
+          {
+           "code": "MLT02432",
+           "name": "R4.08 - Gestion budgétaire",
+           "parts": [],
+           "coef": 2.5,
+           "cm": 4,
+           "td": 10,
+           "tpe": 4.2,
+           "vht": 18.2,
+           "ues": [
+            "MLT0243"
+           ],
+           "codes": [
+            "MLT02432"
+           ],
+           "coefs": {
+            "MLT0243": 2.5
+           }
+          },
+          {
+           "code": "MLT02433",
+           "name": "R4.09 - Techniques quantitatives et recherche opérationnelle : théorie des graphes",
+           "parts": [],
+           "coef": 3,
+           "td": 16,
+           "tpe": 4.8,
+           "vht": 20.8,
+           "ues": [
+            "MLT0243"
+           ],
+           "codes": [
+            "MLT02433"
+           ],
+           "coefs": {
+            "MLT0243": 3
+           }
+          },
+          {
+           "code": "MLT02434",
+           "name": "SAÉ 4.MSCC.01 - Organisation d’acheminements internationaux de marchandises dans un environnement connecté",
+           "parts": [],
+           "coef": 10.5,
+           "td": 8,
+           "tp": 10,
+           "sae": 30,
+           "vht": 48,
+           "ues": [
+            "MLT0243"
+           ],
+           "codes": [
+            "MLT02434"
+           ],
+           "coefs": {
+            "MLT0243": 10.5
+           }
+          }
+         ]
+        },
+        {
+         "code": "MLT0244",
+         "name": "C4_MSCC - Mettre en oeuvre la digitalisation des processus. Participer au déploiement des solutions connectées simples 2",
+         "description": "",
+         "credits": 1.22,
+         "ecs": [
+          {
+           "code": "MLT02441",
+           "name": "R4.MSCC.16 - Développement d’applications informatiques",
+           "parts": [],
+           "coef": 1.25,
+           "td": 2,
+           "tp": 10,
+           "tpe": 0.6,
+           "vht": 12.6,
+           "ues": [
+            "MLT0244"
+           ],
+           "codes": [
+            "MLT02441"
+           ],
+           "coefs": {
+            "MLT0244": 1.25
+           }
+          },
+          {
+           "code": "MLT02442",
+           "name": "R4.MSCC.17 - Sécurité numérique et continuité des activités",
+           "parts": [],
+           "coef": 1.25,
+           "td": 6,
+           "tp": 4,
+           "tpe": 1.8,
+           "vht": 11.8,
+           "ues": [
+            "MLT0244"
+           ],
+           "codes": [
+            "MLT02442"
+           ],
+           "coefs": {
+            "MLT0244": 1.25
+           }
+          }
+         ]
+        },
+        {
+         "code": "MLT0245",
+         "name": "CT1- Informatique, mathématiques et statistiques 4",
+         "description": "",
+         "credits": 1.38,
+         "ecs": [
+          {
+           "code": "MLT02451",
+           "name": "R4.10 - Gestion des bases de données",
+           "parts": [],
+           "coef": 3,
+           "td": 4,
+           "tp": 8,
+           "tpe": 1.2,
+           "vht": 13.2,
+           "ues": [
+            "MLT0245"
+           ],
+           "codes": [
+            "MLT02451"
+           ],
+           "coefs": {
+            "MLT0245": 3
+           }
+          },
+          {
+           "code": "MLT02452",
+           "name": "R4.14 - Statistiques",
+           "parts": [],
+           "coef": 4,
+           "td": 8,
+           "tp": 4,
+           "tpe": 2.4,
+           "vht": 14.4,
+           "ues": [
+            "MLT0245"
+           ],
+           "codes": [
+            "MLT02452"
+           ],
+           "coefs": {
+            "MLT0245": 4
+           }
+          }
+         ]
+        },
+        {
+         "code": "MLT0246",
+         "name": "CT2-Langues et communication 4",
+         "description": "",
+         "credits": 3.12,
+         "ecs": [
+          {
+           "code": "MLT02461",
+           "name": "R3.15 - Expression et communication",
+           "parts": [],
+           "coef": 3,
+           "td": 6,
+           "tp": 8,
+           "tpe": 4.2,
+           "vht": 18.2,
+           "ues": [
+            "MLT0246"
+           ],
+           "codes": [
+            "MLT02461"
+           ],
+           "coefs": {
+            "MLT0246": 3
+           }
+          },
+          {
+           "code": "MLT02462",
+           "name": "R3.16 - Anglais professionnel et de communication",
+           "parts": [],
+           "coef": 4,
+           "td": 4,
+           "tp": 16,
+           "tpe": 6,
+           "vht": 26,
+           "ues": [
+            "MLT0246"
+           ],
+           "codes": [
+            "MLT02462"
+           ],
+           "coefs": {
+            "MLT0246": 4
+           }
+          },
+          {
+           "code": "MLT02463",
+           "name": "R3.17 - Langue vivante 2, langue professionnelle et de communication( Mandarin)",
+           "parts": [],
+           "coef": 2,
+           "td": 6,
+           "tp": 8,
+           "tpe": 4.2,
+           "vht": 18.2,
+           "ues": [
+            "MLT0246"
+           ],
+           "codes": [
+            "MLT02463"
+           ],
+           "coefs": {
+            "MLT0246": 2
+           }
+          }
+         ]
+        },
+        {
+         "code": "MLT0247",
+         "name": "CT3-Projet de l'étudiant 4",
+         "description": "",
+         "credits": 2,
+         "ecs": [
+          {
+           "code": "MLT02471",
+           "name": "R3.19 - PPP (Projet personnel et professionnel)",
+           "parts": [],
+           "coef": 1,
+           "tp": 8,
+           "tpe": 4,
+           "vht": 12,
+           "ues": [
+            "MLT0247"
+           ],
+           "codes": [
+            "MLT02471"
+           ],
+           "coefs": {
+            "MLT0247": 1
+           }
+          },
+          {
+           "code": "MLT02472",
+           "name": "PORTFOLIO - Portfolio S3",
+           "parts": [],
+           "coef": 6,
+           "td": 2,
+           "tp": 4,
+           "tpe": 2,
+           "sae": 20,
+           "vht": 28,
+           "ues": [
+            "MLT0247"
+           ],
+           "codes": [
+            "MLT02472"
+           ],
+           "coefs": {
+            "MLT0247": 6
+           }
+          }
+         ]
+        },
+        {
+         "code": "MLT0248",
+         "name": "STAGE de 9 semaines ( 9 x 35 heures)",
+         "description": "",
+         "credits": 9,
+         "ecs": [
+          {
+           "code": "MLT02481",
+           "name": "STAGE de 9 semaines ( 9 x 35 heures)",
+           "parts": [],
+           "ues": [
+            "MLT0248"
+           ],
+           "codes": [
+            "MLT02481"
+           ],
+           "coefs": {
+            "MLT0248": null
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "BUT Génie Industriel et Maintenance (GIM)",
+   "levels": [
+    {
+     "name": "BUT 1",
+     "semestres": [
+      {
+       "name": "S1",
+       "ues": [
+        {
+         "code": "GIM0111",
+         "name": "UE1.1-Maintenir en condition opérationnelle un système pluritechnique 1",
+         "description": "",
+         "credits": 6,
+         "ecs": [
+          {
+           "code": "GIM01111",
+           "name": "R1.01-Mathématiques 1",
+           "parts": [],
+           "coef": 5,
+           "cm": 2,
+           "td": 3,
+           "tp": 2,
+           "tpe": 4,
+           "vht": 7,
+           "ues": [
+            "GIM0111",
+            "GIM0112",
+            "GIM0113",
+            "GIM0114",
+            "GIM0115"
+           ],
+           "codes": [
+            "GIM01111",
+            "GIM01121",
+            "GIM01131",
+            "GIM01141",
+            "GIM01151"
+           ],
+           "coefs": {
+            "GIM0111": 5,
+            "GIM0112": 5,
+            "GIM0113": 5,
+            "GIM0114": 5,
+            "GIM0115": 5
+           }
+          },
+          {
+           "code": "GIM01112",
+           "name": "R1.02-Informatique 1",
+           "parts": [],
+           "coef": 2,
+           "cm": 2,
+           "td": 2,
+           "tp": 2,
+           "tpe": 3,
+           "vht": 6,
+           "ues": [
+            "GIM0111",
+            "GIM0112",
+            "GIM0113",
+            "GIM0114"
+           ],
+           "codes": [
+            "GIM01112",
+            "GIM01122",
+            "GIM01132",
+            "GIM01142"
+           ],
+           "coefs": {
+            "GIM0111": 2,
+            "GIM0112": 3,
+            "GIM0113": 3,
+            "GIM0114": 3
+           }
+          },
+          {
+           "code": "GIM01113",
+           "name": "R1.03-Mécanique et Matériaux 1",
+           "parts": [],
+           "coef": 6,
+           "cm": 3,
+           "td": 4,
+           "tp": 3,
+           "tpe": 5,
+           "vht": 10,
+           "ues": [
+            "GIM0111",
+            "GIM0112",
+            "GIM0113",
+            "GIM0114",
+            "GIM0115"
+           ],
+           "codes": [
+            "GIM01113",
+            "GIM01123",
+            "GIM01133",
+            "GIM01143",
+            "GIM01152"
+           ],
+           "coefs": {
+            "GIM0111": 6,
+            "GIM0112": 6,
+            "GIM0113": 6,
+            "GIM0114": 3,
+            "GIM0115": 6
+           }
+          },
+          {
+           "code": "GIM01114",
+           "name": "R1.04-Génie électrique 1",
+           "parts": [],
+           "coef": 6,
+           "cm": 4,
+           "td": 5,
+           "tp": 5,
+           "tpe": 6,
+           "vht": 14,
+           "ues": [
+            "GIM0111",
+            "GIM0112",
+            "GIM0113",
+            "GIM0114",
+            "GIM0115"
+           ],
+           "codes": [
+            "GIM01114",
+            "GIM01124",
+            "GIM01134",
+            "GIM01144",
+            "GIM01153"
+           ],
+           "coefs": {
+            "GIM0111": 6,
+            "GIM0112": 6,
+            "GIM0113": 6,
+            "GIM0114": 3,
+            "GIM0115": 6
+           }
+          },
+          {
+           "code": "GIM01115",
+           "name": "R1.05-Technologie mécanique et fluidique 1",
+           "parts": [],
+           "coef": 3,
+           "cm": 3,
+           "td": 3,
+           "tp": 2,
+           "tpe": 4,
+           "vht": 8,
+           "ues": [
+            "GIM0111",
+            "GIM0112",
+            "GIM0113",
+            "GIM0114",
+            "GIM0115"
+           ],
+           "codes": [
+            "GIM01115",
+            "GIM01125",
+            "GIM01135",
+            "GIM01145",
+            "GIM01154"
+           ],
+           "coefs": {
+            "GIM0111": 3,
+            "GIM0112": 3,
+            "GIM0113": 7,
+            "GIM0114": 3,
+            "GIM0115": 3
+           }
+          },
+          {
+           "code": "GIM01116",
+           "name": "R1.06-Electricité et automatismes industriels 1",
+           "parts": [],
+           "coef": 2,
+           "cm": 2,
+           "td": 1,
+           "tp": 2,
+           "tpe": 2,
+           "vht": 5,
+           "ues": [
+            "GIM0111",
+            "GIM0112",
+            "GIM0113",
+            "GIM0114",
+            "GIM0115"
+           ],
+           "codes": [
+            "GIM01116",
+            "GIM01126",
+            "GIM01136",
+            "GIM01146",
+            "GIM01155"
+           ],
+           "coefs": {
+            "GIM0111": 2,
+            "GIM0112": 2,
+            "GIM0113": 2,
+            "GIM0114": 2,
+            "GIM0115": 4
+           }
+          },
+          {
+           "code": "GIM01117",
+           "name": "R1.07-Méthodes et outils de maintenance 1",
+           "parts": [],
+           "coef": 4,
+           "cm": 2,
+           "td": 3,
+           "tp": 2,
+           "tpe": 4,
+           "vht": 7,
+           "ues": [
+            "GIM0111",
+            "GIM0112",
+            "GIM0114"
+           ],
+           "codes": [
+            "GIM01117",
+            "GIM01127",
+            "GIM01147"
+           ],
+           "coefs": {
+            "GIM0111": 4,
+            "GIM0112": 3,
+            "GIM0114": 4
+           }
+          },
+          {
+           "code": "GIM01118",
+           "name": "R1.08-Organisation des systèmes industriels",
+           "parts": [],
+           "coef": 6,
+           "cm": 2,
+           "td": 2,
+           "tp": 2,
+           "tpe": 3,
+           "vht": 6,
+           "ues": [
+            "GIM0111",
+            "GIM0114",
+            "GIM0115"
+           ],
+           "codes": [
+            "GIM01118",
+            "GIM01148",
+            "GIM01156"
+           ],
+           "coefs": {
+            "GIM0111": 6,
+            "GIM0114": 6,
+            "GIM0115": 6
+           }
+          },
+          {
+           "code": "GIM01119",
+           "name": "Techniques d'expression et communication1",
+           "parts": [],
+           "coef": 2,
+           "td": 1,
+           "tpe": 1,
+           "vht": 1,
+           "ues": [
+            "GIM0111"
+           ],
+           "codes": [
+            "GIM01119"
+           ],
+           "coefs": {
+            "GIM0111": 2
+           }
+          },
+          {
+           "code": "GIM011110",
+           "name": "R1.10-Anglais 1",
+           "parts": [],
+           "coef": 2,
+           "td": 1,
+           "tpe": 1,
+           "vht": 1,
+           "ues": [
+            "GIM0111",
+            "GIM0112",
+            "GIM0113",
+            "GIM0114",
+            "GIM0115"
+           ],
+           "codes": [
+            "GIM011110",
+            "GIM01129",
+            "GIM01138",
+            "GIM011410",
+            "GIM01158"
+           ],
+           "coefs": {
+            "GIM0111": 2,
+            "GIM0112": 2,
+            "GIM0113": 2,
+            "GIM0114": 4,
+            "GIM0115": 2
+           }
+          },
+          {
+           "code": "GIM011111",
+           "name": "R1.11-Projet Personnel et Professionnel 1",
+           "parts": [],
+           "coef": 1,
+           "td": 1,
+           "tpe": 1,
+           "vht": 1,
+           "ues": [
+            "GIM0111",
+            "GIM0112",
+            "GIM0113",
+            "GIM0114",
+            "GIM0115"
+           ],
+           "codes": [
+            "GIM011111",
+            "GIM011210",
+            "GIM01139",
+            "GIM011411",
+            "GIM01159"
+           ],
+           "coefs": {
+            "GIM0111": 1,
+            "GIM0112": 1,
+            "GIM0113": 1,
+            "GIM0114": 1,
+            "GIM0115": 1
+           }
+          },
+          {
+           "code": "GIM011112",
+           "name": "PORTFOLIO -Portfolio S1",
+           "parts": [],
+           "tp": 1,
+           "tpe": 1,
+           "vht": 1,
+           "ues": [
+            "GIM0111",
+            "GIM0112",
+            "GIM0113",
+            "GIM0114"
+           ],
+           "codes": [
+            "GIM011112",
+            "GIM011211",
+            "GIM011310",
+            "GIM011412"
+           ],
+           "coefs": {
+            "GIM0111": null,
+            "GIM0112": null,
+            "GIM0113": null,
+            "GIM0114": null
+           }
+          },
+          {
+           "code": "GIM011113",
+           "name": "SAÉ 1.1-MAINTENIR",
+           "parts": [],
+           "coef": 24,
+           "td": 6,
+           "tp": 7,
+           "tpe": 5,
+           "vht": 13,
+           "ues": [
+            "GIM0111"
+           ],
+           "codes": [
+            "GIM011113"
+           ],
+           "coefs": {
+            "GIM0111": 24
+           }
+          }
+         ]
+        },
+        {
+         "code": "GIM0112",
+         "name": "UE.2.1 -Améliorer un système pluritechnique 1",
+         "description": "",
+         "credits": 6,
+         "ecs": [
+          {
+           "code": "GIM01128",
+           "name": "R1.09-Techniques d'expression et Communication",
+           "parts": [],
+           "coef": 2,
+           "td": 3,
+           "tpe": 2,
+           "vht": 3,
+           "ues": [
+            "GIM0112",
+            "GIM0113",
+            "GIM0114",
+            "GIM0115"
+           ],
+           "codes": [
+            "GIM01128",
+            "GIM01137",
+            "GIM01149",
+            "GIM01157"
+           ],
+           "coefs": {
+            "GIM0112": 2,
+            "GIM0113": 2,
+            "GIM0114": 5,
+            "GIM0115": 2
+           }
+          },
+          {
+           "code": "GIM011212",
+           "name": "SAÉ 1.2-AMELIORER",
+           "parts": [],
+           "coef": 24,
+           "td": 6,
+           "tp": 7,
+           "tpe": 6,
+           "vht": 13,
+           "ues": [
+            "GIM0112"
+           ],
+           "codes": [
+            "GIM011212"
+           ],
+           "coefs": {
+            "GIM0112": 24
+           }
+          }
+         ]
+        },
+        {
+         "code": "GIM0113",
+         "name": "UE.3.1-Organiser l'installation d'un système pluritechnique1 1",
+         "description": "",
+         "credits": 6,
+         "ecs": [
+          {
+           "code": "GIM011311",
+           "name": "SAÉ 1.3-ORGANISER",
+           "parts": [],
+           "coef": 24,
+           "td": 6,
+           "tp": 7,
+           "tpe": 6,
+           "vht": 13,
+           "ues": [
+            "GIM0113"
+           ],
+           "codes": [
+            "GIM011311"
+           ],
+           "coefs": {
+            "GIM0113": 24
+           }
+          }
+         ]
+        },
+        {
+         "code": "GIM0114",
+         "name": "UE4.1-Participer à la gestion des moyens techniques et humains d'un service 1",
+         "description": "",
+         "credits": 6,
+         "ecs": [
+          {
+           "code": "GIM011413",
+           "name": "SAÉ 1.4-MANAGER",
+           "parts": [],
+           "coef": 24,
+           "td": 6,
+           "tp": 4,
+           "tpe": 5,
+           "vht": 10,
+           "ues": [
+            "GIM0114"
+           ],
+           "codes": [
+            "GIM011413"
+           ],
+           "coefs": {
+            "GIM0114": 24
+           }
+          }
+         ]
+        },
+        {
+         "code": "GIM0115",
+         "name": "UE.5.1-Sécuriser le fonctionnement d'un système 1",
+         "description": "",
+         "credits": 6,
+         "ecs": [
+          {
+           "code": "GIM011510",
+           "name": "SAÉ 1.5- SECURISER",
+           "parts": [],
+           "coef": 24,
+           "cm": 3,
+           "td": 4,
+           "tp": 6,
+           "tpe": 5,
+           "vht": 13,
+           "ues": [
+            "GIM0115"
+           ],
+           "codes": [
+            "GIM011510"
+           ],
+           "coefs": {
+            "GIM0115": 24
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "S2",
+       "ues": [
+        {
+         "code": "GIM0121",
+         "name": "UE1.2- Maintenir en condition opérationnelle un système pluritechnique 2",
+         "description": "",
+         "credits": 6,
+         "ecs": [
+          {
+           "code": "GIM01211",
+           "name": "R2.01-Mathématiques 2",
+           "parts": [],
+           "coef": 4,
+           "cm": 2,
+           "td": 2,
+           "tp": 1,
+           "tpe": 3,
+           "vht": 5,
+           "ues": [
+            "GIM0121",
+            "GIM0122",
+            "GIM0123",
+            "GIM0124",
+            "GIM0125"
+           ],
+           "codes": [
+            "GIM01211",
+            "GIM01221",
+            "GIM01231",
+            "GIM01241",
+            "GIM01251"
+           ],
+           "coefs": {
+            "GIM0121": 4,
+            "GIM0122": 4,
+            "GIM0123": 4,
+            "GIM0124": 4,
+            "GIM0125": 4
+           }
+          },
+          {
+           "code": "GIM01212",
+           "name": "R2.02-Informatique 2",
+           "parts": [],
+           "coef": 4,
+           "tp": 8,
+           "tpe": 3,
+           "vht": 8,
+           "ues": [
+            "GIM0121",
+            "GIM0123",
+            "GIM0124"
+           ],
+           "codes": [
+            "GIM01212",
+            "GIM01232",
+            "GIM01242"
+           ],
+           "coefs": {
+            "GIM0121": 4,
+            "GIM0123": 5,
+            "GIM0124": 4
+           }
+          },
+          {
+           "code": "GIM01213",
+           "name": "R2.03-Mécanique et Matériaux 2",
+           "parts": [],
+           "coef": 5,
+           "cm": 2,
+           "td": 2,
+           "tp": 5,
+           "tpe": 4,
+           "vht": 9,
+           "ues": [
+            "GIM0121",
+            "GIM0122",
+            "GIM0123",
+            "GIM0124",
+            "GIM0125"
+           ],
+           "codes": [
+            "GIM01213",
+            "GIM01222",
+            "GIM01233",
+            "GIM01243",
+            "GIM01252"
+           ],
+           "coefs": {
+            "GIM0121": 5,
+            "GIM0122": 5,
+            "GIM0123": 5,
+            "GIM0124": 5,
+            "GIM0125": 5
+           }
+          },
+          {
+           "code": "GIM01214",
+           "name": "R2.04-Génie électrique 2",
+           "parts": [],
+           "coef": 4,
+           "cm": 2,
+           "td": 3,
+           "tp": 4,
+           "tpe": 4,
+           "vht": 9,
+           "ues": [
+            "GIM0121",
+            "GIM0122",
+            "GIM0123",
+            "GIM0124",
+            "GIM0125"
+           ],
+           "codes": [
+            "GIM01214",
+            "GIM01223",
+            "GIM01234",
+            "GIM01244",
+            "GIM01253"
+           ],
+           "coefs": {
+            "GIM0121": 4,
+            "GIM0122": 4,
+            "GIM0123": 4,
+            "GIM0124": 4,
+            "GIM0125": 4
+           }
+          },
+          {
+           "code": "GIM01215",
+           "name": "R2.05-Energie Fluides Thermique",
+           "parts": [],
+           "coef": 2,
+           "cm": 1,
+           "td": 2,
+           "tp": 1,
+           "tpe": 2,
+           "vht": 4,
+           "ues": [
+            "GIM0121",
+            "GIM0122",
+            "GIM0123",
+            "GIM0124",
+            "GIM0125"
+           ],
+           "codes": [
+            "GIM01215",
+            "GIM01224",
+            "GIM01235",
+            "GIM01245",
+            "GIM01254"
+           ],
+           "coefs": {
+            "GIM0121": 2,
+            "GIM0122": 2,
+            "GIM0123": 2,
+            "GIM0124": 2,
+            "GIM0125": 2
+           }
+          },
+          {
+           "code": "GIM01216",
+           "name": "R2.06-Technologie mécanique et fluidique 2",
+           "parts": [],
+           "coef": 3,
+           "td": 2,
+           "tp": 3,
+           "tpe": 2,
+           "vht": 5,
+           "ues": [
+            "GIM0121",
+            "GIM0122",
+            "GIM0123",
+            "GIM0124",
+            "GIM0125"
+           ],
+           "codes": [
+            "GIM01216",
+            "GIM01225",
+            "GIM01236",
+            "GIM01246",
+            "GIM01255"
+           ],
+           "coefs": {
+            "GIM0121": 3,
+            "GIM0122": 4,
+            "GIM0123": 2,
+            "GIM0124": 2,
+            "GIM0125": 4
+           }
+          },
+          {
+           "code": "GIM01217",
+           "name": "R2.07-Electricité et automatismes industriels 2",
+           "parts": [],
+           "coef": 4,
+           "cm": 2,
+           "td": 3,
+           "tp": 4,
+           "tpe": 4,
+           "vht": 9,
+           "ues": [
+            "GIM0121",
+            "GIM0122",
+            "GIM0123",
+            "GIM0124",
+            "GIM0125"
+           ],
+           "codes": [
+            "GIM01217",
+            "GIM01226",
+            "GIM01237",
+            "GIM01247",
+            "GIM01256"
+           ],
+           "coefs": {
+            "GIM0121": 4,
+            "GIM0122": 7,
+            "GIM0123": 5,
+            "GIM0124": 5,
+            "GIM0125": 7
+           }
+          },
+          {
+           "code": "GIM01218",
+           "name": "R2.08-Méthodes et outils de maintenance 2",
+           "parts": [],
+           "coef": 5,
+           "cm": 2,
+           "td": 2,
+           "tp": 3,
+           "tpe": 2,
+           "vht": 7,
+           "ues": [
+            "GIM0121",
+            "GIM0122",
+            "GIM0123",
+            "GIM0124",
+            "GIM0125"
+           ],
+           "codes": [
+            "GIM01218",
+            "GIM01227",
+            "GIM01238",
+            "GIM01248",
+            "GIM01257"
+           ],
+           "coefs": {
+            "GIM0121": 5,
+            "GIM0122": 5,
+            "GIM0123": 3,
+            "GIM0124": 4,
+            "GIM0125": 4
+           }
+          },
+          {
+           "code": "GIM01219",
+           "name": "R2.09-Techniques d'expression et Communication 2",
+           "parts": [],
+           "coef": 2,
+           "cm": 1,
+           "td": 3,
+           "tpe": 2,
+           "vht": 4,
+           "ues": [
+            "GIM0121",
+            "GIM0123",
+            "GIM0125"
+           ],
+           "codes": [
+            "GIM01219",
+            "GIM01239",
+            "GIM01258"
+           ],
+           "coefs": {
+            "GIM0121": 2,
+            "GIM0123": 4,
+            "GIM0125": 3
+           }
+          },
+          {
+           "code": "GIM012110",
+           "name": "R2.10-Anglais 2",
+           "parts": [],
+           "coef": 2,
+           "cm": 2,
+           "td": 2,
+           "tpe": 2,
+           "vht": 4,
+           "ues": [
+            "GIM0121",
+            "GIM0122",
+            "GIM0123",
+            "GIM0124",
+            "GIM0125"
+           ],
+           "codes": [
+            "GIM012110",
+            "GIM01228",
+            "GIM012310",
+            "GIM01249",
+            "GIM01259"
+           ],
+           "coefs": {
+            "GIM0121": 2,
+            "GIM0122": 2,
+            "GIM0123": 2,
+            "GIM0124": 5,
+            "GIM0125": 2
+           }
+          },
+          {
+           "code": "GIM012111",
+           "name": "R2.11-Projet Personnel et Professionnel 2",
+           "parts": [],
+           "coef": 1,
+           "td": 2,
+           "tpe": 1,
+           "vht": 2,
+           "ues": [
+            "GIM0121",
+            "GIM0122",
+            "GIM0123",
+            "GIM0124",
+            "GIM0125"
+           ],
+           "codes": [
+            "GIM012111",
+            "GIM01229",
+            "GIM012311",
+            "GIM012410",
+            "GIM012510"
+           ],
+           "coefs": {
+            "GIM0121": 1,
+            "GIM0122": 2,
+            "GIM0123": 2,
+            "GIM0124": 4,
+            "GIM0125": 2
+           }
+          },
+          {
+           "code": "GIM012112",
+           "name": "PORTFOLIO - Portfolio S2",
+           "parts": [],
+           "td": 2,
+           "tp": 2,
+           "tpe": 2,
+           "vht": 4,
+           "ues": [
+            "GIM0121",
+            "GIM0122",
+            "GIM0123",
+            "GIM0124",
+            "GIM0125"
+           ],
+           "codes": [
+            "GIM012112",
+            "GIM012211",
+            "GIM012313",
+            "GIM012412",
+            "GIM012512"
+           ],
+           "coefs": {
+            "GIM0121": null,
+            "GIM0122": null,
+            "GIM0123": null,
+            "GIM0124": null,
+            "GIM0125": null
+           }
+          },
+          {
+           "code": "GIM012113",
+           "name": "SAÉ 2.1-IDENTIFIER&REALISER",
+           "parts": [],
+           "coef": 24,
+           "td": 3,
+           "tp": 6,
+           "tpe": 6,
+           "vht": 9,
+           "ues": [
+            "GIM0121"
+           ],
+           "codes": [
+            "GIM012113"
+           ],
+           "coefs": {
+            "GIM0121": 24
+           }
+          }
+         ]
+        },
+        {
+         "code": "GIM0122",
+         "name": "UE.2.2 - Améliorer un système pluritechnique 2",
+         "description": "",
+         "credits": 6,
+         "ecs": [
+          {
+           "code": "GIM012210",
+           "name": "R2.12-Projet Personnel et Professionnel 2",
+           "parts": [],
+           "coef": 1,
+           "td": 2,
+           "tpe": 1,
+           "vht": 2,
+           "ues": [
+            "GIM0122",
+            "GIM0123",
+            "GIM0124",
+            "GIM0125"
+           ],
+           "codes": [
+            "GIM012210",
+            "GIM012312",
+            "GIM012411",
+            "GIM012511"
+           ],
+           "coefs": {
+            "GIM0122": 1,
+            "GIM0123": 1,
+            "GIM0124": 1,
+            "GIM0125": 1
+           }
+          },
+          {
+           "code": "GIM012212",
+           "name": "SAÉ 2.2-VALIDER",
+           "parts": [],
+           "coef": 24,
+           "td": 3,
+           "tp": 6,
+           "tpe": 6,
+           "vht": 9,
+           "ues": [
+            "GIM0122"
+           ],
+           "codes": [
+            "GIM012212"
+           ],
+           "coefs": {
+            "GIM0122": 24
+           }
+          }
+         ]
+        },
+        {
+         "code": "GIM0123",
+         "name": "UE.3.2-Organiser l'installation d'un système pluritechnique 2",
+         "description": "",
+         "credits": 6,
+         "ecs": [
+          {
+           "code": "GIM012314",
+           "name": "SAÉ 2.3-REALISER&VERIFIER",
+           "parts": [],
+           "coef": 24,
+           "td": 3,
+           "tp": 6,
+           "tpe": 6,
+           "vht": 9,
+           "ues": [
+            "GIM0123"
+           ],
+           "codes": [
+            "GIM012314"
+           ],
+           "coefs": {
+            "GIM0123": 24
+           }
+          }
+         ]
+        },
+        {
+         "code": "GIM0124",
+         "name": "UE4.-2 Participer à la gestion des moyens techniques et humains d'un service 2",
+         "description": "",
+         "credits": 6,
+         "ecs": [
+          {
+           "code": "GIM012413",
+           "name": "SAÉ 2.4-EXPLOITER LES DONNEES",
+           "parts": [],
+           "coef": 24,
+           "td": 3,
+           "tp": 6,
+           "tpe": 6,
+           "vht": 9,
+           "ues": [
+            "GIM0124"
+           ],
+           "codes": [
+            "GIM012413"
+           ],
+           "coefs": {
+            "GIM0124": 24
+           }
+          }
+         ]
+        },
+        {
+         "code": "GIM0125",
+         "name": "UE.5.2- Sécuriser le fonctionnement d'un système 2",
+         "description": "",
+         "credits": 6,
+         "ecs": [
+          {
+           "code": "GIM012513",
+           "name": "SAÉ 2.5- OUTILS CONTRÔLE ET MAINTENANCE",
+           "parts": [],
+           "coef": 24,
+           "td": 4,
+           "tp": 6,
+           "tpe": 6,
+           "vht": 10,
+           "ues": [
+            "GIM0125"
+           ],
+           "codes": [
+            "GIM012513"
+           ],
+           "coefs": {
+            "GIM0125": 24
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "BUT 2",
+     "semestres": [
+      {
+       "name": "S3",
+       "ues": [
+        {
+         "code": "GIM0231",
+         "name": "UE3.1- Maintenir en condition opérationnelle un système pluritechnique 3",
+         "description": "",
+         "credits": 6,
+         "ecs": [
+          {
+           "code": "GIM02311",
+           "name": "R3.01 - Mathématiques 3",
+           "parts": [],
+           "coef": 5,
+           "cm": 2,
+           "td": 4,
+           "tp": 2,
+           "tpe": 3,
+           "vht": 8,
+           "ues": [
+            "GIM0231",
+            "GIM0232",
+            "GIM0233",
+            "GIM0234",
+            "GIM0235"
+           ],
+           "codes": [
+            "GIM02311",
+            "GIM02321",
+            "GIM02331",
+            "GIM02341",
+            "GIM02351"
+           ],
+           "coefs": {
+            "GIM0231": 5,
+            "GIM0232": 5,
+            "GIM0233": 5,
+            "GIM0234": 5,
+            "GIM0235": 5
+           }
+          },
+          {
+           "code": "GIM02312",
+           "name": "R3.03 - Mécanique et Matériaux 3",
+           "parts": [],
+           "coef": 5,
+           "cm": 2,
+           "td": 3,
+           "tp": 4,
+           "tpe": 3,
+           "vht": 9,
+           "ues": [
+            "GIM0231",
+            "GIM0232",
+            "GIM0233",
+            "GIM0234",
+            "GIM0235"
+           ],
+           "codes": [
+            "GIM02312",
+            "GIM02323",
+            "GIM02333",
+            "GIM02343",
+            "GIM02352"
+           ],
+           "coefs": {
+            "GIM0231": 5,
+            "GIM0232": 5,
+            "GIM0233": 5,
+            "GIM0234": 5,
+            "GIM0235": 5
+           }
+          },
+          {
+           "code": "GIM02313",
+           "name": "R3.04 - Génie électrique 3",
+           "parts": [],
+           "coef": 5,
+           "cm": 2,
+           "td": 3,
+           "tp": 3,
+           "tpe": 3,
+           "vht": 8,
+           "ues": [
+            "GIM0231",
+            "GIM0232",
+            "GIM0233",
+            "GIM0234",
+            "GIM0235"
+           ],
+           "codes": [
+            "GIM02313",
+            "GIM02324",
+            "GIM02334",
+            "GIM02344",
+            "GIM02353"
+           ],
+           "coefs": {
+            "GIM0231": 5,
+            "GIM0232": 5,
+            "GIM0233": 5,
+            "GIM0234": 5,
+            "GIM0235": 5
+           }
+          },
+          {
+           "code": "GIM02314",
+           "name": "R3.06 - Technologie mécanique et fluidique 3",
+           "parts": [],
+           "coef": 3,
+           "cm": 2,
+           "td": 2,
+           "tp": 4,
+           "tpe": 3,
+           "vht": 8,
+           "ues": [
+            "GIM0231",
+            "GIM0232",
+            "GIM0233",
+            "GIM0234",
+            "GIM0235"
+           ],
+           "codes": [
+            "GIM02314",
+            "GIM02326",
+            "GIM02336",
+            "GIM02346",
+            "GIM02354"
+           ],
+           "coefs": {
+            "GIM0231": 3,
+            "GIM0232": 3,
+            "GIM0233": 3,
+            "GIM0234": 3,
+            "GIM0235": 3
+           }
+          },
+          {
+           "code": "GIM02315",
+           "name": "R3.07 - Electricité et automatismes industriels 3",
+           "parts": [],
+           "coef": 2,
+           "cm": 1,
+           "td": 1,
+           "tp": 1,
+           "tpe": 2,
+           "vht": 3,
+           "ues": [
+            "GIM0231",
+            "GIM0232",
+            "GIM0233",
+            "GIM0234",
+            "GIM0235"
+           ],
+           "codes": [
+            "GIM02315",
+            "GIM02327",
+            "GIM02337",
+            "GIM02347",
+            "GIM02355"
+           ],
+           "coefs": {
+            "GIM0231": 2,
+            "GIM0232": 2,
+            "GIM0233": 2,
+            "GIM0234": 2,
+            "GIM0235": 2
+           }
+          },
+          {
+           "code": "GIM02316",
+           "name": "R3.08- Automatique appliquée 3",
+           "parts": [],
+           "coef": 2,
+           "cm": 1,
+           "td": 2,
+           "tp": 2,
+           "tpe": 2,
+           "vht": 5,
+           "ues": [
+            "GIM0231",
+            "GIM0232",
+            "GIM0233",
+            "GIM0234",
+            "GIM0235"
+           ],
+           "codes": [
+            "GIM02316",
+            "GIM02328",
+            "GIM02338",
+            "GIM02348",
+            "GIM02356"
+           ],
+           "coefs": {
+            "GIM0231": 2,
+            "GIM0232": 2,
+            "GIM0233": 2,
+            "GIM0234": 2,
+            "GIM0235": 2
+           }
+          },
+          {
+           "code": "GIM02317",
+           "name": "R3.09 - Maintenance 3",
+           "parts": [],
+           "coef": 1,
+           "cm": 1,
+           "td": 1,
+           "tp": 2,
+           "tpe": 2,
+           "vht": 4,
+           "ues": [
+            "GIM0231",
+            "GIM0232",
+            "GIM0233",
+            "GIM0234",
+            "GIM0235"
+           ],
+           "codes": [
+            "GIM02317",
+            "GIM02329",
+            "GIM02339",
+            "GIM02349",
+            "GIM02357"
+           ],
+           "coefs": {
+            "GIM0231": 1,
+            "GIM0232": 1,
+            "GIM0233": 1,
+            "GIM0234": 1,
+            "GIM0235": 1
+           }
+          },
+          {
+           "code": "GIM02318",
+           "name": "R3.10 - Organisation des systèmes industriels 3",
+           "parts": [],
+           "coef": 2,
+           "cm": 1,
+           "td": 2,
+           "tp": 3,
+           "tpe": 3,
+           "vht": 6,
+           "ues": [
+            "GIM0231",
+            "GIM0235"
+           ],
+           "codes": [
+            "GIM02318",
+            "GIM02358"
+           ],
+           "coefs": {
+            "GIM0231": 2,
+            "GIM0235": 2
+           }
+          },
+          {
+           "code": "GIM02319",
+           "name": "R3.11 - Sécurité 3",
+           "parts": [],
+           "coef": 1,
+           "cm": 1,
+           "td": 2,
+           "tp": 3,
+           "tpe": 3,
+           "vht": 6,
+           "ues": [
+            "GIM0231",
+            "GIM0235"
+           ],
+           "codes": [
+            "GIM02319",
+            "GIM02359"
+           ],
+           "coefs": {
+            "GIM0231": 1,
+            "GIM0235": 1
+           }
+          },
+          {
+           "code": "GIM023110",
+           "name": "R3.12- Techniques d'expression et communication 3",
+           "parts": [],
+           "coef": 3,
+           "cm": 3,
+           "td": 4,
+           "tpe": 3,
+           "vht": 7,
+           "ues": [
+            "GIM0231",
+            "GIM0232",
+            "GIM0233",
+            "GIM0234",
+            "GIM0235"
+           ],
+           "codes": [
+            "GIM023110",
+            "GIM023210",
+            "GIM023210",
+            "GIM023410",
+            "GIM023510"
+           ],
+           "coefs": {
+            "GIM0231": 3,
+            "GIM0232": 3,
+            "GIM0233": 3,
+            "GIM0234": 3,
+            "GIM0235": 3
+           }
+          },
+          {
+           "code": "GIM023111",
+           "name": "R3.13- Anglais 3",
+           "parts": [],
+           "coef": 3,
+           "cm": 2,
+           "td": 3,
+           "tpe": 3,
+           "vht": 5,
+           "ues": [
+            "GIM0231",
+            "GIM0232",
+            "GIM0233",
+            "GIM0234",
+            "GIM0235"
+           ],
+           "codes": [
+            "GIM023111",
+            "GIM023211",
+            "GIM023311",
+            "GIM023411",
+            "GIM023511"
+           ],
+           "coefs": {
+            "GIM0231": 3,
+            "GIM0232": 3,
+            "GIM0233": 3,
+            "GIM0234": 3,
+            "GIM0235": 3
+           }
+          },
+          {
+           "code": "GIM023112",
+           "name": "R3.14- Projet personnel et professionnel 3",
+           "parts": [],
+           "coef": 1,
+           "cm": 1,
+           "td": 2,
+           "tpe": 2,
+           "vht": 3,
+           "ues": [
+            "GIM0231",
+            "GIM0232",
+            "GIM0233",
+            "GIM0234",
+            "GIM0235"
+           ],
+           "codes": [
+            "GIM023112",
+            "GIM023212",
+            "GIM023312",
+            "GIM023412",
+            "GIM023512"
+           ],
+           "coefs": {
+            "GIM0231": 1,
+            "GIM0232": 1,
+            "GIM0233": 1,
+            "GIM0234": 1,
+            "GIM0235": 1
+           }
+          },
+          {
+           "code": "GIM023113",
+           "name": "SAE3.01-Mettre en place une action de maintenance",
+           "parts": [],
+           "coef": 24,
+           "td": 5,
+           "tp": 6,
+           "tpe": 4,
+           "vht": 11,
+           "ues": [
+            "GIM0231",
+            "GIM0235"
+           ],
+           "codes": [
+            "GIM023113",
+            "GIM023513"
+           ],
+           "coefs": {
+            "GIM0231": 24,
+            "GIM0235": 24
+           }
+          },
+          {
+           "code": "GIM023114",
+           "name": "SAE3.03- Portfolio S3",
+           "parts": [],
+           "td": 1,
+           "tp": 2,
+           "tpe": 2,
+           "vht": 3,
+           "ues": [
+            "GIM0231",
+            "GIM0232",
+            "GIM0233",
+            "GIM0234",
+            "GIM0235"
+           ],
+           "codes": [
+            "GIM023114",
+            "GIM023214",
+            "GIM023314",
+            "GIM023414",
+            "GIM023514"
+           ],
+           "coefs": {
+            "GIM0231": null,
+            "GIM0232": null,
+            "GIM0233": null,
+            "GIM0234": null,
+            "GIM0235": null
+           }
+          }
+         ]
+        },
+        {
+         "code": "GIM0232",
+         "name": "UE.3.2 - Améliorer un système pluritechnique 3",
+         "description": "",
+         "credits": 6,
+         "ecs": [
+          {
+           "code": "GIM02322",
+           "name": "R3.02 - Informatique 3",
+           "parts": [],
+           "coef": 2,
+           "tp": 3,
+           "tpe": 2,
+           "vht": 3,
+           "ues": [
+            "GIM0232",
+            "GIM0233",
+            "GIM0234"
+           ],
+           "codes": [
+            "GIM02322",
+            "GIM02332",
+            "GIM02342"
+           ],
+           "coefs": {
+            "GIM0232": 2,
+            "GIM0233": 2,
+            "GIM0234": 2
+           }
+          },
+          {
+           "code": "GIM02325",
+           "name": "R3.05 - Energie Fluides Thermique 3",
+           "parts": [],
+           "coef": 2,
+           "cm": 1,
+           "td": 2,
+           "tp": 2,
+           "tpe": 2,
+           "vht": 5,
+           "ues": [
+            "GIM0232",
+            "GIM0233",
+            "GIM0234"
+           ],
+           "codes": [
+            "GIM02325",
+            "GIM02335",
+            "GIM02345"
+           ],
+           "coefs": {
+            "GIM0232": 2,
+            "GIM0233": 2,
+            "GIM0234": 2
+           }
+          },
+          {
+           "code": "GIM023213",
+           "name": "SAE3.02- Développer une maintenance améliorative",
+           "parts": [],
+           "coef": 24,
+           "td": 5,
+           "tp": 6,
+           "tpe": 4,
+           "vht": 11,
+           "ues": [
+            "GIM0232",
+            "GIM0233",
+            "GIM0234"
+           ],
+           "codes": [
+            "GIM023213",
+            "GIM023313",
+            "GIM023413"
+           ],
+           "coefs": {
+            "GIM0232": 24,
+            "GIM0233": 24,
+            "GIM0234": 24
+           }
+          }
+         ]
+        },
+        {
+         "code": "GIM0233",
+         "name": "UE.3.3 -Organiser l'installation d'un système pluritechnique 3",
+         "description": "",
+         "credits": 6,
+         "ecs": []
+        },
+        {
+         "code": "GIM0234",
+         "name": "UE3.4- Participer à la gestion des moyens techniques et humains d'un service 3",
+         "description": "",
+         "credits": 6,
+         "ecs": []
+        },
+        {
+         "code": "GIM0235",
+         "name": "UE.5.3- Sécuriser le fonctionnement d'un système 3",
+         "description": "",
+         "credits": 6,
+         "ecs": []
+        }
+       ]
+      },
+      {
+       "name": "S4",
+       "ues": [
+        {
+         "code": "GIM0241",
+         "name": "UE4.1- Maintenir en condition opérationnelle un système pluritechnique 4",
+         "description": "",
+         "credits": 6,
+         "ecs": [
+          {
+           "code": "GIM02411",
+           "name": "R4.01 - Mathématiques 4",
+           "parts": [],
+           "coef": 4,
+           "cm": 2,
+           "td": 2,
+           "tp": 2,
+           "tpe": 2,
+           "vht": 6,
+           "ues": [
+            "GIM0241",
+            "GIM0242",
+            "GIM0243",
+            "GIM0244",
+            "GIM0245"
+           ],
+           "codes": [
+            "GIM02411",
+            "GIM02421",
+            "GIM02431",
+            "GIM02441",
+            "GIM02451"
+           ],
+           "coefs": {
+            "GIM0241": 4,
+            "GIM0242": 4,
+            "GIM0243": 4,
+            "GIM0244": 4,
+            "GIM0245": 2
+           }
+          },
+          {
+           "code": "GIM02412",
+           "name": "R3.02- Mécanique et Matériaux 4",
+           "parts": [],
+           "coef": 3,
+           "cm": 2,
+           "td": 2,
+           "tp": 3,
+           "tpe": 3,
+           "vht": 7,
+           "ues": [
+            "GIM0241"
+           ],
+           "codes": [
+            "GIM02412"
+           ],
+           "coefs": {
+            "GIM0241": 3
+           }
+          },
+          {
+           "code": "GIM02413",
+           "name": "R3.03 - Génie électrique 4",
+           "parts": [],
+           "coef": 6,
+           "cm": 2,
+           "td": 2,
+           "tp": 3,
+           "tpe": 3,
+           "vht": 7,
+           "ues": [
+            "GIM0241"
+           ],
+           "codes": [
+            "GIM02413"
+           ],
+           "coefs": {
+            "GIM0241": 6
+           }
+          },
+          {
+           "code": "GIM02414",
+           "name": "R4.04 - Energie Fluides Thermique 4",
+           "parts": [],
+           "coef": 2,
+           "cm": 2,
+           "td": 2,
+           "tp": 2,
+           "tpe": 2,
+           "vht": 6,
+           "ues": [
+            "GIM0241",
+            "GIM0242",
+            "GIM0243",
+            "GIM0244",
+            "GIM0245"
+           ],
+           "codes": [
+            "GIM02414",
+            "GIM02424",
+            "GIM02434",
+            "GIM02444",
+            "GIM02454"
+           ],
+           "coefs": {
+            "GIM0241": 2,
+            "GIM0242": 2,
+            "GIM0243": 2,
+            "GIM0244": 2,
+            "GIM0245": 2
+           }
+          },
+          {
+           "code": "GIM02415",
+           "name": "R4.05 -Mécatronique 4",
+           "parts": [],
+           "coef": 2,
+           "cm": 2,
+           "td": 2,
+           "tp": 3,
+           "tpe": 4,
+           "vht": 7,
+           "ues": [
+            "GIM0241",
+            "GIM0242",
+            "GIM0243",
+            "GIM0244",
+            "GIM0245"
+           ],
+           "codes": [
+            "GIM02415",
+            "GIM02425",
+            "GIM02435",
+            "GIM02445",
+            "GIM02455"
+           ],
+           "coefs": {
+            "GIM0241": 2,
+            "GIM0242": 2,
+            "GIM0243": 2,
+            "GIM0244": 2,
+            "GIM0245": 3
+           }
+          },
+          {
+           "code": "GIM02416",
+           "name": "R4.06- Maintenance 4",
+           "parts": [],
+           "coef": 4,
+           "cm": 2,
+           "td": 2,
+           "tp": 3,
+           "tpe": 4,
+           "vht": 7,
+           "ues": [
+            "GIM0241",
+            "GIM0242",
+            "GIM0243",
+            "GIM0244",
+            "GIM0245"
+           ],
+           "codes": [
+            "GIM02416",
+            "GIM02426",
+            "GIM02436",
+            "GIM02446",
+            "GIM02456"
+           ],
+           "coefs": {
+            "GIM0241": 4,
+            "GIM0242": 4,
+            "GIM0243": 4,
+            "GIM0244": 4,
+            "GIM0245": 2
+           }
+          },
+          {
+           "code": "GIM02417",
+           "name": "R4.07- Environnement 4",
+           "parts": [],
+           "coef": 4,
+           "cm": 3,
+           "td": 3,
+           "tp": 3,
+           "tpe": 6,
+           "vht": 9,
+           "ues": [
+            "GIM0241",
+            "GIM0242",
+            "GIM0243",
+            "GIM0244",
+            "GIM0245"
+           ],
+           "codes": [
+            "GIM02417",
+            "GIM02427",
+            "GIM02437",
+            "GIM02447",
+            "GIM02457"
+           ],
+           "coefs": {
+            "GIM0241": 4,
+            "GIM0242": 4,
+            "GIM0243": 4,
+            "GIM0244": 4,
+            "GIM0245": 2
+           }
+          },
+          {
+           "code": "GIM02418",
+           "name": "R4.08-Techniques d'expression et communication4",
+           "parts": [],
+           "coef": 2,
+           "cm": 2,
+           "td": 3,
+           "tpe": 3,
+           "vht": 5,
+           "ues": [
+            "GIM0241",
+            "GIM0242",
+            "GIM0244",
+            "GIM0245"
+           ],
+           "codes": [
+            "GIM02418",
+            "GIM02428",
+            "GIM02448",
+            "GIM02458"
+           ],
+           "coefs": {
+            "GIM0241": 2,
+            "GIM0242": 2,
+            "GIM0244": 2,
+            "GIM0245": 3
+           }
+          },
+          {
+           "code": "GIM02419",
+           "name": "R4.09- Anglais 4",
+           "parts": [],
+           "coef": 2,
+           "cm": 2,
+           "td": 4,
+           "tpe": 3,
+           "vht": 6,
+           "ues": [
+            "GIM0241",
+            "GIM0242",
+            "GIM0243",
+            "GIM0244",
+            "GIM0245"
+           ],
+           "codes": [
+            "GIM02419",
+            "GIM02429",
+            "GIM02439",
+            "GIM02449",
+            "GIM02459"
+           ],
+           "coefs": {
+            "GIM0241": 2,
+            "GIM0242": 2,
+            "GIM0243": 2,
+            "GIM0244": 2,
+            "GIM0245": 3
+           }
+          },
+          {
+           "code": "GIM024110",
+           "name": "R4.10- Projet Personnel et Professionnel 4",
+           "parts": [],
+           "coef": 1,
+           "td": 6,
+           "tpe": 3,
+           "vht": 6,
+           "ues": [
+            "GIM0241",
+            "GIM0242",
+            "GIM0243",
+            "GIM0244",
+            "GIM0245"
+           ],
+           "codes": [
+            "GIM024110",
+            "GIM024210",
+            "GIM024310",
+            "GIM024410",
+            "GIM024510"
+           ],
+           "coefs": {
+            "GIM0241": 1,
+            "GIM0242": 1,
+            "GIM0243": 1,
+            "GIM0244": 1,
+            "GIM0245": 1
+           }
+          },
+          {
+           "code": "GIM024111",
+           "name": "SAÉ 4.1- Adapter un système pluritechnique",
+           "parts": [],
+           "coef": 18,
+           "td": 5,
+           "tp": 6,
+           "tpe": 5,
+           "vht": 11,
+           "ues": [
+            "GIM0241"
+           ],
+           "codes": [
+            "GIM024111"
+           ],
+           "coefs": {
+            "GIM0241": 18
+           }
+          },
+          {
+           "code": "GIM024112",
+           "name": "PORTFOLIO",
+           "parts": [],
+           "coef": 2,
+           "td": 3,
+           "tpe": 2,
+           "vht": 3,
+           "ues": [
+            "GIM0241",
+            "GIM0242",
+            "GIM0243",
+            "GIM0244",
+            "GIM0245"
+           ],
+           "codes": [
+            "GIM024112",
+            "GIM024212",
+            "GIM024312",
+            "GIM024412",
+            "GIM024512"
+           ],
+           "coefs": {
+            "GIM0241": 2,
+            "GIM0242": 2,
+            "GIM0243": 2,
+            "GIM0244": 2,
+            "GIM0245": null
+           }
+          },
+          {
+           "code": "GIM024113",
+           "name": "Stage",
+           "parts": [],
+           "coef": 16,
+           "ues": [
+            "GIM0241",
+            "GIM0242",
+            "GIM0243",
+            "GIM0244",
+            "GIM0245"
+           ],
+           "codes": [
+            "GIM024113",
+            "GIM024213",
+            "GIM024313",
+            "GIM024413",
+            "GIM024513"
+           ],
+           "coefs": {
+            "GIM0241": 16,
+            "GIM0242": 24,
+            "GIM0243": 24,
+            "GIM0244": 24,
+            "GIM0245": 24
+           }
+          }
+         ]
+        },
+        {
+         "code": "GIM0242",
+         "name": "UE.4.2 - Améliorer un système pluritechnique 4",
+         "description": "",
+         "credits": 6,
+         "ecs": [
+          {
+           "code": "GIM02422",
+           "name": "R4.02 - Mécanique et Matériaux 4",
+           "parts": [],
+           "coef": 3,
+           "cm": 2,
+           "td": 2,
+           "tp": 3,
+           "tpe": 3,
+           "vht": 7,
+           "ues": [
+            "GIM0242",
+            "GIM0243",
+            "GIM0244",
+            "GIM0245"
+           ],
+           "codes": [
+            "GIM02422",
+            "GIM02432",
+            "GIM02442",
+            "GIM02452"
+           ],
+           "coefs": {
+            "GIM0242": 3,
+            "GIM0243": 3,
+            "GIM0244": 3,
+            "GIM0245": 5
+           }
+          },
+          {
+           "code": "GIM02423",
+           "name": "R4.03 - Génie électrique 4",
+           "parts": [],
+           "coef": 6,
+           "cm": 2,
+           "td": 2,
+           "tp": 3,
+           "tpe": 3,
+           "vht": 7,
+           "ues": [
+            "GIM0242",
+            "GIM0243",
+            "GIM0244",
+            "GIM0245"
+           ],
+           "codes": [
+            "GIM02423",
+            "GIM02433",
+            "GIM02443",
+            "GIM02453"
+           ],
+           "coefs": {
+            "GIM0242": 6,
+            "GIM0243": 6,
+            "GIM0244": 6,
+            "GIM0245": 5
+           }
+          },
+          {
+           "code": "GIM024211",
+           "name": "SAE4.01-Adapter un système pluritechnique",
+           "parts": [],
+           "coef": 18,
+           "td": 5,
+           "tp": 6,
+           "tpe": 5,
+           "vht": 11,
+           "ues": [
+            "GIM0242",
+            "GIM0243",
+            "GIM0244",
+            "GIM0245"
+           ],
+           "codes": [
+            "GIM024211",
+            "GIM024311",
+            "GIM024411",
+            "GIM024511"
+           ],
+           "coefs": {
+            "GIM0242": 18,
+            "GIM0243": 18,
+            "GIM0244": 18,
+            "GIM0245": 18
+           }
+          }
+         ]
+        },
+        {
+         "code": "GIM0243",
+         "name": "UE.4.3 -Organiser l'installation d'un système pluritechnique1 4",
+         "description": "",
+         "credits": 6,
+         "ecs": [
+          {
+           "code": "GIM02438",
+           "name": "R3.08-Techniques d'expression et Communication4",
+           "parts": [],
+           "coef": 2,
+           "cm": 2,
+           "td": 3,
+           "tpe": 3,
+           "vht": 5,
+           "ues": [
+            "GIM0243"
+           ],
+           "codes": [
+            "GIM02438"
+           ],
+           "coefs": {
+            "GIM0243": 2
+           }
+          }
+         ]
+        },
+        {
+         "code": "GIM0244",
+         "name": "UE4.4- Participer à la gestion des moyens techniques et humains d'un service 4",
+         "description": "",
+         "credits": 6,
+         "ecs": []
+        },
+        {
+         "code": "GIM0245",
+         "name": "UE4.5- Participer à la gestion des moyens techniques et humains d'un service 4",
+         "description": "",
+         "credits": null,
+         "ecs": []
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "BUT Génie biologique parcours Biologie médicale et biotechnologie",
+   "levels": [
+    {
+     "name": "BUT 1",
+     "semestres": [
+      {
+       "name": "S1",
+       "ues": [
+        {
+         "code": "GB0111",
+         "name": "UE1.1-Analyser en Biologie",
+         "description": "",
+         "credits": 11,
+         "ecs": [
+          {
+           "code": "GB01111",
+           "name": "R1.01-Chimie générale et organique 1",
+           "parts": [],
+           "coef": 15,
+           "cm": 12,
+           "td": 10,
+           "tp": 10,
+           "tpe": 25,
+           "vht": 32,
+           "ues": [
+            "GB0111"
+           ],
+           "codes": [
+            "GB01111"
+           ],
+           "coefs": {
+            "GB0111": 15
+           }
+          },
+          {
+           "code": "GB01112",
+           "name": "R1.02-Biochimie structurale1",
+           "parts": [],
+           "coef": 11,
+           "cm": 8,
+           "td": 9,
+           "tp": 8,
+           "tpe": 20,
+           "vht": 25,
+           "ues": [
+            "GB0111"
+           ],
+           "codes": [
+            "GB01112"
+           ],
+           "coefs": {
+            "GB0111": 11
+           }
+          },
+          {
+           "code": "GB01113",
+           "name": "R1.03-Méthodologie de laboratoire et techniques analytiques1",
+           "parts": [],
+           "coef": 10,
+           "cm": 5,
+           "td": 5,
+           "tp": 4,
+           "tpe": 12,
+           "vht": 14,
+           "ues": [
+            "GB0111"
+           ],
+           "codes": [
+            "GB01113"
+           ],
+           "coefs": {
+            "GB0111": 10
+           }
+          },
+          {
+           "code": "GB01114",
+           "name": "R1.04-Microbiologie 1",
+           "parts": [],
+           "coef": 10,
+           "cm": 6,
+           "td": 3,
+           "tp": 9,
+           "tpe": 15,
+           "vht": 18,
+           "ues": [
+            "GB0111"
+           ],
+           "codes": [
+            "GB01114"
+           ],
+           "coefs": {
+            "GB0111": 10
+           }
+          },
+          {
+           "code": "GB01118",
+           "name": "R1.08-Mathématiques",
+           "parts": [],
+           "coef": 5,
+           "td": 5,
+           "tpe": 4,
+           "vht": 5,
+           "ues": [
+            "GB0111",
+            "GB0112"
+           ],
+           "codes": [
+            "GB01118",
+            "GB01118"
+           ],
+           "coefs": {
+            "GB0111": 5,
+            "GB0112": 5
+           }
+          },
+          {
+           "code": "GB01119",
+           "name": "R1.09-Statistiques 1",
+           "parts": [],
+           "coef": 4,
+           "td": 3,
+           "tp": 3,
+           "tpe": 3,
+           "vht": 6,
+           "ues": [
+            "GB0111",
+            "GB0112"
+           ],
+           "codes": [
+            "GB01119",
+            "GB01119"
+           ],
+           "coefs": {
+            "GB0111": 4,
+            "GB0112": 4
+           }
+          },
+          {
+           "code": "GB01120",
+           "name": "R1.10-Outils informatiques",
+           "parts": [],
+           "coef": 2,
+           "tp": 5,
+           "tpe": 4,
+           "vht": 5,
+           "ues": [
+            "GB0111",
+            "GB0112"
+           ],
+           "codes": [
+            "GB01120",
+            "GB01120"
+           ],
+           "coefs": {
+            "GB0111": 2,
+            "GB0112": 2
+           }
+          },
+          {
+           "code": "GB01122",
+           "name": "R1.12-Anglais 1",
+           "parts": [],
+           "coef": 5,
+           "td": 4,
+           "tpe": 5,
+           "vht": 4,
+           "ues": [
+            "GB0111",
+            "GB0112",
+            "GB0113",
+            "GB0114"
+           ],
+           "codes": [
+            "GB01122",
+            "GB01122",
+            "GB01122",
+            "GBO1122"
+           ],
+           "coefs": {
+            "GB0111": 5,
+            "GB0112": 5,
+            "GB0113": 2,
+            "GB0114": 2
+           }
+          },
+          {
+           "code": "GB01123",
+           "name": "R1.13- Projet Personnel et Professionnel 1",
+           "parts": [],
+           "coef": 3,
+           "tp": 1,
+           "tpe": 2,
+           "vht": 1,
+           "ues": [
+            "GB0111",
+            "GB0112",
+            "GB0113",
+            "GB0114"
+           ],
+           "codes": [
+            "GB01123",
+            "GB01123",
+            "GB01123",
+            "GB01123"
+           ],
+           "coefs": {
+            "GB0111": 3,
+            "GB0112": 3,
+            "GB0113": 1,
+            "GB0114": 1
+           }
+          },
+          {
+           "code": "GB01130",
+           "name": "SAE1.1-Analyser une matrice",
+           "parts": [],
+           "coef": 45,
+           "td": 5,
+           "tp": 16,
+           "tpe": 18,
+           "vht": 21,
+           "ues": [
+            "GB0111"
+           ],
+           "codes": [
+            "GB01130"
+           ],
+           "coefs": {
+            "GB0111": 45
+           }
+          },
+          {
+           "code": "GIM01131",
+           "name": "Portfolio",
+           "parts": [],
+           "coef": 1,
+           "cm": 1,
+           "td": 1,
+           "tp": 1,
+           "tpe": 2,
+           "vht": 3,
+           "ues": [
+            "GB0111",
+            "GB0112"
+           ],
+           "codes": [
+            "GIM01131",
+            "GB01131"
+           ],
+           "coefs": {
+            "GB0111": 1,
+            "GB0112": null
+           }
+          }
+         ]
+        },
+        {
+         "code": "GB0112",
+         "name": "UE.1.2 -Expérimenter en Biologie",
+         "description": "",
+         "credits": 11,
+         "ecs": [
+          {
+           "code": "GB01115",
+           "name": "R1.05-Biologie cellulaire",
+           "parts": [],
+           "coef": 16,
+           "cm": 6,
+           "td": 6,
+           "tp": 6,
+           "tpe": 15,
+           "vht": 18,
+           "ues": [
+            "GB0112"
+           ],
+           "codes": [
+            "GB01115"
+           ],
+           "coefs": {
+            "GB0112": 16
+           }
+          },
+          {
+           "code": "GB01116",
+           "name": "R1.06-Biologie et Physiologie",
+           "parts": [],
+           "coef": 16,
+           "cm": 10,
+           "tp": 5,
+           "tpe": 12,
+           "vht": 15,
+           "ues": [
+            "GB0112"
+           ],
+           "codes": [
+            "GB01116"
+           ],
+           "coefs": {
+            "GB0112": 16
+           }
+          },
+          {
+           "code": "GB01117",
+           "name": "R1.07-Physique",
+           "parts": [],
+           "coef": 14,
+           "cm": 5,
+           "td": 4,
+           "tp": 8,
+           "tpe": 14,
+           "vht": 17,
+           "ues": [
+            "GB0112"
+           ],
+           "codes": [
+            "GB01117"
+           ],
+           "coefs": {
+            "GB0112": 14
+           }
+          },
+          {
+           "code": "GB01121",
+           "name": "R1.11-Communication",
+           "parts": [],
+           "coef": 2,
+           "cm": 1,
+           "td": 1,
+           "tpe": 4,
+           "vht": 2,
+           "ues": [
+            "GB0112",
+            "GB0113",
+            "GB0114"
+           ],
+           "codes": [
+            "GB01121",
+            "GB01121",
+            "GB01121"
+           ],
+           "coefs": {
+            "GB0112": 2,
+            "GB0113": 2,
+            "GB0114": 2
+           }
+          },
+          {
+           "code": "GB01132",
+           "name": "SAE1.2-Observation du vivant",
+           "parts": [],
+           "coef": 45,
+           "td": 6,
+           "tp": 14,
+           "tpe": 18,
+           "vht": 20,
+           "ues": [
+            "GB0112"
+           ],
+           "codes": [
+            "GB01132"
+           ],
+           "coefs": {
+            "GB0112": 45
+           }
+          }
+         ]
+        },
+        {
+         "code": "GB0113",
+         "name": "UE.1.3-Mener des études en Biologie de la santé",
+         "description": "",
+         "credits": 4,
+         "ecs": [
+          {
+           "code": "GB01124",
+           "name": "R1.14-Physiologie et expérimentation animale",
+           "parts": [],
+           "coef": 16,
+           "cm": 10,
+           "td": 9,
+           "tp": 7,
+           "tpe": 20,
+           "vht": 26,
+           "ues": [
+            "GB0113"
+           ],
+           "codes": [
+            "GB01124"
+           ],
+           "coefs": {
+            "GB0113": 16
+           }
+          },
+          {
+           "code": "GB01125",
+           "name": "R1.15-Biologie animale",
+           "parts": [],
+           "coef": 5,
+           "cm": 7,
+           "td": 1,
+           "tp": 2,
+           "tpe": 7,
+           "vht": 10,
+           "ues": [
+            "GB0113"
+           ],
+           "codes": [
+            "GB01125"
+           ],
+           "coefs": {
+            "GB0113": 5
+           }
+          },
+          {
+           "code": "GB01133",
+           "name": "SAE1.03-Organiser et mettre en place une procédure d'expérimentation animale dans le cadre de la réglementation en vigueur",
+           "parts": [],
+           "coef": 16,
+           "td": 2,
+           "tp": 8,
+           "tpe": 9,
+           "vht": 10,
+           "ues": [
+            "GB0113"
+           ],
+           "codes": [
+            "GB01133"
+           ],
+           "coefs": {
+            "GB0113": 16
+           }
+          }
+         ]
+        },
+        {
+         "code": "GB0114",
+         "name": "UE.1.4-Réaliser des examens de Biologie de la santé",
+         "description": "",
+         "credits": 4,
+         "ecs": [
+          {
+           "code": "GB01126",
+           "name": "R1.16- Hématologie",
+           "parts": [],
+           "coef": 10,
+           "cm": 8,
+           "td": 4,
+           "tp": 15,
+           "tpe": 25,
+           "vht": 27,
+           "ues": [
+            "GB0114"
+           ],
+           "codes": [
+            "GB01126"
+           ],
+           "coefs": {
+            "GB0114": 10
+           }
+          },
+          {
+           "code": "GB01127",
+           "name": "R1/17-Immunologie",
+           "parts": [],
+           "coef": 11,
+           "cm": 8,
+           "td": 5,
+           "tp": 13,
+           "tpe": 20,
+           "vht": 26,
+           "ues": [
+            "GB0114"
+           ],
+           "codes": [
+            "GB01127"
+           ],
+           "coefs": {
+            "GB0114": 11
+           }
+          },
+          {
+           "code": "GB01134",
+           "name": "SAE.04-Examen bio médical",
+           "parts": [],
+           "coef": 16,
+           "td": 1,
+           "tp": 9,
+           "tpe": 8,
+           "vht": 10,
+           "ues": [
+            "GB0114"
+           ],
+           "codes": [
+            "GB01134"
+           ],
+           "coefs": {
+            "GB0114": 16
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "S2",
+       "ues": [
+        {
+         "code": "GB0121",
+         "name": "UE2.1-Réaliser des analyses élémentaires",
+         "description": "",
+         "credits": 10,
+         "ecs": [
+          {
+           "code": "GB01211",
+           "name": "R2.01-Chimie organique et réactive",
+           "parts": [],
+           "coef": 17.75,
+           "cm": 9,
+           "td": 8,
+           "tp": 14,
+           "tpe": 28,
+           "vht": 31,
+           "ues": [
+            "GB0121"
+           ],
+           "codes": [
+            "GB01211"
+           ],
+           "coefs": {
+            "GB0121": 17.75
+           }
+          },
+          {
+           "code": "GB01212",
+           "name": "R2.02-Biochimie structurale",
+           "parts": [],
+           "coef": 13,
+           "cm": 5,
+           "td": 4,
+           "tp": 6,
+           "tpe": 12,
+           "vht": 15,
+           "ues": [
+            "GB0121"
+           ],
+           "codes": [
+            "GB01212"
+           ],
+           "coefs": {
+            "GB0121": 13
+           }
+          },
+          {
+           "code": "GB01213",
+           "name": "R2.03-Microbiologie appliquée",
+           "parts": [],
+           "coef": 16,
+           "cm": 6,
+           "td": 4,
+           "tp": 15,
+           "tpe": 20,
+           "vht": 25,
+           "ues": [
+            "GB0121"
+           ],
+           "codes": [
+            "GB01213"
+           ],
+           "coefs": {
+            "GB0121": 16
+           }
+          },
+          {
+           "code": "GB01218",
+           "name": "R2.08-Statistiques",
+           "parts": [],
+           "coef": 3,
+           "td": 2,
+           "tp": 2,
+           "tpe": 2,
+           "vht": 4,
+           "ues": [
+            "GB0121",
+            "GB0122"
+           ],
+           "codes": [
+            "GB01218",
+            "GB01218"
+           ],
+           "coefs": {
+            "GB0121": 3,
+            "GB0122": 3
+           }
+          },
+          {
+           "code": "GB01219",
+           "name": "R2.09-Communication",
+           "parts": [],
+           "coef": 5,
+           "cm": 1,
+           "td": 2,
+           "tpe": 4,
+           "vht": 3,
+           "ues": [
+            "GB0121",
+            "GB0122",
+            "GB0123",
+            "GB0124"
+           ],
+           "codes": [
+            "GB01219",
+            "GB01219",
+            "GB01219",
+            "GB01219"
+           ],
+           "coefs": {
+            "GB0121": 5,
+            "GB0122": 5,
+            "GB0123": 2,
+            "GB0124": 2
+           }
+          },
+          {
+           "code": "GB01220",
+           "name": "R2.10-Anglais",
+           "parts": [],
+           "coef": 5,
+           "td": 4,
+           "tpe": 1,
+           "vht": 4,
+           "ues": [
+            "GB0121",
+            "GB0122",
+            "GB0123",
+            "GB0124"
+           ],
+           "codes": [
+            "GB01220",
+            "GB01220",
+            "GB01220",
+            "GB01220"
+           ],
+           "coefs": {
+            "GB0121": 5,
+            "GB0122": 5,
+            "GB0123": 2,
+            "GB0124": 2
+           }
+          },
+          {
+           "code": "GB01221",
+           "name": "R2.11- Projet Personnel et Professionnel",
+           "parts": [],
+           "coef": 0.25,
+           "cm": 1,
+           "td": 1,
+           "tpe": 1,
+           "vht": 2,
+           "ues": [
+            "GB0121",
+            "GB0122",
+            "GB0123",
+            "GB0124"
+           ],
+           "codes": [
+            "GB01221",
+            "GB01221",
+            "GB01221",
+            "GB01221"
+           ],
+           "coefs": {
+            "GB0121": 0.25,
+            "GB0122": 0.25,
+            "GB0123": 0.25,
+            "GB0124": 0.25
+           }
+          },
+          {
+           "code": "GB01230",
+           "name": "SAE2.1-Extraire Biomolécules",
+           "parts": [],
+           "coef": 36,
+           "td": 4,
+           "tp": 13,
+           "tpe": 15,
+           "vht": 17,
+           "ues": [
+            "GB0121"
+           ],
+           "codes": [
+            "GB01230"
+           ],
+           "coefs": {
+            "GB0121": 36
+           }
+          },
+          {
+           "code": "GIM01231",
+           "name": "Portfolio",
+           "parts": [],
+           "coef": 1,
+           "td": 2,
+           "tp": 1,
+           "tpe": 5,
+           "vht": 3,
+           "ues": [
+            "GB0121",
+            "GB0122",
+            "GB0124"
+           ],
+           "codes": [
+            "GIM01231",
+            "GB01231",
+            "GB01231"
+           ],
+           "coefs": {
+            "GB0121": 1,
+            "GB0122": 1,
+            "GB0124": 2
+           }
+          }
+         ]
+        },
+        {
+         "code": "GB0122",
+         "name": "UE.2.2 -Observer la variation d'un phénomène biologique",
+         "description": "",
+         "credits": 10,
+         "ecs": [
+          {
+           "code": "GB01214",
+           "name": "R2.04-Biologie cellulaire",
+           "parts": [],
+           "coef": 10,
+           "cm": 4,
+           "td": 2,
+           "tp": 5,
+           "tpe": 8,
+           "vht": 11,
+           "ues": [
+            "GB0122"
+           ],
+           "codes": [
+            "GB01214"
+           ],
+           "coefs": {
+            "GB0122": 10
+           }
+          },
+          {
+           "code": "GB01215",
+           "name": "R1.05-Physiologie cardio-respiratoire",
+           "parts": [],
+           "coef": 16.75,
+           "cm": 9,
+           "td": 5,
+           "tp": 7,
+           "tpe": 19,
+           "vht": 21,
+           "ues": [
+            "GB0122"
+           ],
+           "codes": [
+            "GB01215"
+           ],
+           "coefs": {
+            "GB0122": 16.75
+           }
+          },
+          {
+           "code": "GB01216",
+           "name": "R2.06-Physique",
+           "parts": [],
+           "coef": 12,
+           "cm": 4,
+           "td": 5,
+           "tp": 12,
+           "tpe": 18,
+           "vht": 21,
+           "ues": [
+            "GB0122"
+           ],
+           "codes": [
+            "GB01216"
+           ],
+           "coefs": {
+            "GB0122": 12
+           }
+          },
+          {
+           "code": "GB01217",
+           "name": "R2.07-Biochimie métabolique",
+           "parts": [],
+           "coef": 8,
+           "cm": 8,
+           "td": 3,
+           "tp": 11,
+           "tpe": 20,
+           "vht": 22,
+           "ues": [
+            "GB0122"
+           ],
+           "codes": [
+            "GB01217"
+           ],
+           "coefs": {
+            "GB0122": 8
+           }
+          },
+          {
+           "code": "GB01132-2",
+           "name": "SAE2.2-Paramètres physiologiques",
+           "parts": [],
+           "coef": 36,
+           "cm": 7,
+           "td": 11,
+           "tp": 16,
+           "tpe": 30,
+           "vht": 34,
+           "ues": [
+            "GB0122"
+           ],
+           "codes": [
+            "GB01132"
+           ],
+           "coefs": {
+            "GB0122": 36
+           },
+           "code_origine": "GB01132"
+          }
+         ]
+        },
+        {
+         "code": "GB0123",
+         "name": "UE.2.3-Etudes physiologiques",
+         "description": "",
+         "credits": 5,
+         "ecs": [
+          {
+           "code": "GB01222",
+           "name": "R2.12-Culture cellulaire",
+           "parts": [],
+           "coef": 10,
+           "cm": 2,
+           "td": 4,
+           "tp": 2,
+           "tpe": 6,
+           "vht": 8,
+           "ues": [
+            "GB0123"
+           ],
+           "codes": [
+            "GB01222"
+           ],
+           "coefs": {
+            "GB0123": 10
+           }
+          },
+          {
+           "code": "GB01223",
+           "name": "R2.13-Biologie cellulaire complémentaire",
+           "parts": [],
+           "coef": 5.75,
+           "cm": 11,
+           "tp": 2,
+           "tpe": 12,
+           "vht": 13,
+           "ues": [
+            "GB0123"
+           ],
+           "codes": [
+            "GB01223"
+           ],
+           "coefs": {
+            "GB0123": 5.75
+           }
+          },
+          {
+           "code": "GB01224",
+           "name": "R2.14-Physiologie et experimentation animale",
+           "parts": [],
+           "coef": 10,
+           "cm": 2,
+           "td": 5,
+           "tp": 6,
+           "tpe": 12,
+           "vht": 13,
+           "ues": [
+            "GB0123"
+           ],
+           "codes": [
+            "GB01224"
+           ],
+           "coefs": {
+            "GB0123": 10
+           }
+          },
+          {
+           "code": "GB01233",
+           "name": "SAE2.3-Cultiver des cellules",
+           "parts": [],
+           "coef": 18,
+           "td": 4,
+           "tp": 18,
+           "tpe": 20,
+           "vht": 22,
+           "ues": [
+            "GB0123"
+           ],
+           "codes": [
+            "GB01233"
+           ],
+           "coefs": {
+            "GB0123": 18
+           }
+          }
+         ]
+        },
+        {
+         "code": "GB0124",
+         "name": "UE.2.4-Biologie médicale",
+         "description": "",
+         "credits": 5,
+         "ecs": [
+          {
+           "code": "GB01225",
+           "name": "R2.15- Biochimie médicale",
+           "parts": [],
+           "coef": 12.75,
+           "cm": 5,
+           "td": 4,
+           "tp": 11,
+           "tpe": 18,
+           "vht": 20,
+           "ues": [
+            "GB0124"
+           ],
+           "codes": [
+            "GB01225"
+           ],
+           "coefs": {
+            "GB0124": 12.75
+           }
+          },
+          {
+           "code": "GB01226",
+           "name": "R2.16BMB-Microbiologie médicale",
+           "parts": [],
+           "coef": 13,
+           "cm": 7,
+           "td": 5,
+           "tp": 10,
+           "tpe": 20,
+           "vht": 22,
+           "ues": [
+            "GB0124"
+           ],
+           "codes": [
+            "GB01226"
+           ],
+           "coefs": {
+            "GB0124": 13
+           }
+          },
+          {
+           "code": "GB01227",
+           "name": "R2.17-Enzymologie",
+           "parts": [],
+           "coef": 6,
+           "cm": 2,
+           "td": 2,
+           "tpe": 3,
+           "vht": 4,
+           "ues": [
+            "GB0124"
+           ],
+           "codes": [
+            "GB01227"
+           ],
+           "coefs": {
+            "GB0124": 6
+           }
+          },
+          {
+           "code": "GB01234",
+           "name": "SAE2.4-Bilan biochimique",
+           "parts": [],
+           "coef": 9,
+           "cm": 1,
+           "tp": 2,
+           "tpe": 8,
+           "vht": 10,
+           "ues": [
+            "GB0124"
+           ],
+           "codes": [
+            "GB01234"
+           ],
+           "coefs": {
+            "GB0124": 9
+           }
+          },
+          {
+           "code": "GB01235",
+           "name": "SAE2.5-ECBU",
+           "parts": [],
+           "coef": 9,
+           "cm": 2,
+           "td": 2,
+           "tp": 7,
+           "tpe": 9,
+           "vht": 11,
+           "ues": [
+            "GB0124"
+           ],
+           "codes": [
+            "GB01235"
+           ],
+           "coefs": {
+            "GB0124": 9
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Master Innovation en soin et Recherche clinique",
+   "levels": [
+    {
+     "name": "M1",
+     "semestres": [
+      {
+       "name": "S1",
+       "ues": [
+        {
+         "code": "MRIS011",
+         "name": "Le soin : concept épistémologique",
+         "description": "Objectifs : S’approprier le concept et l’épistémologie du soin",
+         "credits": 5,
+         "ecs": [
+          {
+           "code": "MRIS0111",
+           "name": "S’approprier le concept de soin",
+           "parts": [],
+           "cm": 15,
+           "tpe": 10,
+           "vht": 25,
+           "ues": [
+            "MRIS011"
+           ],
+           "codes": [
+            "MRIS0111"
+           ],
+           "coefs": {
+            "MRIS011": null
+           }
+          },
+          {
+           "code": "MRIS0112",
+           "name": "Comprendre l’épistémologie du soin",
+           "parts": [],
+           "cm": 15,
+           "tpe": 10,
+           "vht": 25,
+           "ues": [
+            "MRIS011"
+           ],
+           "codes": [
+            "MRIS0112"
+           ],
+           "coefs": {
+            "MRIS011": null
+           }
+          },
+          {
+           "code": "MRIS0113",
+           "name": "Comprendre et intégrer la place du patient",
+           "parts": [],
+           "cm": 15,
+           "tpe": 35,
+           "vht": 50,
+           "ues": [
+            "MRIS011"
+           ],
+           "codes": [
+            "MRIS0113"
+           ],
+           "coefs": {
+            "MRIS011": null
+           }
+          }
+         ]
+        },
+        {
+         "code": "MRIS012",
+         "name": "Histoire des Sciences : le soin comme objet de recherche et d’innovation",
+         "description": "Objectif : comprendre les grands courants de l’histoire des sciences de la santé et caractériser la période actuelle en termes de paradigme et de références pour ce qui concerne la recherche et l’innovation",
+         "credits": 5,
+         "ecs": [
+          {
+           "code": "MRIS0121",
+           "name": "Evolution de la recherche et de l’innovation au regard des paradigmes et des représentations sociales",
+           "parts": [],
+           "cm": 15,
+           "tpe": 10,
+           "vht": 25,
+           "ues": [
+            "MRIS012"
+           ],
+           "codes": [
+            "MRIS0121"
+           ],
+           "coefs": {
+            "MRIS012": null
+           }
+          },
+          {
+           "code": "MRIS0122",
+           "name": "Emergence de la rechercher et de l’innovation en soin",
+           "parts": [],
+           "cm": 15,
+           "tpe": 10,
+           "vht": 25,
+           "ues": [
+            "MRIS012"
+           ],
+           "codes": [
+            "MRIS0122"
+           ],
+           "coefs": {
+            "MRIS012": null
+           }
+          },
+          {
+           "code": "MRIS0123",
+           "name": "Emergence de la recherche collaborative",
+           "parts": [],
+           "cm": 15,
+           "tpe": 10,
+           "vht": 25,
+           "ues": [
+            "MRIS012"
+           ],
+           "codes": [
+            "MRIS0123"
+           ],
+           "coefs": {
+            "MRIS012": null
+           }
+          },
+          {
+           "code": "MRIS0124",
+           "name": "Conditions d’émergence de la recherche et de l’innovation en soin",
+           "parts": [],
+           "cm": 15,
+           "tpe": 10,
+           "vht": 25,
+           "ues": [
+            "MRIS012"
+           ],
+           "codes": [
+            "MRIS0124"
+           ],
+           "coefs": {
+            "MRIS012": null
+           }
+          }
+         ]
+        },
+        {
+         "code": "MRIS013",
+         "name": "Lecture du soin selon une approche clinique, de santé publique et de sciences humaines et sociales",
+         "description": "Objectifs : comprendre le concept du soin avec ses perspectives individuelles et collectives et ses implications pour la recherche et l’action",
+         "credits": 5,
+         "ecs": [
+          {
+           "code": "MRIS0131",
+           "name": "La dimension collective dans les soins",
+           "parts": [],
+           "cm": 15,
+           "tpe": 10,
+           "vht": 25,
+           "ues": [
+            "MRIS013"
+           ],
+           "codes": [
+            "MRIS0131"
+           ],
+           "coefs": {
+            "MRIS013": null
+           }
+          },
+          {
+           "code": "MRIS0132",
+           "name": "La dimension collective dans la recherche et l’innovation",
+           "parts": [],
+           "cm": 15,
+           "tpe": 10,
+           "vht": 25,
+           "ues": [
+            "MRIS013"
+           ],
+           "codes": [
+            "MRIS0132"
+           ],
+           "coefs": {
+            "MRIS013": null
+           }
+          },
+          {
+           "code": "MRIS0133",
+           "name": "Renforcer les compétences psycho-sociales",
+           "parts": [],
+           "cm": 15,
+           "tpe": 35,
+           "vht": 50,
+           "ues": [
+            "MRIS013"
+           ],
+           "codes": [
+            "MRIS0133"
+           ],
+           "coefs": {
+            "MRIS013": null
+           }
+          }
+         ]
+        },
+        {
+         "code": "MRIS014",
+         "name": "Recherche, innovation et méthodologie interdisciplinaire",
+         "description": "Objectifs : Expliquer pour chaque type de recherche la spécificité méthodologique et leur condition de mise en œuvre",
+         "credits": 3.5,
+         "ecs": [
+          {
+           "code": "MRIS0141",
+           "name": "Expliquer la spécificité méthodologique de chaque type de recherche",
+           "parts": [],
+           "cm": 15,
+           "tpe": 10,
+           "vht": 25,
+           "ues": [
+            "MRIS014"
+           ],
+           "codes": [
+            "MRIS0141"
+           ],
+           "coefs": {
+            "MRIS014": null
+           }
+          },
+          {
+           "code": "MRIS0142",
+           "name": "Définir les conditions favorisant la mise en oeuvre de recherches multi et interdisciplinaires",
+           "parts": [],
+           "cm": 15,
+           "tpe": 10,
+           "vht": 25,
+           "ues": [
+            "MRIS014"
+           ],
+           "codes": [
+            "MRIS0142"
+           ],
+           "coefs": {
+            "MRIS014": null
+           }
+          },
+          {
+           "code": "MRIS0143",
+           "name": "Définir les conditions favorisant la mise en oeuvre de l’innovation",
+           "parts": [],
+           "cm": 10,
+           "tpe": 10,
+           "vht": 20,
+           "ues": [
+            "MRIS014"
+           ],
+           "codes": [
+            "MRIS0143"
+           ],
+           "coefs": {
+            "MRIS014": null
+           }
+          }
+         ]
+        },
+        {
+         "code": "MRIS039",
+         "name": "Rédiger un protocole de recherche et un projet d’innovation (cours théoriques)",
+         "description": "Objectif : rédiger un protocole et/ou un projet. Rédiger un protocole de recherche, un projet d'innovation. Exemple de l'industrie : du projet à sa diffusion - la perfusion intra osseuse",
+         "credits": 5,
+         "ecs": [
+          {
+           "code": "MRIS0391",
+           "name": "Séquence 1 – Rédiger un protocole de recherche",
+           "parts": [],
+           "cm": 15,
+           "tpe": 35,
+           "vht": 50,
+           "ues": [
+            "MRIS039"
+           ],
+           "codes": [
+            "MRIS0391"
+           ],
+           "coefs": {
+            "MRIS039": null
+           }
+          },
+          {
+           "code": "MRIS0392",
+           "name": "Séquence 2 - Etudes préliminaires et faisabilité",
+           "parts": [],
+           "cm": 15,
+           "tpe": 35,
+           "vht": 50,
+           "ues": [
+            "MRIS039"
+           ],
+           "codes": [
+            "MRIS0392"
+           ],
+           "coefs": {
+            "MRIS039": null
+           }
+          }
+         ]
+        },
+        {
+         "code": "MRIS0310",
+         "name": "Rédaction d’un protocole de recherche ou d’innovation en soin",
+         "description": "Objectif : rédiger protocole de recherche ou d'innovation en soin (en pratique et place du mémoire)",
+         "credits": 3.5,
+         "ecs": [
+          {
+           "code": "MRIS03101",
+           "name": "Séquence 3 - Exemple de l'industrie : du projet à sa diffusion - la perfusion intra osseuse",
+           "parts": [],
+           "cm": 15,
+           "tpe": 35,
+           "vht": 50,
+           "ues": [
+            "MRIS0310"
+           ],
+           "codes": [
+            "MRIS03101"
+           ],
+           "coefs": {
+            "MRIS0310": null
+           }
+          },
+          {
+           "code": "MRIS03102",
+           "name": "Séquence 4 - Rédaction d'un projet d'innovation",
+           "parts": [],
+           "cm": 5,
+           "tpe": 15,
+           "vht": 20,
+           "ues": [
+            "MRIS0310"
+           ],
+           "codes": [
+            "MRIS03102"
+           ],
+           "coefs": {
+            "MRIS0310": null
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "S2",
+       "ues": [
+        {
+         "code": "MRIS025",
+         "name": "Champs des possibles en matière de recherche et d’innovation Objectifs : savoir passer l’idée de la démarche scientifique",
+         "description": "",
+         "credits": 5,
+         "ecs": [
+          {
+           "code": "MRIS0251",
+           "name": "Séquence 1 : Comprendre le cheminement de l’idée à la conception",
+           "parts": [],
+           "cm": 30,
+           "tpe": 20,
+           "vht": 50,
+           "ues": [
+            "MRIS025"
+           ],
+           "codes": [
+            "MRIS0251"
+           ],
+           "coefs": {
+            "MRIS025": null
+           }
+          },
+          {
+           "code": "MRIS0252",
+           "name": "Séquence 2 : Introduire l’innovation, exemple de la e-santé",
+           "parts": [],
+           "cm": 15,
+           "tpe": 10,
+           "vht": 25,
+           "ues": [
+            "MRIS025"
+           ],
+           "codes": [
+            "MRIS0252"
+           ],
+           "coefs": {
+            "MRIS025": null
+           }
+          },
+          {
+           "code": "MRIS0253",
+           "name": "Séquence 3 – Appréhender les évolutions des métiers des soignants",
+           "parts": [],
+           "cm": 15,
+           "tpe": 10,
+           "vht": 25,
+           "ues": [
+            "MRIS025"
+           ],
+           "codes": [
+            "MRIS0253"
+           ],
+           "coefs": {
+            "MRIS025": null
+           }
+          }
+         ]
+        },
+        {
+         "code": "MRIS026",
+         "name": "Revue de littérature et problématique",
+         "description": "Objectif : positionner l’objet de sa recherche dans le champ des savoirs académiques et d’une utilité sociale puis contextualiser et conceptualiser le problème",
+         "credits": 5,
+         "ecs": [
+          {
+           "code": "MRIS0261",
+           "name": "Comprendre la bibliométrie",
+           "parts": [],
+           "cm": 15,
+           "tpe": 10,
+           "vht": 25,
+           "ues": [
+            "MRIS026"
+           ],
+           "codes": [
+            "MRIS0261"
+           ],
+           "coefs": {
+            "MRIS026": null
+           }
+          },
+          {
+           "code": "MRIS0262",
+           "name": "Soigner les références bibliographiques",
+           "parts": [],
+           "cm": 15,
+           "tpe": 10,
+           "vht": 25,
+           "ues": [
+            "MRIS026"
+           ],
+           "codes": [
+            "MRIS0262"
+           ],
+           "coefs": {
+            "MRIS026": null
+           }
+          },
+          {
+           "code": "MRIS0263",
+           "name": "Lecture critique et bibliographie",
+           "parts": [],
+           "cm": 15,
+           "tpe": 10,
+           "vht": 25,
+           "ues": [
+            "MRIS026"
+           ],
+           "codes": [
+            "MRIS0263"
+           ],
+           "coefs": {
+            "MRIS026": null
+           }
+          },
+          {
+           "code": "MRIS0264",
+           "name": "Appréhender les différents types de revues de littérature",
+           "parts": [],
+           "cm": 15,
+           "tpe": 10,
+           "vht": 25,
+           "ues": [
+            "MRIS026"
+           ],
+           "codes": [
+            "MRIS0264"
+           ],
+           "coefs": {
+            "MRIS026": null
+           }
+          }
+         ]
+        },
+        {
+         "code": "MRIS037",
+         "name": "Programme de recherche mixte au service d’une problématique (1)",
+         "description": "Objectif : acquérir les outils théoriques pour construire une recherche",
+         "credits": 5,
+         "ecs": [
+          {
+           "code": "MRIS0271",
+           "name": "Séquence 1 – Comprendre la nécessité d’un discours sur la méthode",
+           "parts": [],
+           "cm": 15,
+           "tpe": 10,
+           "vht": 25,
+           "ues": [
+            "MRIS037"
+           ],
+           "codes": [
+            "MRIS0271"
+           ],
+           "coefs": {
+            "MRIS037": null
+           }
+          },
+          {
+           "code": "MRIS0272",
+           "name": "Séquence 2 – Acquérir les outils théoriques pour construire une rechercher qualitative",
+           "parts": [],
+           "cm": 15,
+           "tpe": 10,
+           "vht": 25,
+           "ues": [
+            "MRIS037"
+           ],
+           "codes": [
+            "MRIS0272"
+           ],
+           "coefs": {
+            "MRIS037": null
+           }
+          },
+          {
+           "code": "MRIS0273",
+           "name": "Séquence 3 – Analyser un corpus de données qualitatives",
+           "parts": [],
+           "cm": 15,
+           "tpe": 10,
+           "vht": 25,
+           "ues": [
+            "MRIS037"
+           ],
+           "codes": [
+            "MRIS0273"
+           ],
+           "coefs": {
+            "MRIS037": null
+           }
+          },
+          {
+           "code": "MRIS0274",
+           "name": "Séquence 4 –Acquérir les outils théoriques pour construire une recherche mixte",
+           "parts": [],
+           "cm": 15,
+           "tpe": 10,
+           "vht": 25,
+           "ues": [
+            "MRIS037"
+           ],
+           "codes": [
+            "MRIS0274"
+           ],
+           "coefs": {
+            "MRIS037": null
+           }
+          }
+         ]
+        },
+        {
+         "code": "MRIS028",
+         "name": "Programme de recherche mixte au service d’une problématique (2) Objectifs: acquérir les outils professionnels pour concrétiser la mise en place d'une recherche",
+         "description": "",
+         "credits": 3.5,
+         "ecs": [
+          {
+           "code": "MRIS0281",
+           "name": "Séquence 1 – Les types d’études en épidémiologie",
+           "parts": [],
+           "cm": 20,
+           "tpe": 15,
+           "vht": 35,
+           "ues": [
+            "MRIS028"
+           ],
+           "codes": [
+            "MRIS0281"
+           ],
+           "coefs": {
+            "MRIS028": null
+           }
+          },
+          {
+           "code": "MRIS0282",
+           "name": "Séquence 2 – Acquérir les outils théoriques pour construire une recherche quantitative",
+           "parts": [],
+           "cm": 15,
+           "tpe": 5,
+           "vht": 20,
+           "ues": [
+            "MRIS028"
+           ],
+           "codes": [
+            "MRIS0282"
+           ],
+           "coefs": {
+            "MRIS028": null
+           }
+          },
+          {
+           "code": "MRIS0283",
+           "name": "Séquence 3 – Analyser un corpus de données quantitatives",
+           "parts": [],
+           "cm": 10,
+           "tpe": 5,
+           "vht": 15,
+           "ues": [
+            "MRIS028"
+           ],
+           "codes": [
+            "MRIS0283"
+           ],
+           "coefs": {
+            "MRIS028": null
+           }
+          }
+         ]
+        },
+        {
+         "code": "MRIS0411",
+         "name": "Innovation et technologie",
+         "description": "Objectif : définir et comprendre l’innovation technologique",
+         "credits": 5,
+         "ecs": [
+          {
+           "code": "MRIS04111",
+           "name": "Séquence 1 - L'innovation technologique et les conditions favorisant la mise en oeuvre",
+           "parts": [],
+           "cm": 15,
+           "tpe": 10,
+           "ues": [
+            "MRIS0411"
+           ],
+           "codes": [
+            "MRIS04111"
+           ],
+           "coefs": {
+            "MRIS0411": null
+           }
+          },
+          {
+           "code": "MRIS04112",
+           "name": "Séquence 2 - Mise en oeuvre d'un projet à partir de l'exemple ROSIE",
+           "parts": [],
+           "cm": 15,
+           "tpe": 10,
+           "vht": 25,
+           "ues": [
+            "MRIS0411"
+           ],
+           "codes": [
+            "MRIS04112"
+           ],
+           "coefs": {
+            "MRIS0411": null
+           }
+          },
+          {
+           "code": "MRIS04113",
+           "name": "Séquence 3 - Mise en oeuvre d'un projet : l'évaluation de l'impact d'outils connectés en post hospitalisation",
+           "parts": [],
+           "cm": 30,
+           "tpe": 25,
+           "vht": 50,
+           "ues": [
+            "MRIS0411"
+           ],
+           "codes": [
+            "MRIS04113"
+           ],
+           "coefs": {
+            "MRIS0411": null
+           }
+          }
+         ]
+        },
+        {
+         "code": "MRIS0413",
+         "name": "La pensée et le raisonnement clinique",
+         "description": "Objectif : intégrer des fondements disciplinaires et le concept de raisonnement clinique",
+         "credits": 3.5,
+         "ecs": [
+          {
+           "code": "MRIS04131",
+           "name": "Partie A – Intégrer les fondements disciplinaires",
+           "parts": [],
+           "cm": 20,
+           "tpe": 10,
+           "vht": 30,
+           "ues": [
+            "MRIS0413"
+           ],
+           "codes": [
+            "MRIS04131"
+           ],
+           "coefs": {
+            "MRIS0413": null
+           }
+          },
+          {
+           "code": "MRIS04132",
+           "name": "Partie B – intégrer le concept de raisonnement clinique",
+           "parts": [],
+           "cm": 15,
+           "tpe": 5,
+           "vht": 20,
+           "ues": [
+            "MRIS0413"
+           ],
+           "codes": [
+            "MRIS04132"
+           ],
+           "coefs": {
+            "MRIS0413": null
+           }
+          },
+          {
+           "code": "MRIS04133",
+           "name": "Partie C – Comprendre l’intelligence artificielle, ses possibilités et ses limites",
+           "parts": [],
+           "cm": 15,
+           "tpe": 5,
+           "vht": 20,
+           "ues": [
+            "MRIS0413"
+           ],
+           "codes": [
+            "MRIS04133"
+           ],
+           "coefs": {
+            "MRIS0413": null
+           }
+          }
+         ]
+        },
+        {
+         "code": "MRIS0414",
+         "name": "La recherche Infirmière et Paramédicale",
+         "description": "Objectif : comprendre les enjeux de la recherche infirmière et paramédicale",
+         "credits": null,
+         "ecs": [
+          {
+           "code": "MRIS04141",
+           "name": "Séquence 1 - Les conditions de leadership pour la recherche et l'innovation en soin",
+           "parts": [],
+           "ues": [
+            "MRIS0414"
+           ],
+           "codes": [
+            "MRIS04141"
+           ],
+           "coefs": {
+            "MRIS0414": null
+           }
+          },
+          {
+           "code": "MRIS04142",
+           "name": "Séquence 2 - L'importance de la multiréférentialité méthodologie",
+           "parts": [],
+           "ues": [
+            "MRIS0414"
+           ],
+           "codes": [
+            "MRIS04142"
+           ],
+           "coefs": {
+            "MRIS0414": null
+           }
+          },
+          {
+           "code": "MRIS04143",
+           "name": "Séquence 3 - Contexte et enjeux de la recherche paramédicale",
+           "parts": [],
+           "ues": [
+            "MRIS0414"
+           ],
+           "codes": [
+            "MRIS04143"
+           ],
+           "coefs": {
+            "MRIS0414": null
+           }
+          }
+         ]
+        },
+        {
+         "code": "MRIS0415",
+         "name": "Statistiques avancées",
+         "description": "Objectif : comprendre la démarche et le raisonnement statistique, d'apprendre à échantillonner, d'analyser un corpus de données quantitatives et de comparer des données statistiques.",
+         "credits": null,
+         "ecs": [
+          {
+           "code": "MRIS04151",
+           "name": "Séquence 1 - Savoir échantillonner",
+           "parts": [],
+           "ues": [
+            "MRIS0415"
+           ],
+           "codes": [
+            "MRIS04151"
+           ],
+           "coefs": {
+            "MRIS0415": null
+           }
+          },
+          {
+           "code": "MRIS04152",
+           "name": "Séquence 2 - Données quantitatives",
+           "parts": [],
+           "ues": [
+            "MRIS0415"
+           ],
+           "codes": [
+            "MRIS04152"
+           ],
+           "coefs": {
+            "MRIS0415": null
+           }
+          },
+          {
+           "code": "MRIS04153",
+           "name": "Séquence 3 - Comparaison de données statistiques",
+           "parts": [],
+           "ues": [
+            "MRIS0415"
+           ],
+           "codes": [
+            "MRIS04153"
+           ],
+           "coefs": {
+            "MRIS0415": null
+           }
+          },
+          {
+           "code": "MRIS04154",
+           "name": "Séquence 4 - Formation au logiciel R",
+           "parts": [],
+           "ues": [
+            "MRIS0415"
+           ],
+           "codes": [
+            "MRIS04154"
+           ],
+           "coefs": {
+            "MRIS0415": null
+           }
+          }
+         ]
+        },
+        {
+         "code": "MRIS0416",
+         "name": "Idée, présentation et recherche",
+         "description": "Objectif : apprendre à valoriser la recherche et l'innovation et savoir présenter une idée. Comprendre l'importance de savoir présenter une idée ou projet. Comprendre les grands principes de la communication rapide.",
+         "credits": null,
+         "ecs": [
+          {
+           "code": "MRIS04161",
+           "name": "Séquence 1 - Cadre de présentation d'une idée",
+           "parts": [],
+           "ues": [
+            "MRIS0416"
+           ],
+           "codes": [
+            "MRIS04161"
+           ],
+           "coefs": {
+            "MRIS0416": null
+           }
+          },
+          {
+           "code": "MRIS04162",
+           "name": "Séquence 2 - L'importance de savoir présenter une idée ou projet",
+           "parts": [],
+           "ues": [
+            "MRIS0416"
+           ],
+           "codes": [
+            "MRIS04162"
+           ],
+           "coefs": {
+            "MRIS0416": null
+           }
+          }
+         ]
+        },
+        {
+         "code": "MRIS0317",
+         "name": "Communications orales, écrites et affichées",
+         "description": "Objectif : apprendre à communiquer",
+         "credits": null,
+         "ecs": [
+          {
+           "code": "MRIS03171",
+           "name": "Partie A – L’importance de la communication scientifique",
+           "parts": [
+            "Les règles",
+            "Des diapositives professionnelles",
+            "S’inspirer",
+            "Principes et aide",
+            "Partie C – les grands principes de la communication écrite",
+            "Publier ses recherches",
+            "Différents types d’articles",
+            "L’article de recherche (STM)",
+            "Le style",
+            "Les outils pour écrire"
+           ],
+           "ues": [
+            "MRIS0317"
+           ],
+           "codes": [
+            "MRIS03171"
+           ],
+           "coefs": {
+            "MRIS0317": null
+           }
+          }
+         ]
+        },
+        {
+         "code": "MRIS0318",
+         "name": "Recherche participative, recherche communautaire",
+         "description": "Objectif : appréhender les concepts de recherche participative et de recherche communautaire. Il sera abordé ce que sont les recherches participatives et leur intérêt ainsi que les grands principes des recherches communautaires",
+         "credits": null,
+         "ecs": [
+          {
+           "code": "MRIS04181",
+           "name": "Séquence 1 - Les recherches participatives et en comprendre l'intérêt",
+           "parts": [],
+           "ues": [
+            "MRIS0318"
+           ],
+           "codes": [
+            "MRIS04181"
+           ],
+           "coefs": {
+            "MRIS0318": null
+           }
+          },
+          {
+           "code": "MRIS04182",
+           "name": "Séquence 1 - Les grands principes des recherches communautaires",
+           "parts": [],
+           "ues": [
+            "MRIS0318"
+           ],
+           "codes": [
+            "MRIS04182"
+           ],
+           "coefs": {
+            "MRIS0318": null
+           }
+          }
+         ]
+        },
+        {
+         "code": "MRIS0320",
+         "name": "La pensée Infirmière",
+         "description": "Objectif : appréhender les concepts théoriques de la pensée infirmière",
+         "credits": null,
+         "ecs": [
+          {
+           "code": "MRIS04201",
+           "name": "Séquence 1 - Intégrer les fondements disciplinaires",
+           "parts": [],
+           "ues": [
+            "MRIS0320"
+           ],
+           "codes": [
+            "MRIS04201"
+           ],
+           "coefs": {
+            "MRIS0320": null
+           }
+          },
+          {
+           "code": "MRIS04202",
+           "name": "Séquence 2 - Comprendre et intégrer la structure de la science infirmière",
+           "parts": [],
+           "ues": [
+            "MRIS0320"
+           ],
+           "codes": [
+            "MRIS04202"
+           ],
+           "coefs": {
+            "MRIS0320": null
+           }
+          },
+          {
+           "code": "MRIS04203",
+           "name": "Séquence 3 - Identifier et comprendre la pensée infirmière par école de pensée",
+           "parts": [],
+           "ues": [
+            "MRIS0320"
+           ],
+           "codes": [
+            "MRIS04203"
+           ],
+           "coefs": {
+            "MRIS0320": null
+           }
+          },
+          {
+           "code": "MRIS04204",
+           "name": "Séquence 4 - Comprendre par les exemples",
+           "parts": [],
+           "ues": [
+            "MRIS0320"
+           ],
+           "codes": [
+            "MRIS04204"
+           ],
+           "coefs": {
+            "MRIS0320": null
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Licence professionnelle Data & IA",
+   "rename": "Licence en Data & Intelligence Artificielle",
+   "levels": [
+    {
+     "name": "L1",
+     "semestres": [
+      {
+       "name": "S1",
+       "ues": [
+        {
+         "code": "DIA0111",
+         "name": "Bases de données & Réglementation",
+         "description": "",
+         "credits": 8,
+         "ecs": [
+          {
+           "code": "DIA01111",
+           "name": "Système de Gestion de Base de Données (SGBD)",
+           "parts": [],
+           "vht": 20,
+           "cm": 6,
+           "td": 4,
+           "tp": 4,
+           "tpe": 6,
+           "ues": [
+            "DIA0111"
+           ],
+           "codes": [
+            "DIA01111"
+           ],
+           "coefs": {
+            "DIA0111": null
+           }
+          },
+          {
+           "code": "DIA01112",
+           "name": "Conception de Base de Données I",
+           "parts": [],
+           "vht": 60,
+           "cm": 18,
+           "td": 12,
+           "tp": 12,
+           "tpe": 18,
+           "ues": [
+            "DIA0111"
+           ],
+           "codes": [
+            "DIA01112"
+           ],
+           "coefs": {
+            "DIA0111": null
+           }
+          },
+          {
+           "code": "DIA01113",
+           "name": "Réglementation I",
+           "parts": [],
+           "vht": 20,
+           "cm": 6,
+           "td": 4,
+           "tp": 4,
+           "tpe": 6,
+           "ues": [
+            "DIA0111"
+           ],
+           "codes": [
+            "DIA01113"
+           ],
+           "coefs": {
+            "DIA0111": null
+           }
+          },
+          {
+           "code": "DIA01114",
+           "name": "Administration de Base de Données I",
+           "parts": [],
+           "vht": 60,
+           "cm": 18,
+           "td": 12,
+           "tp": 12,
+           "tpe": 18,
+           "ues": [
+            "DIA0111"
+           ],
+           "codes": [
+            "DIA01114"
+           ],
+           "coefs": {
+            "DIA0111": null
+           }
+          }
+         ]
+        },
+        {
+         "code": "DIA0112",
+         "name": "Programmation",
+         "description": "",
+         "credits": 10,
+         "ecs": [
+          {
+           "code": "DIA01121",
+           "name": "Algorithme et structure de données I",
+           "parts": [],
+           "vht": 40,
+           "cm": 12,
+           "td": 8,
+           "tp": 8,
+           "tpe": 12,
+           "ues": [
+            "DIA0112"
+           ],
+           "codes": [
+            "DIA01121"
+           ],
+           "coefs": {
+            "DIA0112": null
+           }
+          },
+          {
+           "code": "DIA01122",
+           "name": "Programmation C et gestion mémoire I",
+           "parts": [],
+           "vht": 60,
+           "cm": 18,
+           "td": 12,
+           "tp": 12,
+           "tpe": 18,
+           "ues": [
+            "DIA0112"
+           ],
+           "codes": [
+            "DIA01122"
+           ],
+           "coefs": {
+            "DIA0112": null
+           }
+          },
+          {
+           "code": "DIA01123",
+           "name": "Programmation Python I",
+           "parts": [],
+           "vht": 60,
+           "cm": 18,
+           "td": 12,
+           "tp": 12,
+           "tpe": 18,
+           "ues": [
+            "DIA0112"
+           ],
+           "codes": [
+            "DIA01123"
+           ],
+           "coefs": {
+            "DIA0112": null
+           }
+          },
+          {
+           "code": "DIA01124",
+           "name": "Développement Web I",
+           "parts": [],
+           "vht": 40,
+           "cm": 12,
+           "td": 8,
+           "tp": 8,
+           "tpe": 12,
+           "ues": [
+            "DIA0112"
+           ],
+           "codes": [
+            "DIA01124"
+           ],
+           "coefs": {
+            "DIA0112": null
+           }
+          }
+         ]
+        },
+        {
+         "code": "DIA0113",
+         "name": "Informatique",
+         "description": "",
+         "credits": 4,
+         "ecs": [
+          {
+           "code": "DIA01131",
+           "name": "Architecture et fondamentaux numériques I",
+           "parts": [],
+           "vht": 20,
+           "cm": 6,
+           "td": 4,
+           "tp": 4,
+           "tpe": 6,
+           "ues": [
+            "DIA0113"
+           ],
+           "codes": [
+            "DIA01131"
+           ],
+           "coefs": {
+            "DIA0113": null
+           }
+          },
+          {
+           "code": "DIA01132",
+           "name": "Système Windows et Outils de Commandes",
+           "parts": [],
+           "vht": 40,
+           "cm": 12,
+           "td": 8,
+           "tp": 8,
+           "tpe": 12,
+           "ues": [
+            "DIA0113"
+           ],
+           "codes": [
+            "DIA01132"
+           ],
+           "coefs": {
+            "DIA0113": null
+           }
+          },
+          {
+           "code": "DIA01133",
+           "name": "Contrôle de Version avec Git",
+           "parts": [],
+           "vht": 20,
+           "cm": 6,
+           "td": 4,
+           "tp": 4,
+           "tpe": 6,
+           "ues": [
+            "DIA0113"
+           ],
+           "codes": [
+            "DIA01133"
+           ],
+           "coefs": {
+            "DIA0113": null
+           }
+          }
+         ]
+        },
+        {
+         "code": "DIA0114",
+         "name": "Mathématiques & Statistiques",
+         "description": "",
+         "credits": 4,
+         "ecs": [
+          {
+           "code": "DIA01141",
+           "name": "Analyse et Algèbre Linéaire avec Numpy I",
+           "parts": [],
+           "vht": 40,
+           "cm": 12,
+           "td": 8,
+           "tp": 8,
+           "tpe": 12,
+           "ues": [
+            "DIA0114"
+           ],
+           "codes": [
+            "DIA01141"
+           ],
+           "coefs": {
+            "DIA0114": null
+           }
+          },
+          {
+           "code": "DIA01142",
+           "name": "Statistiques et Probabilités I",
+           "parts": [],
+           "vht": 40,
+           "cm": 12,
+           "td": 8,
+           "tp": 8,
+           "tpe": 12,
+           "ues": [
+            "DIA0114"
+           ],
+           "codes": [
+            "DIA01142"
+           ],
+           "coefs": {
+            "DIA0114": null
+           }
+          }
+         ]
+        },
+        {
+         "code": "DIA0115",
+         "name": "Communication",
+         "description": "",
+         "credits": 2,
+         "ecs": [
+          {
+           "code": "DIA01151",
+           "name": "Techniques d'Expression et de Communication I",
+           "parts": [],
+           "vht": 20,
+           "cm": 6,
+           "td": 4,
+           "tp": 4,
+           "tpe": 6,
+           "ues": [
+            "DIA0115"
+           ],
+           "codes": [
+            "DIA01151"
+           ],
+           "coefs": {
+            "DIA0115": null
+           }
+          },
+          {
+           "code": "DIA01152",
+           "name": "Anglais I",
+           "parts": [],
+           "vht": 20,
+           "cm": 6,
+           "td": 4,
+           "tp": 4,
+           "tpe": 6,
+           "ues": [
+            "DIA0115"
+           ],
+           "codes": [
+            "DIA01152"
+           ],
+           "coefs": {
+            "DIA0115": null
+           }
+          }
+         ]
+        },
+        {
+         "code": "DIA0116",
+         "name": "Management & Entrepreneuriat",
+         "description": "",
+         "credits": 1,
+         "ecs": [
+          {
+           "code": "DIA01161",
+           "name": "Développement Personnel et Leadership I",
+           "parts": [],
+           "vht": 20,
+           "cm": 6,
+           "td": 4,
+           "tp": 4,
+           "tpe": 6,
+           "ues": [
+            "DIA0116"
+           ],
+           "codes": [
+            "DIA01161"
+           ],
+           "coefs": {
+            "DIA0116": null
+           }
+          }
+         ]
+        },
+        {
+         "code": "DIA0117",
+         "name": "Projet Tutoré",
+         "description": "",
+         "credits": 1,
+         "ecs": [
+          {
+           "code": "DIA01171",
+           "name": "Open Data Camp I",
+           "parts": [],
+           "vht": 20,
+           "td": 5,
+           "tp": 5,
+           "tpe": 10,
+           "ues": [
+            "DIA0117"
+           ],
+           "codes": [
+            "DIA01171"
+           ],
+           "coefs": {
+            "DIA0117": null
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "S2",
+       "ues": [
+        {
+         "code": "DIA0121",
+         "name": "Production jeu de données exploitables",
+         "description": "",
+         "credits": 3,
+         "ecs": [
+          {
+           "code": "DIA01211",
+           "name": "Collecte de Données, APIs & Web Scraping",
+           "parts": [],
+           "vht": 40,
+           "cm": 12,
+           "td": 8,
+           "tp": 8,
+           "tpe": 12,
+           "ues": [
+            "DIA0121"
+           ],
+           "codes": [
+            "DIA01211"
+           ],
+           "coefs": {
+            "DIA0121": null
+           }
+          },
+          {
+           "code": "DIA01212",
+           "name": "Introduction au NoSQL (MongoDB)",
+           "parts": [],
+           "vht": 20,
+           "cm": 6,
+           "td": 4,
+           "tp": 4,
+           "tpe": 6,
+           "ues": [
+            "DIA0121"
+           ],
+           "codes": [
+            "DIA01212"
+           ],
+           "coefs": {
+            "DIA0121": null
+           }
+          }
+         ]
+        },
+        {
+         "code": "DIA0122",
+         "name": "Bases de données & Réglementation",
+         "description": "",
+         "credits": 4,
+         "ecs": [
+          {
+           "code": "DIA01221",
+           "name": "Conception de Base de Données II",
+           "parts": [],
+           "vht": 40,
+           "cm": 12,
+           "td": 8,
+           "tp": 8,
+           "tpe": 12,
+           "ues": [
+            "DIA0122"
+           ],
+           "codes": [
+            "DIA01221"
+           ],
+           "coefs": {
+            "DIA0122": null
+           }
+          },
+          {
+           "code": "DIA01222",
+           "name": "Administration de Base de Données II",
+           "parts": [],
+           "vht": 40,
+           "cm": 12,
+           "td": 8,
+           "tp": 8,
+           "tpe": 12,
+           "ues": [
+            "DIA0122"
+           ],
+           "codes": [
+            "DIA01222"
+           ],
+           "coefs": {
+            "DIA0122": null
+           }
+          }
+         ]
+        },
+        {
+         "code": "DIA0123",
+         "name": "Programmation",
+         "description": "",
+         "credits": 5,
+         "ecs": [
+          {
+           "code": "DIA01231",
+           "name": "Programmation Python II",
+           "parts": [],
+           "vht": 40,
+           "cm": 12,
+           "td": 8,
+           "tp": 8,
+           "tpe": 12,
+           "ues": [
+            "DIA0123"
+           ],
+           "codes": [
+            "DIA01231"
+           ],
+           "coefs": {
+            "DIA0123": null
+           }
+          },
+          {
+           "code": "DIA01232",
+           "name": "Algorithme et structure de données II",
+           "parts": [],
+           "vht": 40,
+           "cm": 12,
+           "td": 8,
+           "tp": 8,
+           "tpe": 12,
+           "ues": [
+            "DIA0123"
+           ],
+           "codes": [
+            "DIA01232"
+           ],
+           "coefs": {
+            "DIA0123": null
+           }
+          },
+          {
+           "code": "DIA01233",
+           "name": "Développement Web Backend avec FastAPI",
+           "parts": [],
+           "vht": 20,
+           "cm": 6,
+           "td": 4,
+           "tp": 4,
+           "tpe": 6,
+           "ues": [
+            "DIA0123"
+           ],
+           "codes": [
+            "DIA01233"
+           ],
+           "coefs": {
+            "DIA0123": null
+           }
+          }
+         ]
+        },
+        {
+         "code": "DIA0124",
+         "name": "Informatique",
+         "description": "",
+         "credits": 5,
+         "ecs": [
+          {
+           "code": "DIA01241",
+           "name": "Outils Bureautiques I (Word & Excel)",
+           "parts": [],
+           "vht": 20,
+           "cm": 6,
+           "td": 4,
+           "tp": 4,
+           "tpe": 6,
+           "ues": [
+            "DIA0124"
+           ],
+           "codes": [
+            "DIA01241"
+           ],
+           "coefs": {
+            "DIA0124": null
+           }
+          },
+          {
+           "code": "DIA01242",
+           "name": "Systèmes d'exploitation Linux et Outils de Commandes",
+           "parts": [],
+           "vht": 60,
+           "cm": 18,
+           "td": 12,
+           "tp": 12,
+           "tpe": 18,
+           "ues": [
+            "DIA0124"
+           ],
+           "codes": [
+            "DIA01242"
+           ],
+           "coefs": {
+            "DIA0124": null
+           }
+          },
+          {
+           "code": "DIA01243",
+           "name": "Contrôle de Version Avancé avec Git (CI/CD)",
+           "parts": [],
+           "vht": 20,
+           "cm": 6,
+           "td": 4,
+           "tp": 4,
+           "tpe": 6,
+           "ues": [
+            "DIA0124"
+           ],
+           "codes": [
+            "DIA01243"
+           ],
+           "coefs": {
+            "DIA0124": null
+           }
+          }
+         ]
+        },
+        {
+         "code": "DIA0125",
+         "name": "Mathématiques & Statistiques",
+         "description": "",
+         "credits": 10,
+         "ecs": [
+          {
+           "code": "DIA01251",
+           "name": "Analyse et Algèbre Linéaire avec Numpy II",
+           "parts": [],
+           "vht": 60,
+           "cm": 18,
+           "td": 12,
+           "tp": 12,
+           "tpe": 18,
+           "ues": [
+            "DIA0125"
+           ],
+           "codes": [
+            "DIA01251"
+           ],
+           "coefs": {
+            "DIA0125": null
+           }
+          },
+          {
+           "code": "DIA01252",
+           "name": "Optimisation pour la Data et l'IA",
+           "parts": [],
+           "vht": 80,
+           "cm": 24,
+           "td": 16,
+           "tp": 16,
+           "tpe": 24,
+           "ues": [
+            "DIA0125"
+           ],
+           "codes": [
+            "DIA01252"
+           ],
+           "coefs": {
+            "DIA0125": null
+           }
+          },
+          {
+           "code": "DIA01253",
+           "name": "Statistiques et Probabilités II",
+           "parts": [],
+           "vht": 60,
+           "cm": 18,
+           "td": 12,
+           "tp": 12,
+           "tpe": 18,
+           "ues": [
+            "DIA0125"
+           ],
+           "codes": [
+            "DIA01253"
+           ],
+           "coefs": {
+            "DIA0125": null
+           }
+          }
+         ]
+        },
+        {
+         "code": "DIA0126",
+         "name": "Communication",
+         "description": "",
+         "credits": 1,
+         "ecs": [
+          {
+           "code": "DIA01261",
+           "name": "Anglais II",
+           "parts": [],
+           "vht": 20,
+           "cm": 6,
+           "td": 4,
+           "tp": 4,
+           "tpe": 6,
+           "ues": [
+            "DIA0126"
+           ],
+           "codes": [
+            "DIA01261"
+           ],
+           "coefs": {
+            "DIA0126": null
+           }
+          }
+         ]
+        },
+        {
+         "code": "DIA0127",
+         "name": "Management & Entrepreneuriat",
+         "description": "",
+         "credits": 1,
+         "ecs": [
+          {
+           "code": "DIA01271",
+           "name": "Introduction au management de l'innovation I",
+           "parts": [],
+           "vht": 20,
+           "cm": 6,
+           "td": 4,
+           "tp": 4,
+           "tpe": 6,
+           "ues": [
+            "DIA0127"
+           ],
+           "codes": [
+            "DIA01271"
+           ],
+           "coefs": {
+            "DIA0127": null
+           }
+          }
+         ]
+        },
+        {
+         "code": "DIA0128",
+         "name": "Projet Tutoré",
+         "description": "",
+         "credits": 1,
+         "ecs": [
+          {
+           "code": "DIA01281",
+           "name": "Open Data Camp II",
+           "parts": [],
+           "vht": 20,
+           "td": 5,
+           "tp": 5,
+           "tpe": 10,
+           "ues": [
+            "DIA0128"
+           ],
+           "codes": [
+            "DIA01281"
+           ],
+           "coefs": {
+            "DIA0128": null
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "L2",
+     "semestres": [
+      {
+       "name": "S3",
+       "ues": [
+        {
+         "code": "DIA0231",
+         "name": "Construction de pipeline de données",
+         "description": "",
+         "credits": 9,
+         "ecs": [
+          {
+           "code": "DIA02311",
+           "name": "Architecture Data & ETL Classiques (Talend/SSIS)",
+           "parts": [],
+           "vht": 40,
+           "cm": 12,
+           "td": 8,
+           "tp": 8,
+           "tpe": 12,
+           "ues": [
+            "DIA0231"
+           ],
+           "codes": [
+            "DIA02311"
+           ],
+           "coefs": {
+            "DIA0231": null
+           }
+          },
+          {
+           "code": "DIA02312",
+           "name": "Traitement Big Data Distribué (Apache Spark)",
+           "parts": [],
+           "vht": 60,
+           "cm": 18,
+           "td": 12,
+           "tp": 12,
+           "tpe": 18,
+           "ues": [
+            "DIA0231"
+           ],
+           "codes": [
+            "DIA02312"
+           ],
+           "coefs": {
+            "DIA0231": null
+           }
+          },
+          {
+           "code": "DIA02313",
+           "name": "Ingestion & Orchestration (NiFi & Airflow)",
+           "parts": [],
+           "vht": 40,
+           "cm": 12,
+           "td": 8,
+           "tp": 8,
+           "tpe": 12,
+           "ues": [
+            "DIA0231"
+           ],
+           "codes": [
+            "DIA02313"
+           ],
+           "coefs": {
+            "DIA0231": null
+           }
+          },
+          {
+           "code": "DIA02314",
+           "name": "Indexation & Destinations (ElasticSearch/SQL)",
+           "parts": [],
+           "vht": 40,
+           "cm": 12,
+           "td": 8,
+           "tp": 8,
+           "tpe": 12,
+           "ues": [
+            "DIA0231"
+           ],
+           "codes": [
+            "DIA02314"
+           ],
+           "coefs": {
+            "DIA0231": null
+           }
+          }
+         ]
+        },
+        {
+         "code": "DIA0232",
+         "name": "Production jeu de données exploitables",
+         "description": "",
+         "credits": 3,
+         "ecs": [
+          {
+           "code": "DIA02321",
+           "name": "Analyse Exploratoire (EDA) & Visualisation",
+           "parts": [],
+           "vht": 40,
+           "cm": 12,
+           "td": 8,
+           "tp": 8,
+           "tpe": 12,
+           "ues": [
+            "DIA0232"
+           ],
+           "codes": [
+            "DIA02321"
+           ],
+           "coefs": {
+            "DIA0232": null
+           }
+          },
+          {
+           "code": "DIA02322",
+           "name": "Nettoyage de Données (Data Cleaning)",
+           "parts": [],
+           "vht": 20,
+           "cm": 6,
+           "td": 4,
+           "tp": 4,
+           "tpe": 6,
+           "ues": [
+            "DIA0232"
+           ],
+           "codes": [
+            "DIA02322"
+           ],
+           "coefs": {
+            "DIA0232": null
+           }
+          }
+         ]
+        },
+        {
+         "code": "DIA0233",
+         "name": "Bases de données & Réglementation",
+         "description": "",
+         "credits": 4,
+         "ecs": [
+          {
+           "code": "DIA02331",
+           "name": "Conception de Base de Données III",
+           "parts": [],
+           "vht": 20,
+           "cm": 6,
+           "td": 4,
+           "tp": 4,
+           "tpe": 6,
+           "ues": [
+            "DIA0233"
+           ],
+           "codes": [
+            "DIA02331"
+           ],
+           "coefs": {
+            "DIA0233": null
+           }
+          },
+          {
+           "code": "DIA02332",
+           "name": "Réglementation II",
+           "parts": [],
+           "vht": 20,
+           "cm": 6,
+           "td": 4,
+           "tp": 4,
+           "tpe": 6,
+           "ues": [
+            "DIA0233"
+           ],
+           "codes": [
+            "DIA02332"
+           ],
+           "coefs": {
+            "DIA0233": null
+           }
+          },
+          {
+           "code": "DIA02333",
+           "name": "Administration de Base de Données III",
+           "parts": [],
+           "vht": 40,
+           "cm": 12,
+           "td": 8,
+           "tp": 8,
+           "tpe": 12,
+           "ues": [
+            "DIA0233"
+           ],
+           "codes": [
+            "DIA02333"
+           ],
+           "coefs": {
+            "DIA0233": null
+           }
+          }
+         ]
+        },
+        {
+         "code": "DIA0234",
+         "name": "Programmation",
+         "description": "",
+         "credits": 6,
+         "ecs": [
+          {
+           "code": "DIA02341",
+           "name": "Programmation Fonctionnelle avec Scala",
+           "parts": [],
+           "vht": 40,
+           "cm": 12,
+           "td": 8,
+           "tp": 8,
+           "tpe": 12,
+           "ues": [
+            "DIA0234"
+           ],
+           "codes": [
+            "DIA02341"
+           ],
+           "coefs": {
+            "DIA0234": null
+           }
+          },
+          {
+           "code": "DIA02342",
+           "name": "Algorithmique Avancée & Théorie des Graphes",
+           "parts": [],
+           "vht": 40,
+           "cm": 12,
+           "td": 8,
+           "tp": 8,
+           "tpe": 12,
+           "ues": [
+            "DIA0234"
+           ],
+           "codes": [
+            "DIA02342"
+           ],
+           "coefs": {
+            "DIA0234": null
+           }
+          },
+          {
+           "code": "DIA02343",
+           "name": "Haute Performance : Optimisation Python & C",
+           "parts": [],
+           "vht": 40,
+           "cm": 12,
+           "td": 8,
+           "tp": 8,
+           "tpe": 12,
+           "ues": [
+            "DIA0234"
+           ],
+           "codes": [
+            "DIA02343"
+           ],
+           "coefs": {
+            "DIA0234": null
+           }
+          }
+         ]
+        },
+        {
+         "code": "DIA0235",
+         "name": "Informatique",
+         "description": "",
+         "credits": 3,
+         "ecs": [
+          {
+           "code": "DIA02351",
+           "name": "Linux Avancé & Scripting Bash",
+           "parts": [],
+           "vht": 40,
+           "cm": 12,
+           "td": 8,
+           "tp": 8,
+           "tpe": 12,
+           "ues": [
+            "DIA0235"
+           ],
+           "codes": [
+            "DIA02351"
+           ],
+           "coefs": {
+            "DIA0235": null
+           }
+          },
+          {
+           "code": "DIA02352",
+           "name": "Gestion d'Environnements & Conteneurisation (Docker/Poetry)",
+           "parts": [],
+           "vht": 20,
+           "cm": 6,
+           "td": 4,
+           "tp": 4,
+           "tpe": 6,
+           "ues": [
+            "DIA0235"
+           ],
+           "codes": [
+            "DIA02352"
+           ],
+           "coefs": {
+            "DIA0235": null
+           }
+          }
+         ]
+        },
+        {
+         "code": "DIA0236",
+         "name": "Mathématiques & Statistiques",
+         "description": "",
+         "credits": 3,
+         "ecs": [
+          {
+           "code": "DIA02361",
+           "name": "Modélisation Statistique & Inférence (ANOVA/Régression)",
+           "parts": [],
+           "vht": 40,
+           "cm": 12,
+           "td": 8,
+           "tp": 8,
+           "tpe": 12,
+           "ues": [
+            "DIA0236"
+           ],
+           "codes": [
+            "DIA02361"
+           ],
+           "coefs": {
+            "DIA0236": null
+           }
+          },
+          {
+           "code": "DIA02362",
+           "name": "Mathématiques pour le Deep Learning",
+           "parts": [],
+           "vht": 20,
+           "cm": 6,
+           "td": 4,
+           "tp": 4,
+           "tpe": 6,
+           "ues": [
+            "DIA0236"
+           ],
+           "codes": [
+            "DIA02362"
+           ],
+           "coefs": {
+            "DIA0236": null
+           }
+          }
+         ]
+        },
+        {
+         "code": "DIA0237",
+         "name": "Communication",
+         "description": "",
+         "credits": 1,
+         "ecs": [
+          {
+           "code": "DIA02371",
+           "name": "Techniques d'Expression et de Communication II",
+           "parts": [],
+           "vht": 20,
+           "cm": 6,
+           "td": 4,
+           "tp": 4,
+           "tpe": 6,
+           "ues": [
+            "DIA0237"
+           ],
+           "codes": [
+            "DIA02371"
+           ],
+           "coefs": {
+            "DIA0237": null
+           }
+          }
+         ]
+        },
+        {
+         "code": "DIA0238",
+         "name": "Projet Tutoré",
+         "description": "",
+         "credits": 1,
+         "ecs": [
+          {
+           "code": "DIA02381",
+           "name": "Open Data Camp III",
+           "parts": [],
+           "vht": 20,
+           "td": 5,
+           "tp": 5,
+           "tpe": 10,
+           "ues": [
+            "DIA0238"
+           ],
+           "codes": [
+            "DIA02381"
+           ],
+           "coefs": {
+            "DIA0238": null
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "S4",
+       "ues": [
+        {
+         "code": "DIA0241",
+         "name": "Machine Learning",
+         "description": "",
+         "credits": 9,
+         "ecs": [
+          {
+           "code": "DIA02411",
+           "name": "Apprentissage Supervisé : Algorithmes Fondamentaux",
+           "parts": [],
+           "vht": 40,
+           "cm": 12,
+           "td": 8,
+           "tp": 8,
+           "tpe": 12,
+           "ues": [
+            "DIA0241"
+           ],
+           "codes": [
+            "DIA02411"
+           ],
+           "coefs": {
+            "DIA0241": null
+           }
+          },
+          {
+           "code": "DIA02412",
+           "name": "ML Avancé : Non-Supervisé, Ensemblistes & Time Series",
+           "parts": [],
+           "vht": 60,
+           "cm": 18,
+           "td": 12,
+           "tp": 12,
+           "tpe": 18,
+           "ues": [
+            "DIA0241"
+           ],
+           "codes": [
+            "DIA02412"
+           ],
+           "coefs": {
+            "DIA0241": null
+           }
+          },
+          {
+           "code": "DIA02413",
+           "name": "Deep Learning : NLP & Architectures Transformers",
+           "parts": [],
+           "vht": 40,
+           "cm": 12,
+           "td": 8,
+           "tp": 8,
+           "tpe": 12,
+           "ues": [
+            "DIA0241"
+           ],
+           "codes": [
+            "DIA02413"
+           ],
+           "coefs": {
+            "DIA0241": null
+           }
+          },
+          {
+           "code": "DIA02414",
+           "name": "Model Engineering & Introduction au MLOps",
+           "parts": [],
+           "vht": 40,
+           "cm": 12,
+           "td": 8,
+           "tp": 8,
+           "tpe": 12,
+           "ues": [
+            "DIA0241"
+           ],
+           "codes": [
+            "DIA02414"
+           ],
+           "coefs": {
+            "DIA0241": null
+           }
+          }
+         ]
+        },
+        {
+         "code": "DIA0242",
+         "name": "Reporting",
+         "description": "",
+         "credits": 4,
+         "ecs": [
+          {
+           "code": "DIA02421",
+           "name": "Business Intelligence & Data Storytelling (Power BI)",
+           "parts": [],
+           "vht": 40,
+           "cm": 12,
+           "td": 8,
+           "tp": 8,
+           "tpe": 12,
+           "ues": [
+            "DIA0242"
+           ],
+           "codes": [
+            "DIA02421"
+           ],
+           "coefs": {
+            "DIA0242": null
+           }
+          },
+          {
+           "code": "DIA02422",
+           "name": "Dashboards Full Stack : React, Tailwind & Python",
+           "parts": [],
+           "vht": 40,
+           "cm": 12,
+           "td": 8,
+           "tp": 8,
+           "tpe": 12,
+           "ues": [
+            "DIA0242"
+           ],
+           "codes": [
+            "DIA02422"
+           ],
+           "coefs": {
+            "DIA0242": null
+           }
+          }
+         ]
+        },
+        {
+         "code": "DIA0243",
+         "name": "Construction de pipeline de données",
+         "description": "",
+         "credits": 8,
+         "ecs": [
+          {
+           "code": "DIA02431",
+           "name": "Streaming & Ingestion Temps Réel (Kafka/Spark Streaming)",
+           "parts": [],
+           "vht": 60,
+           "cm": 18,
+           "td": 12,
+           "tp": 12,
+           "tpe": 18,
+           "ues": [
+            "DIA0243"
+           ],
+           "codes": [
+            "DIA02431"
+           ],
+           "coefs": {
+            "DIA0243": null
+           }
+          },
+          {
+           "code": "DIA02432",
+           "name": "Ecosystème Hadoop & NoSQL Columnar (Hive/HBase)",
+           "parts": [],
+           "vht": 40,
+           "cm": 12,
+           "td": 8,
+           "tp": 8,
+           "tpe": 12,
+           "ues": [
+            "DIA0243"
+           ],
+           "codes": [
+            "DIA02432"
+           ],
+           "coefs": {
+            "DIA0243": null
+           }
+          },
+          {
+           "code": "DIA02433",
+           "name": "Modern Data Stack & Transformation (dbt/Cloud DW)",
+           "parts": [],
+           "vht": 40,
+           "cm": 12,
+           "td": 8,
+           "tp": 8,
+           "tpe": 12,
+           "ues": [
+            "DIA0243"
+           ],
+           "codes": [
+            "DIA02433"
+           ],
+           "coefs": {
+            "DIA0243": null
+           }
+          },
+          {
+           "code": "DIA02434",
+           "name": "Stratégies d'Intégration & Qualité (Sqoop/Mapping)",
+           "parts": [],
+           "vht": 20,
+           "cm": 6,
+           "td": 4,
+           "tp": 4,
+           "tpe": 6,
+           "ues": [
+            "DIA0243"
+           ],
+           "codes": [
+            "DIA02434"
+           ],
+           "coefs": {
+            "DIA0243": null
+           }
+          }
+         ]
+        },
+        {
+         "code": "DIA0244",
+         "name": "Bases de données & Réglementation",
+         "description": "",
+         "credits": 2,
+         "ecs": [
+          {
+           "code": "DIA02441",
+           "name": "Conception de Base de Données IV",
+           "parts": [],
+           "vht": 20,
+           "cm": 6,
+           "td": 4,
+           "tp": 4,
+           "tpe": 6,
+           "ues": [
+            "DIA0244"
+           ],
+           "codes": [
+            "DIA02441"
+           ],
+           "coefs": {
+            "DIA0244": null
+           }
+          },
+          {
+           "code": "DIA02442",
+           "name": "Administration de Base de Données IV",
+           "parts": [],
+           "vht": 20,
+           "cm": 6,
+           "td": 4,
+           "tp": 4,
+           "tpe": 6,
+           "ues": [
+            "DIA0244"
+           ],
+           "codes": [
+            "DIA02442"
+           ],
+           "coefs": {
+            "DIA0244": null
+           }
+          }
+         ]
+        },
+        {
+         "code": "DIA0245",
+         "name": "Programmation",
+         "description": "",
+         "credits": 4,
+         "ecs": [
+          {
+           "code": "DIA02451",
+           "name": "Développement Web avec Django & DRF",
+           "parts": [],
+           "vht": 40,
+           "cm": 12,
+           "td": 8,
+           "tp": 8,
+           "tpe": 12,
+           "ues": [
+            "DIA0245"
+           ],
+           "codes": [
+            "DIA02451"
+           ],
+           "coefs": {
+            "DIA0245": null
+           }
+          },
+          {
+           "code": "DIA02452",
+           "name": "Architecture Frontend avec React",
+           "parts": [],
+           "vht": 40,
+           "cm": 12,
+           "td": 8,
+           "tp": 8,
+           "tpe": 12,
+           "ues": [
+            "DIA0245"
+           ],
+           "codes": [
+            "DIA02452"
+           ],
+           "coefs": {
+            "DIA0245": null
+           }
+          }
+         ]
+        },
+        {
+         "code": "DIA0246",
+         "name": "Communication",
+         "description": "",
+         "credits": 2,
+         "ecs": [
+          {
+           "code": "DIA02461",
+           "name": "Techniques de Présentation & Design Visuel (Canva/PPT)",
+           "parts": [],
+           "vht": 20,
+           "cm": 6,
+           "td": 4,
+           "tp": 4,
+           "tpe": 6,
+           "ues": [
+            "DIA0246"
+           ],
+           "codes": [
+            "DIA02461"
+           ],
+           "coefs": {
+            "DIA0246": null
+           }
+          },
+          {
+           "code": "DIA02462",
+           "name": "Anglais III",
+           "parts": [],
+           "vht": 20,
+           "cm": 6,
+           "td": 4,
+           "tp": 4,
+           "tpe": 6,
+           "ues": [
+            "DIA0246"
+           ],
+           "codes": [
+            "DIA02462"
+           ],
+           "coefs": {
+            "DIA0246": null
+           }
+          }
+         ]
+        },
+        {
+         "code": "DIA0247",
+         "name": "Projet Tutoré",
+         "description": "",
+         "credits": 1,
+         "ecs": [
+          {
+           "code": "DIA02471",
+           "name": "Open Data Camp IV",
+           "parts": [],
+           "vht": 20,
+           "td": 5,
+           "tp": 5,
+           "tpe": 10,
+           "ues": [
+            "DIA0247"
+           ],
+           "codes": [
+            "DIA02471"
+           ],
+           "coefs": {
+            "DIA0247": null
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "L3",
+     "semestres": [
+      {
+       "name": "S5",
+       "ues": [
+        {
+         "code": "DIA0351",
+         "name": "Machine Learning",
+         "description": "",
+         "credits": 23,
+         "ecs": [
+          {
+           "code": "DIA03511",
+           "name": "Computer Vision : CNN & Détection d'Objets",
+           "parts": [],
+           "vht": 100,
+           "cm": 30,
+           "td": 20,
+           "tp": 20,
+           "tpe": 30,
+           "ues": [
+            "DIA0351"
+           ],
+           "codes": [
+            "DIA03511"
+           ],
+           "coefs": {
+            "DIA0351": null
+           }
+          },
+          {
+           "code": "DIA03512",
+           "name": "Advanced MLOps : Kubernetes, Monitoring & CI/CD",
+           "parts": [],
+           "vht": 100,
+           "cm": 30,
+           "td": 20,
+           "tp": 20,
+           "tpe": 30,
+           "ues": [
+            "DIA0351"
+           ],
+           "codes": [
+            "DIA03512"
+           ],
+           "coefs": {
+            "DIA0351": null
+           }
+          },
+          {
+           "code": "DIA03513",
+           "name": "IA Générative Avancée : Fine-tuning & LLM Agents",
+           "parts": [],
+           "vht": 80,
+           "cm": 24,
+           "td": 16,
+           "tp": 16,
+           "tpe": 24,
+           "ues": [
+            "DIA0351"
+           ],
+           "codes": [
+            "DIA03513"
+           ],
+           "coefs": {
+            "DIA0351": null
+           }
+          },
+          {
+           "code": "DIA03514",
+           "name": "Apprentissage Distribué & Big Data (Spark ML)",
+           "parts": [],
+           "vht": 60,
+           "cm": 18,
+           "td": 12,
+           "tp": 12,
+           "tpe": 18,
+           "ues": [
+            "DIA0351"
+           ],
+           "codes": [
+            "DIA03514"
+           ],
+           "coefs": {
+            "DIA0351": null
+           }
+          },
+          {
+           "code": "DIA03515",
+           "name": "IA Explicable (XAI), Éthique & Gouvernance des Modèles",
+           "parts": [],
+           "vht": 60,
+           "cm": 18,
+           "td": 12,
+           "tp": 12,
+           "tpe": 18,
+           "ues": [
+            "DIA0351"
+           ],
+           "codes": [
+            "DIA03515"
+           ],
+           "coefs": {
+            "DIA0351": null
+           }
+          },
+          {
+           "code": "DIA03516",
+           "name": "Apprentissage par Renforcement & Systèmes Autonomes",
+           "parts": [],
+           "vht": 60,
+           "cm": 18,
+           "td": 12,
+           "tp": 12,
+           "tpe": 18,
+           "ues": [
+            "DIA0351"
+           ],
+           "codes": [
+            "DIA03516"
+           ],
+           "coefs": {
+            "DIA0351": null
+           }
+          }
+         ]
+        },
+        {
+         "code": "DIA0352",
+         "name": "Reporting",
+         "description": "",
+         "credits": 4,
+         "ecs": [
+          {
+           "code": "DIA03521",
+           "name": "Rédaction Technique & Scientifique (LaTeX / Markdown)",
+           "parts": [],
+           "vht": 40,
+           "cm": 12,
+           "td": 8,
+           "tp": 8,
+           "tpe": 12,
+           "ues": [
+            "DIA0352"
+           ],
+           "codes": [
+            "DIA03521"
+           ],
+           "coefs": {
+            "DIA0352": null
+           }
+          },
+          {
+           "code": "DIA03522",
+           "name": "Dashboarding MLOps & Visualisation Temps Réel",
+           "parts": [],
+           "vht": 40,
+           "cm": 12,
+           "td": 8,
+           "tp": 8,
+           "tpe": 12,
+           "ues": [
+            "DIA0352"
+           ],
+           "codes": [
+            "DIA03522"
+           ],
+           "coefs": {
+            "DIA0352": null
+           }
+          }
+         ]
+        },
+        {
+         "code": "DIA0353",
+         "name": "Management & Entrepreneuriat",
+         "description": "",
+         "credits": 2,
+         "ecs": [
+          {
+           "code": "DIA03531",
+           "name": "Introduction au management de l'innovation II",
+           "parts": [],
+           "vht": 20,
+           "cm": 6,
+           "td": 4,
+           "tp": 4,
+           "tpe": 6,
+           "ues": [
+            "DIA0353"
+           ],
+           "codes": [
+            "DIA03531"
+           ],
+           "coefs": {
+            "DIA0353": null
+           }
+          },
+          {
+           "code": "DIA03532",
+           "name": "Financement de l'Innovation & Venture Capital",
+           "parts": [],
+           "vht": 20,
+           "cm": 6,
+           "td": 4,
+           "tp": 4,
+           "tpe": 6,
+           "ues": [
+            "DIA0353"
+           ],
+           "codes": [
+            "DIA03532"
+           ],
+           "coefs": {
+            "DIA0353": null
+           }
+          }
+         ]
+        },
+        {
+         "code": "DIA0354",
+         "name": "Projet Tutoré",
+         "description": "",
+         "credits": 1,
+         "ecs": [
+          {
+           "code": "DIA03541",
+           "name": "Open Data Camp V",
+           "parts": [],
+           "vht": 20,
+           "td": 5,
+           "tp": 5,
+           "tpe": 10,
+           "ues": [
+            "DIA0354"
+           ],
+           "codes": [
+            "DIA03541"
+           ],
+           "coefs": {
+            "DIA0354": null
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "S6",
+       "ues": [
+        {
+         "code": "DIA0361",
+         "name": "Stage d'application en entreprise",
+         "description": "",
+         "credits": 30,
+         "ecs": [
+          {
+           "code": "DIA03611",
+           "name": "Stage d'application en entreprise et présentation projet professionnel",
+           "parts": [],
+           "vht": 600,
+           "stage": 300,
+           "tpe": 300,
+           "ues": [
+            "DIA0361"
+           ],
+           "codes": [
+            "DIA03611"
+           ],
+           "coefs": {
+            "DIA0361": null
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

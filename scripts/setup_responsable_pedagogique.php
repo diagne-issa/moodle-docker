@@ -19,7 +19,7 @@
  *
  * Idempotent : peut etre relance sans effet de bord.
  *
- * Lancement (depuis moodle-docker/) :
+ * Lancement (depuis integrations/moodle/) :
  *   cat scripts/setup_responsable_pedagogique.php | docker compose exec -T -u www-data moodle php
  *
  * @package   local_urdfs

@@ -10,7 +10,7 @@
  *
  * Par defaut le script ne fait que LIRE et signaler.
  *
- * Lancement (depuis moodle-docker/) :
+ * Lancement (depuis integrations/moodle/) :
  *   cat scripts/verifier_apres_migration.php | docker compose exec -T -u www-data moodle php
  *
  * Pour appliquer les corrections :

@@ -61,6 +61,149 @@ RUN git clone --branch ${CUSTOMCERT_BRANCH} --depth 1 \
         /var/www/html/public/mod/customcert \
     && rm -rf /var/www/html/public/mod/customcert/.git
 
+# Completion Progress : barre de progression de l'étudiant, vue d'ensemble des
+# retards pour l'enseignant. Une seule branche publiée (Moodle 4.5 et plus).
+ARG COMPLETION_PROGRESS_BRANCH=master
+
+RUN git clone --branch ${COMPLETION_PROGRESS_BRANCH} --depth 1 \
+        https://github.com/deraadt/moodle-block_completion_progress.git \
+        /var/www/html/public/blocks/completion_progress \
+    && rm -rf /var/www/html/public/blocks/completion_progress/.git
+
+# Questionnaire : enquêtes, évaluation des enseignements (Moodle 5.0 et plus).
+ARG QUESTIONNAIRE_BRANCH=MOODLE_500_STABLE
+
+RUN git clone --branch ${QUESTIONNAIRE_BRANCH} --depth 1 \
+        https://github.com/PoetOS/moodle-mod_questionnaire.git \
+        /var/www/html/public/mod/questionnaire \
+    && rm -rf /var/www/html/public/mod/questionnaire/.git
+
+# Scheduler : prise de rendez-vous sur créneaux (oraux, soutenances, tutorat).
+# Branche main (version 5.2-r1, exige Moodle 4.5) : MOODLE_502_STABLE exigerait 5.2.
+ARG SCHEDULER_BRANCH=main
+
+RUN git clone --branch ${SCHEDULER_BRANCH} --depth 1 \
+        https://github.com/bostelm/moodle-mod_scheduler.git \
+        /var/www/html/public/mod/scheduler \
+    && rm -rf /var/www/html/public/mod/scheduler/.git
+
+# Checklist : listes de tâches à cocher, cochables automatiquement (Moodle 4.1 et plus).
+ARG CHECKLIST_BRANCH=MOODLE_500_STABLE
+
+RUN git clone --branch ${CHECKLIST_BRANCH} --depth 1 \
+        https://github.com/davosmith/moodle-checklist.git \
+        /var/www/html/public/mod/checklist \
+    && rm -rf /var/www/html/public/mod/checklist/.git
+
+# --- Lot 1 (novembre 2026) : pédagogie et exploitation ----------------------
+# Compatibilité vérifiée sur le version.php de chaque branche : « requires »
+# (version minimale) et « supported » (plage annoncée) couvrent Moodle 5.1.
+
+# CodeRunner : exercices de programmation corrigés automatiquement. Le code
+# des étudiants s'exécute dans le serveur Jobe (service « jobe » du compose).
+RUN git clone --branch master --depth 1 \
+        https://github.com/trampgeek/moodle-qtype_coderunner.git \
+        /var/www/html/public/question/type/coderunner \
+    && git clone --branch master --depth 1 \
+        https://github.com/trampgeek/moodle-qbehaviour_adaptive_adapted_for_coderunner.git \
+        /var/www/html/public/question/behaviour/adaptive_adapted_for_coderunner \
+    && rm -rf /var/www/html/public/question/type/coderunner/.git \
+        /var/www/html/public/question/behaviour/adaptive_adapted_for_coderunner/.git
+
+# Types de questions : textes à trous (Gap fill) et mots à sélectionner (Word select).
+RUN git clone --branch main --depth 1 \
+        https://github.com/marcusgreen/moodle-qtype_gapfill.git \
+        /var/www/html/public/question/type/gapfill \
+    && git clone --branch main --depth 1 \
+        https://github.com/marcusgreen/moodle-qtype_wordselect.git \
+        /var/www/html/public/question/type/wordselect \
+    && rm -rf /var/www/html/public/question/type/gapfill/.git /var/www/html/public/question/type/wordselect/.git
+
+# Board : mur collaboratif de post-it (Moodle 4.5 à 5.3).
+RUN git clone --branch MOODLE_405_STABLE --depth 1 \
+        https://github.com/brickfield/moodle-mod_board.git \
+        /var/www/html/public/mod/board \
+    && rm -rf /var/www/html/public/mod/board/.git
+
+# PDF Annotator : annotation et discussion collaboratives sur un PDF.
+RUN git clone --branch main --depth 1 \
+        https://github.com/rwthmoodle/moodle-mod_pdfannotator.git \
+        /var/www/html/public/mod/pdfannotator \
+    && rm -rf /var/www/html/public/mod/pdfannotator/.git
+
+# Level Up! : points et niveaux d'expérience pour motiver les étudiants.
+RUN git clone --branch master --depth 1 \
+        https://github.com/FMCorz/moodle-block_xp.git \
+        /var/www/html/public/blocks/xp \
+    && rm -rf /var/www/html/public/blocks/xp/.git
+
+# Merge user accounts : fusion de deux comptes d'une même personne.
+RUN git clone --branch MOODLE_405_STABLE --depth 1 \
+        https://github.com/jpahullo/moodle-tool_mergeusers.git \
+        /var/www/html/public/admin/tool/mergeusers \
+    && rm -rf /var/www/html/public/admin/tool/mergeusers/.git
+
+# --- Lot 2 (novembre 2026) : intelligence artificielle -------------------------
+# L'IA native de Moodle (fournisseur Ollama, placements éditeur et assistant
+# de cours) est configurée par theme/urdfs/cli/setup_ia.php. Compatibilité
+# vérifiée sur le version.php de chaque branche (Moodle 5.0 à 5.2/5.3).
+
+# AI Text : questions à réponse rédigée, pré-corrigées par l'IA (via l'IA native
+# de Moodle), avec ses deux comportements de question.
+RUN git clone --branch main --depth 1 \
+        https://github.com/marcusgreen/moodle-qtype_aitext.git \
+        /var/www/html/public/question/type/aitext \
+    && git clone --branch main --depth 1 \
+        https://github.com/marcusgreen/moodle-qbehaviour_deferred_for_aitext.git \
+        /var/www/html/public/question/behaviour/deferred_for_aitext \
+    && git clone --branch main --depth 1 \
+        https://github.com/marcusgreen/moodle-qbehaviour_immediate_for_aitext.git \
+        /var/www/html/public/question/behaviour/immediate_for_aitext \
+    && rm -rf /var/www/html/public/question/type/aitext/.git \
+        /var/www/html/public/question/behaviour/deferred_for_aitext/.git \
+        /var/www/html/public/question/behaviour/immediate_for_aitext/.git
+
+# AI Manager (quotas par rôle, outils dont Ollama), Tiny AI (IA dans l'éditeur)
+# et AI Chat (bloc de discussion avec l'IA dans les cours), par mebis (Bavière).
+RUN git clone --branch main --depth 1 \
+        https://github.com/mebis-lp/moodle-local_ai_manager.git \
+        /var/www/html/public/local/ai_manager \
+    && git clone --branch main --depth 1 \
+        https://github.com/mebis-lp/moodle-tiny_ai.git \
+        /var/www/html/public/lib/editor/tiny/plugins/ai \
+    && git clone --branch main --depth 1 \
+        https://github.com/mebis-lp/moodle-block_ai_chat.git \
+        /var/www/html/public/blocks/ai_chat \
+    && rm -rf /var/www/html/public/local/ai_manager/.git \
+        /var/www/html/public/lib/editor/tiny/plugins/ai/.git /var/www/html/public/blocks/ai_chat/.git
+
+# --- Visioconférence en attendant un serveur BigBlueButton dédié ------------
+# Zoom (ncstate-delta, maintenu, v5.5) : réunions Zoom créées depuis le cours.
+# Exige une application « Server-to-Server OAuth » Zoom (identifiants saisis par
+# un administrateur dans les réglages du plugin).
+RUN git clone --branch main --depth 1 \
+        https://github.com/ncstate-delta/moodle-mod_zoom.git \
+        /var/www/html/public/mod/zoom \
+    && rm -rf /var/www/html/public/mod/zoom/.git
+
+# Google Meet (ronefel, v2.1.1, juillet 2024) : salles Meet liées à Google
+# Workspace. Testé sur Moodle 5.1 (installation, réglages, formulaire d'ajout).
+# Exige un service OAuth 2 Google configuré dans Moodle (identifiants Google
+# Cloud de l'université).
+RUN git clone --branch master --depth 1 \
+        https://github.com/ronefel/moodle-mod_googlemeet.git \
+        /var/www/html/public/mod/googlemeet \
+    && rm -rf /var/www/html/public/mod/googlemeet/.git
+
+# Enrollment Application : candidature a un cours (texte, pieces jointes,
+# places, liste d'attente), validee par l'enseignant (Moodle 4.1 a 5.3).
+# Pas de depot public : le zip vient du Moodle Marketplace (telechargement
+# avec un compte connecte) et est versionne dans plugins-zip/.
+COPY plugins-zip/enrol_gapply_2026093001.zip /tmp/enrol_gapply.zip
+RUN unzip -q /tmp/enrol_gapply.zip -d /tmp/enrol_gapply \
+    && mv /tmp/enrol_gapply/enrol_gapply-2.3 /var/www/html/public/enrol/gapply \
+    && rm -rf /tmp/enrol_gapply /tmp/enrol_gapply.zip
+
 RUN composer install --no-dev --classmap-authoritative --no-cache
 
 RUN mkdir -p /var/www/moodledata \

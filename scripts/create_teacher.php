@@ -2,8 +2,12 @@
 /**
  * URDFS - Cree un enseignant de test et l'inscrit dans un cours du pilote.
  *
- * Lancement (depuis moodle-docker/) :
+ * Lancement (depuis integrations/moodle/) :
  *   cat scripts/create_teacher.php | docker compose exec -T -u www-data moodle php
+ *
+ * Aucun mot de passe n'est écrit dans ce fichier : à la création du compte, un
+ * mot de passe aléatoire est généré et affiché une seule fois, à changer à la
+ * première connexion. Pour imposer le sien : docker compose exec -e URDFS_PASSWORD='...'
  *
  * @package   local_urdfs
  * @copyright 2026 URDFS
@@ -16,7 +20,8 @@ require_once($CFG->dirroot . '/user/lib.php');
 
 $username  = 'prof.diop';
 $email     = 'prof.diop@urdfs.edu.sn';
-$password  = 'Enseignant@2026';
+// Jamais de mot de passe en clair dans le dépôt : variable d'environnement, sinon aléatoire.
+$password  = getenv('URDFS_PASSWORD') ?: generate_password(14);
 $firstname = 'Ousmane';
 $lastname  = 'Diop';
 
@@ -26,17 +31,20 @@ if (!$user) {
     $u = new stdClass();
     $u->auth        = 'manual';
     $u->confirmed   = 1;
-    $u->mnethostid  = $CFG->mnethostid;
+    $u->mnethostid  = $CFG->mnet_localhost_id; // Site local (Moodle 5 n'a plus $CFG->mnethostid).
     $u->username    = $username;
     $u->email       = $email;
     $u->firstname   = $firstname;
     $u->lastname    = $lastname;
     $u->password    = $password;
     $uid = user_create_user($u, true, false);
+    set_user_preference('auth_forcepasswordchange', 1, $uid);
     echo "Enseignant cree (id=$uid)\n";
+    $created = true;
 } else {
     $uid = (int) $user->id;
-    echo "Enseignant deja present (id=$uid)\n";
+    echo "Enseignant deja present (id=$uid) : mot de passe inchange.\n";
+    $created = false;
 }
 
 // 2) L'inscrire comme Enseignant (editingteacher) dans le cours Algorithmique.
@@ -61,5 +69,7 @@ purge_all_caches();
 
 echo "\n=== Identifiants de l'enseignant de test ===\n";
 echo "  Utilisateur : $username\n";
-echo "  Mot de passe : $password\n";
-echo "(A changer apres le premier test.)\n";
+if ($created) {
+    echo "  Mot de passe : $password\n";
+    echo "(Affiche une seule fois ; changement demande a la premiere connexion.)\n";
+}
