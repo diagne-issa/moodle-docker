@@ -195,6 +195,19 @@ services:
     networks:
       - urdfs-moodle
 
+  # Développement uniquement : boîte de test qui garde les e-mails sans les
+  # délivrer (mot de passe oublié, notifications). Lecture sur http://localhost:8025.
+  # Avec MOODLE_SMTP_HOSTS=mailpit:1025. Jamais en production (vrai SMTP).
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: urdfs-moodle-mailpit
+    restart: unless-stopped
+    profiles: ["mail-test"]
+    ports:
+      - "127.0.0.1:8025:8025"
+    networks:
+      - urdfs-moodle
+
 volumes:
   moodledata:
   pgdata:

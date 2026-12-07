@@ -267,3 +267,294 @@ html.urdfs-dark .urdfs-login-layout .input-wrapper input {
   padding-left: 0 !important;
   text-indent: 0 !important;
 }
+
+/* ------------------------------------------------------------------------
+   Formulaires de récupération (mot de passe oublié, nouveau mot de passe) :
+   Moodle les dessine en grille à deux colonnes (libellé / champ) avec des
+   marges Bootstrap ; dans la carte, une seule colonne compacte, comme les
+   champs de la connexion du Hub.
+   ------------------------------------------------------------------------ */
+
+/* Titre de section : la légende reste réservée aux lecteurs d'écran. */
+.urdfs-login-panel .mform legend.visually-hidden,
+.urdfs-login-panel .mform legend.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+}
+
+.urdfs-login-panel .mform fieldset > .d-flex {
+  margin: 0 0 10px !important;
+}
+
+.urdfs-login-panel .mform .ftoggler h3 {
+  margin: 0 !important;
+  color: var(--text) !important;
+  font-size: 12px !important;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.urdfs-login-panel .mform fieldset + fieldset {
+  padding-top: 16px !important;
+  border-top: 1px solid var(--border, #e2e8f0) !important;
+}
+
+/* Une ligne = libellé au-dessus du champ, sans colonnes ni marges Bootstrap. */
+.urdfs-login-panel .mform .fitem.row {
+  display: block;
+  margin: 0 0 14px !important;
+}
+
+.urdfs-login-panel .mform .fitem.row > [class*="col-"] {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0 !important;
+}
+
+.urdfs-login-panel .mform .fitem.row > .col-form-label {
+  display: flex !important;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 7px;
+}
+
+.urdfs-login-panel .mform .col-form-label label,
+.urdfs-login-panel .mform .col-form-label > span {
+  margin: 0;
+  color: var(--text) !important;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Lignes sans libellé (bouton, consignes) : pas de colonne de libellé vide.
+   Lignes dont le seul champ est caché (nom d'utilisateur transmis en
+   coulisse) : rien du tout. */
+.urdfs-login-panel .mform .fitem.femptylabel > .col-form-label,
+.urdfs-login-panel .mform .fitem.row > .col-form-label:empty {
+  display: none !important;
+}
+
+.urdfs-login-panel .mform .fitem:has(> .felement > input[style*="display: none"]),
+.urdfs-login-panel .mform .fitem:has(> .felement > input[type="hidden"]:only-of-type) {
+  display: none !important;
+}
+
+/* Champ obligatoire : petit point rouge au lieu de l'icône Font Awesome. */
+.urdfs-login-panel .mform .form-label-addon {
+  margin: 0;
+}
+
+.urdfs-login-panel .mform .form-label-addon .icon {
+  width: auto;
+  margin: 0;
+  font-size: 8px;
+}
+
+/* Valeur affichée (nom d'utilisateur du compte) : en lecture seule. */
+.urdfs-login-panel .mform .form-control-static {
+  width: 100%;
+  min-height: 0;
+  padding: 11px 12px;
+  color: var(--text);
+  background: var(--surface-subtle, #f1f5f9);
+  border: 1px dashed var(--border, #e2e8f0);
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Règles du mot de passe : consigne discrète, pas un paragraphe en gros. */
+.urdfs-login-panel .mform [data-name="passwordpolicyinfo"] {
+  padding: 10px 12px;
+  color: var(--primary);
+  background: var(--primary-light);
+  border: 0;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+/* Messages d'erreur sous les champs. */
+.urdfs-login-panel .mform .invalid-feedback {
+  margin-top: 6px;
+  font-size: 11px;
+}
+
+.urdfs-login-panel .mform .is-invalid,
+.urdfs-login-panel .mform input.is-invalid {
+  border-color: #dc2626 !important;
+}
+
+/* Case « déconnecter les autres sessions ». */
+.urdfs-login-panel .mform .checkbox,
+.urdfs-login-panel .mform .form-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+}
+
+.urdfs-login-panel .mform .form-check-input {
+  position: static;
+  margin: 0;
+}
+
+.urdfs-login-panel .mform .form-check label {
+  display: inline;
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.urdfs-login-panel .mform .help-icon .icon {
+  font-size: 11px;
+}
+
+/* Boutons (Enregistrer / Annuler, Rechercher) : pleine largeur, empilés. */
+.urdfs-login-panel .mform .fitem_actionbuttons .felement,
+.urdfs-login-panel .mform [data-fieldtype="group"] .d-flex,
+.urdfs-login-panel .mform [data-fieldtype="submit"] {
+  display: flex !important;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.urdfs-login-panel .mform .btn-secondary,
+.urdfs-login-panel .mform input[name="cancel"] {
+  width: 100%;
+  height: 44px;
+  margin: 0 !important;
+  color: var(--text) !important;
+  background: transparent !important;
+  border: 1px solid var(--border, #e2e8f0) !important;
+  border-radius: 9px !important;
+}
+
+.urdfs-login-panel .mform [data-fieldtype="group"] fieldset,
+.urdfs-login-panel .mform [data-fieldtype="group"] .fgroup {
+  width: 100%;
+}
+
+/* Pages de message (lien expiré, e-mail envoyé...) : bouton du Hub. */
+.urdfs-login-panel .singlebutton,
+.urdfs-login-panel .continuebutton,
+.urdfs-login-panel .singlebutton form,
+.urdfs-login-panel .continuebutton form {
+  display: block;
+  width: 100%;
+  text-align: left;
+}
+
+.urdfs-login-panel .singlebutton .btn,
+.urdfs-login-panel .continuebutton .btn {
+  width: 100%;
+  height: 44px;
+  color: var(--white) !important;
+  background: var(--primary) !important;
+  border: 0 !important;
+  border-radius: 9px !important;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.urdfs-login-panel .box.generalbox {
+  padding: 0 !important;
+}
+
+/* Le thème met tous les formulaires Moodle en cartes (palier 40 de
+   _custom.scss : marges internes, trait sous le titre, boutons à droite
+   avec un trait au-dessus). Dans la carte de connexion, on revient à une
+   colonne simple. */
+.urdfs-login-panel .mform > fieldset,
+.urdfs-login-panel .mform > fieldset:hover,
+.urdfs-login-panel .mform > fieldset:focus-within {
+  border-color: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.urdfs-login-panel .mform > fieldset > .d-flex:first-of-type {
+  margin: 0 0 10px !important;
+  padding: 0 !important;
+}
+
+.urdfs-login-panel .mform > fieldset > .fcontainer {
+  padding: 0 !important;
+  border-top: 0 !important;
+}
+
+.urdfs-login-panel .mform > fieldset + fieldset {
+  padding-top: 16px !important;
+  border-top: 1px solid var(--border, #e2e8f0) !important;
+}
+
+.urdfs-login-panel .mform #fgroup_id_buttonar,
+.urdfs-login-panel .mform .fitem_actionbuttons {
+  display: block !important;
+  margin: 18px 0 0 !important;
+  padding: 0 !important;
+  border-top: 0 !important;
+}
+
+.urdfs-login-panel .mform #fgroup_id_buttonar .felement,
+.urdfs-login-panel .mform #fgroup_id_buttonar fieldset,
+.urdfs-login-panel .mform #fgroup_id_buttonar .d-flex {
+  display: flex !important;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  width: 100% !important;
+}
+
+.urdfs-login-panel .mform #fgroup_id_buttonar .fitem {
+  width: 100%;
+  margin: 0 !important;
+}
+
+.urdfs-login-panel .mform #fgroup_id_buttonar .btn {
+  width: 100%;
+  height: 44px;
+  min-height: 44px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Consigne du mot de passe : lisible en clair comme en sombre. */
+.urdfs-login-panel .mform [data-name="passwordpolicyinfo"] {
+  color: var(--muted) !important;
+  background: var(--surface-subtle, #f1f5f9) !important;
+  border-left: 3px solid var(--primary) !important;
+  border-radius: 6px;
+}
+
+.urdfs-login-panel .mform .fcontainer > .fitem.row,
+.urdfs-login-panel .mform .fitem.row {
+  padding: 0 !important;
+  border: 0 !important;
+}
+
+.urdfs-login-panel .mform > fieldset > .d-flex:first-of-type {
+  margin-bottom: 8px !important;
+}
+
+.urdfs-login-panel .box.generalbox {
+  margin-bottom: 20px !important;
+}
+
+/* Pas de marge sous le dernier élément du formulaire. */
+.urdfs-login-panel .mform {
+  margin-bottom: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+.urdfs-login-panel .mform > fieldset:last-of-type,
+.urdfs-login-panel .mform > fieldset:last-of-type .fitem:last-child {
+  margin-bottom: 0 !important;
+}

@@ -23,6 +23,22 @@ Ensuite, **une** des deux voies :
 
 Le guide complet, du serveur nu à la mise en ligne : [DEPLOIEMENT.md](DEPLOIEMENT.md).
 
+## Sur un poste de développement
+
+Avec `MOODLE_URL=https://moodle.localhost:8443` (ports 8080/8443), Let's Encrypt ne peut pas
+délivrer de certificat. Pour éviter l'avertissement du navigateur, créer un certificat mkcert
+(autorité locale déjà reconnue par Windows) dans `certs-local/` et un `docker-compose.override.yml`
+qui le donne à Traefik. Ces deux éléments sont ignorés par git et n'existent jamais sur le serveur.
+
+```bash
+mkdir -p certs-local && cd certs-local
+mkcert.exe -cert-file moodle-local.crt -key-file moodle-local.key moodle.localhost localhost 127.0.0.1
+```
+
+`certs-local/tls.yml` déclare ce certificat (et renvoie `https://localhost:8443` vers
+`https://moodle.localhost:8443`) ; la surcharge ajoute `--providers.file.filename=/certs-local/tls.yml`
+aux options du proxy et monte `./certs-local`.
+
 ## Au quotidien
 
 ```bash

@@ -41,7 +41,11 @@ if (!$planner && !$isteacher) {
 }
 
 $courseid = $planner ? optional_param('courseid', 0, PARAM_INT) : 0;
-$PAGE->set_url(new moodle_url('/theme/urdfs/emploi.php', $courseid ? ['courseid' => $courseid] : []));
+$classe = $planner ? optional_param('classe', '', PARAM_TEXT) : '';
+$monday = theme_urdfs_edt_lundi(optional_param('semaine', '', PARAM_RAW_TRIMMED));
+$urlparams = array_filter(['courseid' => $courseid, 'classe' => $classe,
+    'semaine' => optional_param('semaine', '', PARAM_RAW_TRIMMED) ? date('Y-m-d', $monday) : '']);
+$PAGE->set_url(new moodle_url('/theme/urdfs/emploi.php', $urlparams));
 $PAGE->set_context($syscontext);
 $PAGE->set_pagelayout('standard');
 $title = theme_urdfs_str($planner ? 'edt_title' : 'edt_mytitle');
@@ -117,11 +121,24 @@ if ($planner) {
     }
     $courses = $DB->get_records_select('course', $where, $params, 'idnumber', 'id, idnumber, fullname, category');
     $groups = [];
+    $classof = [];
     foreach ($courses as $c) {
         [$programme, $niveau] = theme_urdfs_edt_parcours((int) $c->category);
-        $groups[trim($programme . ' · ' . $niveau, ' ·')][] = $c;
+        $label = trim($programme . ' · ' . $niveau, ' ·');
+        $groups[$label][] = $c;
+        $classof[(int) $c->id] = $label;
     }
     ksort($groups, SORT_NATURAL);
+    if ($classe === '' && isset($classof[$courseid])) {
+        $classe = $classof[$courseid];
+    }
+    if (!isset($groups[$classe])) {
+        $classe = '';
+    }
+    $classopts = '<option value="">' . s(theme_urdfs_str('edt_chooseclass')) . '</option>';
+    foreach (array_keys($groups) as $label) {
+        $classopts .= '<option value="' . s($label) . '"' . ($label === $classe ? ' selected' : '') . '>' . s($label) . '</option>';
+    }
     $options = '<option value="">' . s(theme_urdfs_str('edt_choosecourse')) . '</option>';
     foreach ($groups as $label => $list) {
         $options .= '<optgroup label="' . s($label) . '">';
@@ -132,12 +149,22 @@ if ($planner) {
         $options .= '</optgroup>';
     }
     $out .= '<form method="get" class="urdfs-cls-bar urdfs-edt-pick"><div class="urdfs-cls-filters">'
+        . '<label class="urdfs-cls-select urdfs-edt-class"><span class="visually-hidden">' . theme_urdfs_str('edt_classe') . '</span>'
+        . '<select name="classe" onchange="this.form.courseid.value=\'\';this.form.submit()">' . $classopts . '</select></label>'
         . '<label class="urdfs-cls-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>'
         . '<span class="visually-hidden">' . theme_urdfs_str('searchcourse') . '</span>'
         . '<input type="search" id="urdfs-edt-q" placeholder="' . s(theme_urdfs_str('searchcourse_ph')) . '" autocomplete="off"></label>'
         . '<label class="urdfs-cls-select urdfs-edt-course"><span class="visually-hidden">' . theme_urdfs_str('edt_course') . '</span>'
         . '<select name="courseid" id="urdfs-edt-c" onchange="this.form.submit()">' . $options . '</select></label>'
-        . '</div></form>';
+        . '</div>' . ($urlparams['semaine'] ?? '' ? '<input type="hidden" name="semaine" value="' . s($urlparams['semaine']) . '">' : '')
+        . '</form>';
+
+    // Semaine de la classe : tous ses cours, une couleur par cours.
+    if ($classe !== '') {
+        $ids = array_map(fn($c) => (int) $c->id, $groups[$classe]);
+        $out .= theme_urdfs_edt_grille($ids, null, $monday, $PAGE->url,
+            theme_urdfs_str('edt_classtt', $classe), true, $courseid);
+    }
 
     if ($courseid && $inscope($courseid)) {
         $course = get_course($courseid);
@@ -154,7 +181,7 @@ if ($planner) {
                 $chips .= '<span class="urdfs-cls-tag">' . $label . ' ' . $h($vol[$k]) . '</span>';
             }
         }
-        $out .= '<section class="urdfs-edt-card"><div class="urdfs-edt-head"><div>'
+        $out .= '<section class="urdfs-edt-card" id="urdfs-edt-plan"><div class="urdfs-edt-head"><div>'
             . '<span class="urdfs-cls-code">' . s($course->idnumber) . '</span>'
             . '<h2><a href="' . (new moodle_url('/course/view.php', ['id' => $courseid]))->out() . '">'
             . format_string($course->fullname) . '</a></h2>'
@@ -232,7 +259,7 @@ if ($planner) {
                     : '<p class="urdfs-stu-muted">' . theme_urdfs_str('edt_nocreneau') . '</p>')
                 . '</section>';
         }
-    } else {
+    } else if ($classe === '') {
         $out .= '<div class="urdfs-cls-empty"><i class="fa-solid fa-calendar-week" aria-hidden="true"></i><p>'
             . theme_urdfs_str('edt_intro') . '</p></div>';
     }
@@ -274,20 +301,13 @@ if ($isteacher) {
         . ($rows ? $table(['', theme_urdfs_str('edt_course'), theme_urdfs_str('edt_attribue'), theme_urdfs_str('edt_planifie'),
             theme_urdfs_str('edt_restant')], $rows) : '<p class="urdfs-stu-muted">' . theme_urdfs_str('edt_noaff') . '</p>')
         . '</section>';
-    $rows = [];
-    foreach ($DB->get_records_sql("SELECT cr.*, c.idnumber, c.fullname FROM {local_urdfs_creneau} cr
-                                     JOIN {course} c ON c.id = cr.courseid
-                                    WHERE cr.userid = ? AND cr.timestart + cr.duree * 60 >= ?
-                                 ORDER BY cr.timestart", [$USER->id, time()], 0, 60) as $cr) {
-        $rows[] = [userdate($cr->timestart, get_string('strftimedaydate')),
-            userdate($cr->timestart, '%H:%M') . ' – ' . userdate($cr->timestart + $cr->duree * MINSECS, '%H:%M'),
-            s($cr->type), '<a href="' . (new moodle_url('/course/view.php', ['id' => $cr->courseid]))->out() . '">'
-                . s($cr->idnumber . ' — ' . format_string($cr->fullname)) . '</a>'];
-    }
-    $out .= '<section class="urdfs-edt-card"><h3>' . theme_urdfs_str('edt_avenir') . '</h3>'
-        . ($rows ? $table([theme_urdfs_str('hours_date'), theme_urdfs_str('edt_horaire'), theme_urdfs_str('edt_type'),
-            theme_urdfs_str('edt_course')], $rows) : '<p class="urdfs-stu-muted">' . theme_urdfs_str('edt_nocreneau') . '</p>')
-        . '</section>';
+    $mine = $DB->get_fieldset_sql("SELECT a.courseid FROM {local_urdfs_affectation} a JOIN {course} c ON c.id = a.courseid
+                                    WHERE a.userid = ? ORDER BY c.idnumber", [$USER->id]);
+    $grid = theme_urdfs_edt_grille(array_map('intval', $mine), (int) $USER->id, $monday, $PAGE->url,
+        theme_urdfs_str('edt_mytt'), false);
+    // Seul(e) enseignant(e) : sa semaine en tête de page. Aussi planificateur(rice) : après la planification.
+    $out = $planner ? $out . $grid : str_replace('<div class="urdfs-cls urdfs-stu urdfs-edt">',
+        '<div class="urdfs-cls urdfs-stu urdfs-edt">' . $grid, $out);
 }
 
 echo $out . '</div>';
@@ -332,4 +352,223 @@ function theme_urdfs_edt_candidats(int $courseid): array {
         $out[(int) $u->id] = fullname($u);
     }
     return $out;
+}
+
+/**
+ * Lundi (00:00, fuseau de l'utilisateur) de la semaine d'une date AAAA-MM-JJ,
+ * ou de la semaine en cours.
+ */
+function theme_urdfs_edt_lundi(string $date): int {
+    if (preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $date, $m)) {
+        $d = usergetdate(make_timestamp((int) $m[1], (int) $m[2], (int) $m[3], 12));
+    } else {
+        $d = usergetdate(time());
+    }
+    $offset = ((int) $d['wday'] + 6) % 7; // 0 = lundi.
+    return make_timestamp((int) $d['year'], (int) $d['mon'], (int) $d['mday'] - $offset);
+}
+
+/**
+ * Grille de la semaine : une colonne par jour, une ligne par heure, chaque
+ * créneau placé à son heure et coloré selon son cours (même couleur d'une
+ * semaine à l'autre : rang du cours dans $courseids). Sur téléphone, la même
+ * semaine en liste par jour.
+ *
+ * @param int[] $courseids cours affichés, dans l'ordre des couleurs
+ * @param int|null $userid seulement les créneaux de cet(te) intervenant(e)
+ * @param int $monday début de la semaine
+ * @param moodle_url $base adresse de la page (navigation entre semaines)
+ * @param string $title titre de la carte
+ * @param bool $planner lien d'un créneau vers sa planification (sinon vers le cours)
+ * @param int $current cours mis en avant
+ */
+function theme_urdfs_edt_grille(array $courseids, ?int $userid, int $monday, moodle_url $base, string $title,
+        bool $planner, int $current = 0): string {
+    global $DB;
+    $next = make_timestamp(...array_map('intval', explode('-', date('Y-n-j', $monday + 7 * DAYSECS + 12 * HOURSECS))));
+    $where = 'cr.timestart >= :a AND cr.timestart < :b';
+    $params = ['a' => $monday, 'b' => $next];
+    if ($userid) {
+        $where .= ' AND cr.userid = :u';
+        $params['u'] = $userid;
+    } else if ($courseids) {
+        [$in, $inparams] = $DB->get_in_or_equal($courseids, SQL_PARAMS_NAMED);
+        $where .= " AND cr.courseid $in";
+        $params += $inparams;
+    } else {
+        $where .= ' AND 1 = 0';
+    }
+    $rows = $DB->get_records_sql("SELECT cr.id, cr.courseid, cr.userid, cr.timestart, cr.duree, cr.type,
+                                         c.idnumber, c.fullname, u.firstname, u.lastname
+                                    FROM {local_urdfs_creneau} cr
+                                    JOIN {course} c ON c.id = cr.courseid
+                                    JOIN {user} u ON u.id = cr.userid
+                                   WHERE $where ORDER BY cr.timestart, c.idnumber", $params);
+
+    // Couleur : rang du cours dans la liste ; cours hors liste à la suite.
+    $rank = array_flip(array_values($courseids));
+    $color = function (int $cid) use (&$rank): int {
+        if (!isset($rank[$cid])) {
+            $rank[$cid] = count($rank);
+        }
+        return $rank[$cid] % 12;
+    };
+
+    // Jours, plage horaire.
+    $days = [];
+    for ($i = 0; $i < 7; $i++) {
+        $days[$i] = [];
+    }
+    $first = 8;
+    $last = 18;
+    $legend = [];
+    foreach ($rows as $r) {
+        $d = usergetdate($r->timestart);
+        $i = ((int) $d['wday'] + 6) % 7;
+        $startmin = (int) $d['hours'] * 60 + (int) $d['minutes'];
+        $r->day = $i;
+        $r->startmin = $startmin;
+        $r->endmin = $startmin + (int) $r->duree;
+        $r->color = $color((int) $r->courseid);
+        $days[$i][] = $r;
+        $first = min($first, intdiv($startmin, 60));
+        $last = max($last, (int) ceil($r->endmin / 60));
+        $legend[$r->courseid] ??= ['code' => $r->idnumber, 'name' => format_string($r->fullname), 'color' => $r->color, 'min' => 0];
+        $legend[$r->courseid]['min'] += (int) $r->duree;
+    }
+    $shown = empty($days[6]) ? 6 : 7; // Dimanche seulement s'il est utilisé.
+
+    // Créneaux qui se chevauchent dans un jour : côte à côte.
+    foreach ($days as &$list) {
+        $lanesend = [];
+        $cluster = [];
+        $clusterend = -1;
+        $flush = function () use (&$cluster, &$lanesend) {
+            $n = max(1, count($lanesend));
+            foreach ($cluster as $ev) {
+                $ev->lanes = $n;
+            }
+            $cluster = [];
+            $lanesend = [];
+        };
+        foreach ($list as $ev) {
+            if ($ev->startmin >= $clusterend) {
+                $flush();
+            }
+            $lane = 0;
+            while (isset($lanesend[$lane]) && $lanesend[$lane] > $ev->startmin) {
+                $lane++;
+            }
+            $lanesend[$lane] = $ev->endmin;
+            $ev->lane = $lane;
+            $cluster[] = $ev;
+            $clusterend = max($clusterend, $ev->endmin);
+        }
+        $flush();
+    }
+    unset($list);
+
+    $hm = fn(int $min) => sprintf('%02d:%02d', intdiv($min, 60), $min % 60);
+    $link = function ($r) use ($planner, $base, $monday): string {
+        if (!$planner) {
+            return (new moodle_url('/course/view.php', ['id' => $r->courseid]))->out(false);
+        }
+        $u = new moodle_url($base, ['courseid' => $r->courseid, 'semaine' => date('Y-m-d', $monday)]);
+        return $u->out(false) . '#urdfs-edt-plan';
+    };
+    $weekurl = fn(int $ts) => (new moodle_url($base, ['semaine' => date('Y-m-d', $ts + 12 * HOURSECS)]))->out(false);
+    $today = usergetmidnight(time());
+
+    // En-tête : titre, semaine, navigation.
+    $saturday = $monday + ($shown - 1) * DAYSECS + 12 * HOURSECS;
+    $range = userdate($monday + 12 * HOURSECS, '%d %B') . ' – ' . userdate($saturday, '%d %B %Y');
+    $html = '<section class="urdfs-edt-card urdfs-tt"><div class="urdfs-tt-top"><div>'
+        . '<h3>' . s($title) . '</h3><p class="urdfs-tt-range">' . s($range) . '</p></div>'
+        . '<nav class="urdfs-tt-nav" aria-label="' . s(theme_urdfs_str('edt_weeknav')) . '">'
+        . '<a class="btn btn-outline-secondary btn-sm" href="' . $weekurl($monday - 7 * DAYSECS) . '" title="'
+            . s(theme_urdfs_str('edt_prev')) . '"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i>'
+            . '<span class="visually-hidden">' . theme_urdfs_str('edt_prev') . '</span></a>'
+        . '<a class="btn btn-outline-secondary btn-sm" href="' . $weekurl(theme_urdfs_edt_lundi('')) . '">'
+            . theme_urdfs_str('edt_thisweek') . '</a>'
+        . '<a class="btn btn-outline-secondary btn-sm" href="' . $weekurl($next) . '" title="'
+            . s(theme_urdfs_str('edt_next')) . '"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i>'
+            . '<span class="visually-hidden">' . theme_urdfs_str('edt_next') . '</span></a>'
+        . '</nav></div>';
+
+    // Légende : un cours, sa couleur, ses heures de la semaine.
+    if ($legend) {
+        uasort($legend, fn($x, $y) => strnatcmp($x['code'], $y['code']));
+        $html .= '<ul class="urdfs-tt-legend">';
+        foreach ($legend as $cid => $l) {
+            $html .= '<li class="is-c' . $l['color'] . ((int) $cid === $current ? ' is-current' : '') . '" title="'
+                . s($l['code'] . ' — ' . $l['name']) . '"><span class="urdfs-tt-dot"></span><strong>' . s($l['code'])
+                . '</strong><span class="urdfs-tt-lname">' . s($l['name']) . '</span><em>'
+                . emploi::h($l['min'] / 60) . '</em></li>';
+        }
+        $html .= '</ul>';
+    }
+
+    // Grille (écran large).
+    $hours = $last - $first;
+    $html .= '<div class="urdfs-tt-grid" style="--tt-days:' . $shown . ';--tt-hours:' . $hours . '">'
+        . '<div class="urdfs-tt-corner"></div>';
+    for ($i = 0; $i < $shown; $i++) {
+        $ts = $monday + $i * DAYSECS + 12 * HOURSECS;
+        $istoday = usergetmidnight($ts) === $today;
+        $html .= '<div class="urdfs-tt-dayhead' . ($istoday ? ' is-today' : '') . '"><span>'
+            . s(core_text::strtoupper(userdate($ts, '%a'))) . '</span><strong>' . userdate($ts, '%d') . '</strong></div>';
+    }
+    $html .= '<div class="urdfs-tt-hours">';
+    for ($hh = $first; $hh < $last; $hh++) {
+        $html .= '<span>' . sprintf('%02d:00', $hh) . '</span>';
+    }
+    $html .= '</div>';
+    for ($i = 0; $i < $shown; $i++) {
+        $istoday = usergetmidnight($monday + $i * DAYSECS + 12 * HOURSECS) === $today;
+        $html .= '<div class="urdfs-tt-col' . ($istoday ? ' is-today' : '') . '">';
+        foreach ($days[$i] as $r) {
+            $top = ($r->startmin - $first * 60) / 60;
+            $height = $r->duree / 60;
+            $who = fullname($r);
+            $time = $hm($r->startmin) . ' – ' . $hm($r->endmin);
+            $html .= '<a class="urdfs-tt-ev is-c' . $r->color . ($height < 1.25 ? ' is-short' : ($height < 2 ? ' is-mid' : ''))
+                . ((int) $r->courseid === $current ? ' is-current' : '') . '" href="' . $link($r) . '"'
+                . ' style="top:calc(var(--tt-h) * ' . $top . ');height:calc(var(--tt-h) * ' . $height . ' - 3px);'
+                . 'left:calc(' . (100 / $r->lanes * $r->lane) . '% + 3px);width:calc(' . (100 / $r->lanes) . '% - 6px)"'
+                . ' title="' . s($time . ' · ' . $r->idnumber . ' — ' . format_string($r->fullname) . ' · ' . $r->type
+                    . ' · ' . $who) . '">'
+                . '<span class="urdfs-tt-time">' . $time . '<em>' . s($r->type) . '</em></span>'
+                . '<strong>' . s($r->idnumber) . '</strong>'
+                . '<span class="urdfs-tt-name">' . s(format_string($r->fullname)) . '</span>'
+                . ($userid ? '' : '<span class="urdfs-tt-who"><i class="fa-regular fa-user" aria-hidden="true"></i>'
+                    . s($who) . '</span>')
+                . '</a>';
+        }
+        $html .= '</div>';
+    }
+    $html .= '</div>';
+
+    // Liste par jour (téléphone).
+    $html .= '<div class="urdfs-tt-agenda">';
+    for ($i = 0; $i < $shown; $i++) {
+        if (!$days[$i]) {
+            continue;
+        }
+        $ts = $monday + $i * DAYSECS + 12 * HOURSECS;
+        $html .= '<h4>' . s(userdate($ts, get_string('strftimedaydate'))) . '</h4><ul>';
+        foreach ($days[$i] as $r) {
+            $html .= '<li><a class="is-c' . $r->color . '" href="' . $link($r) . '"><span class="urdfs-tt-time">'
+                . $hm($r->startmin) . ' – ' . $hm($r->endmin) . '<em>' . s($r->type) . '</em></span><strong>'
+                . s($r->idnumber) . ' — ' . s(format_string($r->fullname)) . '</strong>'
+                . ($userid ? '' : '<span class="urdfs-tt-who">' . s(fullname($r)) . '</span>') . '</a></li>';
+        }
+        $html .= '</ul>';
+    }
+    $html .= '</div>';
+
+    if (!$rows) {
+        $html .= '<p class="urdfs-tt-empty"><i class="fa-regular fa-calendar" aria-hidden="true"></i>'
+            . theme_urdfs_str('edt_weekempty') . '</p>';
+    }
+    return $html . '</section>';
 }

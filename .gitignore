@@ -41,3 +41,7 @@ theme/moove/
 
 # Artefact de téléchargement accidentel
 /download
+
+# Poste de développement : certificat mkcert et surcharge Compose locale
+certs-local/
+docker-compose.override.yml
