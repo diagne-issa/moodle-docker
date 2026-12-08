@@ -6,8 +6,9 @@
  * Crée la catégorie de champs personnalisés de cours « Maquette » et ses champs
  * (nombre, en heures) : Volume CM, TD, TP, TPE, Volume total, Coefficient. Puis
  * recopie, pour chaque cours dont l'identifiant (idnumber) est un code EC de la
- * maquette, les valeurs de cet EC. Le volume total est celui de la maquette
- * (vht), sinon la somme CM + TD + TP + TPE.
+ * maquette, les valeurs de cet EC. Le volume total compte les heures encadrées :
+ * CM + TD + TP, plus le projet ou le stage (part du VHT de la maquette au-delà de
+ * CM + TD + TP + TPE). Le TPE (travail personnel) n'en fait pas partie.
  *
  * Les champs sont visibles de tous et verrouillés : seule l'administration les
  * modifie à la main. Le volume total sert à l'emploi du temps (theme/urdfs/
@@ -101,11 +102,15 @@ foreach ($data['programmes'] ?? [] as $p) {
                             $v[$short] = (float) $ec[$key];
                         }
                     }
-                    if (!isset($v['urdfs_vht'])) {
-                        $sum = ($v['urdfs_cm'] ?? 0) + ($v['urdfs_td'] ?? 0) + ($v['urdfs_tp'] ?? 0) + ($v['urdfs_tpe'] ?? 0);
-                        if ($sum > 0) {
-                            $v['urdfs_vht'] = $sum;
-                        }
+                    // Volume total = heures encadrées : CM + TD + TP, plus le projet ou le
+                    // stage (part du VHT au-delà de CM + TD + TP + TPE). Le travail personnel
+                    // (TPE) n'en fait pas partie : VHT 20 dont TPE 4 -> 16. Certaines lignes de
+                    // la maquette ont un VHT sans le TPE : elles gardent CM + TD + TP.
+                    $encadre = ($v['urdfs_cm'] ?? 0) + ($v['urdfs_td'] ?? 0) + ($v['urdfs_tp'] ?? 0);
+                    $projet = max(0, ($v['urdfs_vht'] ?? 0) - $encadre - ($v['urdfs_tpe'] ?? 0));
+                    $v['urdfs_vht'] = $encadre + $projet;
+                    if ($v['urdfs_vht'] <= 0) {
+                        unset($v['urdfs_vht']);
                     }
                     foreach (array_unique(array_merge([$ec['code']], $ec['codes'] ?? [])) as $code) {
                         $values[$code] ??= $v;

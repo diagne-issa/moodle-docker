@@ -251,7 +251,13 @@ if ($planner) {
             . $stat(theme_urdfs_str('edt_planifie'), $h($planifie))
             . $stat(theme_urdfs_str('edt_resteplanifier'), $h(max(0, $attribue - $planifie)),
                 $attribue - $planifie > 0 ? 'is-warn' : 'is-ok')
-            . '</div></section>';
+            . '</div>'
+            // Volume revu à la baisse (ex. TPE retiré du total) : heures déjà attribuées en trop.
+            . ($total !== null && $attribue > $total + 0.001 ? '<div class="alert alert-warning mt-3 mb-0">'
+                . '<i class="fa-solid fa-triangle-exclamation me-2" aria-hidden="true"></i>'
+                . theme_urdfs_str('edt_depassement', (object) ['attribue' => $h($attribue), 'total' => $h($total),
+                    'trop' => $h($attribue - $total)]) . '</div>' : '')
+            . '</section>';
 
         // Intervenant(e)s : heures attribuées, planifiées, restantes.
         $rows = [];

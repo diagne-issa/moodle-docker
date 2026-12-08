@@ -11,7 +11,16 @@ Champs personnalisés de cours*) : Volume CM, TD, TP, TPE, Volume total et Coeff
 visibles de tous et verrouillés (seule l'administration les modifie à la main).
 
 Ils se remplissent depuis la maquette de l'année : chaque cours dont l'identifiant est un code EC
-reçoit les valeurs de cet EC. Le volume total est celui de la maquette, sinon la somme CM + TD + TP + TPE.
+reçoit les valeurs de cet EC.
+
+Le **volume total** compte les heures encadrées, celles qu'on attribue aux intervenant(e)s et qu'on
+planifie : **CM + TD + TP**, plus le projet ou le stage (la part du VHT de la maquette au-delà de
+CM + TD + TP + TPE). Le **TPE** (travail personnel de l'étudiant) est affiché mais n'en fait pas
+partie. Exemple : CM 6 + TD 10 + TPE 4 (VHT 20 dans la maquette) donne un volume total de **16 h**.
+
+Si le volume d'un cours baisse alors que des heures sont déjà attribuées, la page Emploi du temps
+signale le dépassement (« Les heures attribuées (20 h) dépassent le volume total du cours
+(16 h, hors TPE)… ») : on réduit alors les heures d'un(e) intervenant(e).
 
 ```bash
 docker exec -u www-data lms-moodle php /var/www/html/public/theme/urdfs/cli/setup_volumes.php --apply

@@ -337,7 +337,7 @@ $string['edt_saved'] = 'Enregistré.';
 $string['edt_choosecourse'] = 'Choisir un cours…';
 $string['edt_course'] = 'Cours';
 $string['edt_novolume'] = 'Pas de volume horaire dans la maquette';
-$string['edt_total'] = 'Volume total';
+$string['edt_total'] = 'Volume total (hors TPE)';
 $string['edt_attribue'] = 'Attribué';
 $string['edt_resteattribuer'] = 'Reste à attribuer';
 $string['edt_planifie'] = 'Planifié';
@@ -642,3 +642,4 @@ $string['recl_msg_statut'] = 'Votre réclamation « {$a->sujet} » est maintenan
 $string['recl_releve_bandeau'] = 'Période de réclamation de notes ouverte pour <strong>{$a->cat}</strong> jusqu’au {$a->fin} : ouvrez une UE et cliquez sur « Réclamer » à côté de la matière. <a href="{$a->url}">Suivre mes réclamations</a>';
 $string['recl_note_depot'] = 'Note au dépôt';
 $string['edt_err_salle_google'] = 'La salle {$a->salle} est déjà réservée dans Google Agenda le {$a->date} (réunion ou autre réservation hors Moodle). Choisissez une autre salle ou un autre horaire.';
+$string['edt_depassement'] = 'Les heures attribuées ({$a->attribue}) dépassent le volume total du cours ({$a->total}, hors TPE) de {$a->trop} : réduisez les heures d’un·e intervenant·e ci-dessous.';

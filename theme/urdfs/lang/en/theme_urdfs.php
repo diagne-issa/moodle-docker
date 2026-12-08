@@ -337,7 +337,7 @@ $string['edt_saved'] = 'Saved.';
 $string['edt_choosecourse'] = 'Choose a course…';
 $string['edt_course'] = 'Course';
 $string['edt_novolume'] = 'No hours in the curriculum';
-$string['edt_total'] = 'Total hours';
+$string['edt_total'] = 'Total hours (excl. self-study)';
 $string['edt_attribue'] = 'Assigned';
 $string['edt_resteattribuer'] = 'Left to assign';
 $string['edt_planifie'] = 'Scheduled';
@@ -642,3 +642,4 @@ $string['recl_msg_statut'] = 'Your complaint “{$a->sujet}” is now: {$a->stat
 $string['recl_releve_bandeau'] = 'Grade complaint period open for <strong>{$a->cat}</strong> until {$a->fin}: open a unit and click “Complain” next to the subject. <a href="{$a->url}">Track my complaints</a>';
 $string['recl_note_depot'] = 'Grade when submitted';
 $string['edt_err_salle_google'] = 'Room {$a->salle} is already booked in Google Calendar on {$a->date} (meeting or other booking outside Moodle). Choose another room or time.';
+$string['edt_depassement'] = 'Attributed hours ({$a->attribue}) exceed the course total ({$a->total}, excluding self-study) by {$a->trop}: reduce an instructor’s hours below.';

@@ -181,10 +181,11 @@ class course_renderer extends \core_course_renderer {
         foreach (['cm' => 'CM', 'td' => 'TD', 'tp' => 'TP', 'tpe' => 'TPE'] as $k => $label) {
             if (!empty($f[$k])) {
                 $vol .= \html_writer::span($label . ' <b>' . $h($f[$k]) . '</b>');
-                $sum += $f[$k];
+                // Le TPE (travail personnel) ne compte pas dans le volume total.
+                $sum += $k === 'tpe' ? 0 : $f[$k];
             }
         }
-        // Reste du volume total (projet SAÉ, stage...) : hors CM/TD/TP/TPE.
+        // Reste du volume total (projet SAÉ, stage...) : hors CM/TD/TP.
         if (!empty($f['vht']) && $f['vht'] - $sum > 0.01) {
             $vol .= \html_writer::span($str('cbox_projet') . ' <b>' . $h($f['vht'] - $sum) . '</b>');
         }
