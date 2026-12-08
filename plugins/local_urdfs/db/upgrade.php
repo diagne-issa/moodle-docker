@@ -54,5 +54,15 @@ function xmldb_local_urdfs_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026120800, 'local', 'urdfs');
     }
 
+    if ($oldversion < 2026120900) {
+        // Réclamations : périodes de réclamation de notes, réclamations des étudiants.
+        foreach (['local_urdfs_reclam_campagne', 'local_urdfs_reclamation'] as $name) {
+            if (!$dbman->table_exists($name)) {
+                $dbman->install_one_table_from_xmldb_file(__DIR__ . '/install.xml', $name);
+            }
+        }
+        upgrade_plugin_savepoint(true, 2026120900, 'local', 'urdfs');
+    }
+
     return true;
 }

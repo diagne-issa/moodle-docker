@@ -369,6 +369,7 @@ function theme_urdfs_nav_tree_responsable(): array {
             ['label' => theme_urdfs_str('nav_transcripts'), 'icon' => 'file-lines', 'url' => '/local/urdfs/releve.php'],
             ['label' => theme_urdfs_str('nav_hoursheets'), 'icon' => 'file-signature', 'url' => '/theme/urdfs/heures.php'],
             ['label' => theme_urdfs_str('nav_documents_admin'), 'icon' => 'folder-open', 'url' => '/theme/urdfs/documents.php'],
+            ['label' => theme_urdfs_str('nav_reclamations'), 'icon' => 'flag', 'url' => '/theme/urdfs/reclamations.php'],
         ]],
 
         ['group' => theme_urdfs_str('nav_organisation'), 'items' => [
@@ -443,6 +444,7 @@ function theme_urdfs_nav_tree_technopedagogue(): array {
             ['label' => theme_urdfs_str('nav_transcripts'), 'icon' => 'file-lines', 'url' => '/local/urdfs/releve.php'],
             ['label' => theme_urdfs_str('nav_hoursheets'), 'icon' => 'file-signature', 'url' => '/theme/urdfs/heures.php'],
             ['label' => theme_urdfs_str('nav_documents_admin'), 'icon' => 'folder-open', 'url' => '/theme/urdfs/documents.php'],
+            ['label' => theme_urdfs_str('nav_reclamations'), 'icon' => 'flag', 'url' => '/theme/urdfs/reclamations.php'],
             ['label' => theme_urdfs_str('nav_reports'), 'icon' => 'chart-column',
              'url' => '/report/log/index.php', 'children' => [
                 ['label' => theme_urdfs_str('nav_logs'), 'url' => '/report/log/index.php'],
@@ -492,6 +494,7 @@ function theme_urdfs_nav_tree(): array {
             ['label' => theme_urdfs_str('nav_transcripts'), 'icon' => 'file-lines', 'url' => '/local/urdfs/releve.php'],
             ['label' => theme_urdfs_str('nav_hoursheets'), 'icon' => 'file-signature', 'url' => '/theme/urdfs/heures.php'],
             ['label' => theme_urdfs_str('nav_documents_admin'), 'icon' => 'folder-open', 'url' => '/theme/urdfs/documents.php'],
+            ['label' => theme_urdfs_str('nav_reclamations'), 'icon' => 'flag', 'url' => '/theme/urdfs/reclamations.php'],
             ['label' => theme_urdfs_str('nav_reports'), 'icon' => 'chart-column',
              'url' => '/report/log/index.php', 'children' => [
                 ['label' => theme_urdfs_str('nav_logs'), 'url' => '/report/log/index.php'],
@@ -563,7 +566,8 @@ function theme_urdfs_nav_tree_teacher(): array {
     $suivi = array_merge(
         $o('cahier'),
         [['label' => theme_urdfs_str('nav_hoursheet'), 'icon' => 'file-signature', 'url' => '/theme/urdfs/heures.php'],
-         ['label' => theme_urdfs_str('nav_documents'), 'icon' => 'folder-open', 'url' => '/theme/urdfs/documents.php']],
+         ['label' => theme_urdfs_str('nav_documents'), 'icon' => 'folder-open', 'url' => '/theme/urdfs/documents.php'],
+         ['label' => theme_urdfs_str('nav_reclamations'), 'icon' => 'flag', 'url' => '/theme/urdfs/reclamations.php']],
         $o('attestations'),
         $o('badges'));
     $tree[] = ['group' => theme_urdfs_str('nav_monitoring'), 'items' => $suivi];
@@ -816,6 +820,7 @@ function theme_urdfs_nav_tree_student(): array {
             ['label' => theme_urdfs_str('nav_mycourses'), 'icon' => 'book', 'url' => '/my/courses.php'],
             // Contenu des séances et travail à faire, cours par cours.
             ...theme_urdfs_cahier_item($courses),
+            ['label' => theme_urdfs_str('nav_mytimetable'), 'icon' => 'calendar-week', 'url' => '/theme/urdfs/emploi.php'],
             ['label' => theme_urdfs_str('nav_calendar'), 'icon' => 'calendar-days', 'url' => '/calendar/view.php?view=month'],
             ['label' => theme_urdfs_str('nav_mygrades'), 'icon' => 'chart-line', 'url' => '/grade/report/overview/index.php'],
             ['label' => theme_urdfs_str('nav_transcript'), 'icon' => 'file-lines', 'url' => '/local/urdfs/releve.php'],
@@ -824,6 +829,7 @@ function theme_urdfs_nav_tree_student(): array {
         ]],
         ['group' => theme_urdfs_str('nav_communication'), 'items' => [
             ['label' => theme_urdfs_str('nav_messages'), 'icon' => 'comments', 'url' => '/message/index.php'],
+            ['label' => theme_urdfs_str('nav_reclamations'), 'icon' => 'flag', 'url' => '/theme/urdfs/reclamations.php'],
         ]],
     ];
 }

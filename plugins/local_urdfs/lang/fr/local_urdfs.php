@@ -7,6 +7,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $string['pluginname'] = 'Outils URDFS';
+$string['messageprovider:reclamation'] = 'Réclamations (notes, services)';
 $string['messageprovider:rappel_seance'] = 'Rappel avant une séance de cours';
 $string['task_rappel_seances'] = 'Rappels avant les séances de cours';
 $string['rappel_delais'] = 'Délais des rappels (heures)';

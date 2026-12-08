@@ -42,7 +42,7 @@ if ($eventid = optional_param('event', 0, PARAM_INT)) {
         redirect(new moodle_url('/theme/urdfs/emploi.php', ['courseid' => $cr->courseid, 'semaine' => $semaine,
             'edit' => $cr->id], 'urdfs-edt-edit'));
     }
-    if (theme_urdfs_get_teacher_courses()) {
+    if (theme_urdfs_get_teacher_courses() || is_enrolled(context_course::instance($cr->courseid), $USER, '', true)) {
         redirect(new moodle_url('/theme/urdfs/emploi.php', ['semaine' => $semaine]));
     }
     redirect(new moodle_url('/course/view.php', ['id' => $cr->courseid]));
@@ -58,7 +58,13 @@ if (is_siteadmin() || theme_urdfs_is_technopedagogue()) {
 }
 $planner = $scope === null || !empty($scope);
 $isteacher = (bool) theme_urdfs_get_teacher_courses();
+// Étudiant(e) : l'emploi du temps de ses cours (salle, enseignant(e), en ligne).
+$studentcourses = [];
 if (!$planner && !$isteacher) {
+    $studentcourses = array_map('intval', array_keys(enrol_get_users_courses($USER->id, true, 'id')));
+}
+$isstudent = !$planner && !$isteacher;
+if ($isstudent && !$studentcourses) {
     throw new required_capability_exception($syscontext, 'moodle/course:update', 'nopermissions', '');
 }
 
@@ -439,6 +445,12 @@ if ($isteacher) {
     // Seul(e) enseignant(e) : sa semaine en tête de page. Aussi planificateur(rice) : après la planification.
     $out = $planner ? $out . $grid : str_replace('<div class="urdfs-cls urdfs-stu urdfs-edt">',
         '<div class="urdfs-cls urdfs-stu urdfs-edt">' . $grid, $out);
+}
+
+if ($isstudent) {
+    // Sa semaine en tête de page, la carte Google Agenda ensuite.
+    $out = str_replace('<div class="urdfs-cls urdfs-stu urdfs-edt">', '<div class="urdfs-cls urdfs-stu urdfs-edt">'
+        . theme_urdfs_edt_grille($studentcourses, null, $monday, $PAGE->url, theme_urdfs_str('edt_mytt'), false), $out);
 }
 
 echo $out . '</div>';

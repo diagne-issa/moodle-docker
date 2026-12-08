@@ -209,7 +209,52 @@ if ($userid != $USER->id || !$formations || $semestres) {
 
 // Du plus récent au plus ancien : le semestre en cours est ouvert, les
 // précédents restent consultables d'un clic (on garde tout son parcours).
+// Réclamations de notes : colonne visible par l'étudiant·e sur son propre relevé,
+// seulement pour les matières dont la période de réclamation est ouverte.
+$reclam = function (?int $courseid) use ($userid, $USER): ?string {
+    if (!$courseid || (int) $userid !== (int) $USER->id || !($cp = \local_urdfs\reclamation::campagne_ouverte($courseid))) {
+        return null;
+    }
+    if ($r = \local_urdfs\reclamation::existante((int) $USER->id, $courseid, (int) $cp->id)) {
+        return html_writer::link(new moodle_url('/theme/urdfs/reclamations.php', ['id' => $r->id]),
+            get_string('recl_statut_' . $r->statut, 'theme_urdfs'), ['class' => 'urdfs-recl-st is-' . $r->statut]);
+    }
+    return html_writer::link(new moodle_url('/theme/urdfs/reclamations.php', ['new' => 'note', 'courseid' => $courseid]),
+        '<i class="fa-solid fa-flag me-1" aria-hidden="true"></i>' . get_string('recl_reclamer', 'theme_urdfs'),
+        ['class' => 'btn btn-sm btn-outline-primary urdfs-rel-reclam']);
+};
+
+// Bandeau : période de réclamation ouverte pour au moins une matière.
+if ((int) $userid === (int) $USER->id) {
+    $periodes = [];
+    foreach ($semestres as $s) {
+        foreach ($s['ues'] as $ue) {
+            foreach ($ue['ecs'] as $ec) {
+                if (!empty($ec['courseid']) && ($cp = \local_urdfs\reclamation::campagne_ouverte((int) $ec['courseid']))) {
+                    $periodes[$cp->id] = $cp;
+                }
+            }
+        }
+    }
+    foreach ($periodes as $cp) {
+        echo html_writer::div('<i class="fa-solid fa-bullhorn" aria-hidden="true"></i><span>'
+            . get_string('recl_releve_bandeau', 'theme_urdfs', (object) [
+                'cat' => \local_urdfs\reclamation::libelle_categorie((int) $cp->categoryid),
+                'fin' => userdate($cp->timeend, get_string('strftimedatefullshort')),
+                'url' => (new moodle_url('/theme/urdfs/reclamations.php'))->out()]) . '</span>', 'urdfs-rel-reclambar');
+    }
+}
+
 foreach (array_reverse($semestres) as $i => $s) {
+    $cells = [];
+    foreach ($s['ues'] as $ue) {
+        foreach ($ue['ecs'] as $ec) {
+            if (!empty($ec['courseid']) && !array_key_exists($ec['courseid'], $cells)) {
+                $cells[$ec['courseid']] = $reclam((int) $ec['courseid']);
+            }
+        }
+    }
+    $withreclam = (bool) array_filter($cells);
     echo html_writer::start_tag('details', ['class' => 'urdfs-rel-sem'] + ($i === 0 ? ['open' => 'open'] : []));
     echo html_writer::start_tag('summary', ['class' => 'urdfs-rel-sem-head']);
     echo html_writer::div(html_writer::span(s($s['programme']), 'urdfs-rel-prog')
@@ -237,7 +282,8 @@ foreach (array_reverse($semestres) as $i => $s) {
             . '<i class="fa-solid fa-chevron-down urdfs-rel-chev" aria-hidden="true"></i>');
         echo html_writer::start_tag('table', ['class' => 'urdfs-rel-ecs']);
         echo html_writer::tag('thead', html_writer::tag('tr', html_writer::tag('th', 'Élément constitutif')
-            . html_writer::tag('th', 'Coef.') . html_writer::tag('th', 'Note /20')));
+            . html_writer::tag('th', 'Coef.') . html_writer::tag('th', 'Note /20')
+            . ($withreclam ? html_writer::tag('th', get_string('recl_col', 'theme_urdfs'), ['class' => 'urdfs-rel-reclamcol']) : '')));
         echo html_writer::start_tag('tbody');
         foreach ($ue['ecs'] as $ec) {
             $name = s($ec['nom']);
@@ -251,7 +297,8 @@ foreach (array_reverse($semestres) as $i => $s) {
             echo html_writer::tag('tr',
                 html_writer::tag('td', html_writer::span(s($ec['code']), 'urdfs-rel-code') . ' ' . $name)
                 . html_writer::tag('td', $ec['coef'] === null ? '–' : s((string) $ec['coef']))
-                . html_writer::tag('td', $fmt($ec['note']), ['class' => 'urdfs-rel-note ' . $cls($ec['note'])]));
+                . html_writer::tag('td', $fmt($ec['note']), ['class' => 'urdfs-rel-note ' . $cls($ec['note'])])
+                . ($withreclam ? html_writer::tag('td', $cells[$ec['courseid'] ?? 0] ?? '', ['class' => 'urdfs-rel-reclamcol']) : ''));
         }
         echo html_writer::end_tag('tbody') . html_writer::end_tag('table');
         echo html_writer::div($ue['notees'] . ' élément(s) noté(s) sur ' . $ue['total'], 'urdfs-rel-foot');
