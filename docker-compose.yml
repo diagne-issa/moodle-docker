@@ -45,6 +45,9 @@ x-moodle-volumes: &moodle-volumes
   - ./docker/urdfs-ca.ini:/usr/local/etc/php/conf.d/zz-urdfs-ca.ini:ro
   # Scripts d'administration (php /opt/urdfs-scripts/<script>.php).
   - ./scripts:/opt/urdfs-scripts:ro
+  # Clé du compte de service Google Agenda (URDFS_GOOGLE_KEY dans .env, hors du
+  # dépôt). Sans clé : /dev/null, Moodle garde les invitations par e-mail.
+  - ${URDFS_GOOGLE_KEY:-/dev/null}:/run/secrets/google-agenda.json:ro
 
 services:
   # ---------------------------------------------------------------------------

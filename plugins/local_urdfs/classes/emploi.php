@@ -521,10 +521,25 @@ class emploi {
                                        WHERE cr.salleid = :salle AND cr.id <> :id AND cr.timestart < :e
                                          AND cr.timestart + cr.duree * 60 > :s",
             ['salle' => $salleid, 'id' => $saufid, 'e' => $end, 's' => $start], IGNORE_MULTIPLE);
-        return $clash ? get_string('edt_err_salleprise', 'theme_urdfs', (object) [
-            'salle' => self::salles()[$salleid]->nom,
-            'date' => userdate($clash->timestart, get_string('strftimedatetimeshort')),
-            'cours' => format_string($clash->idnumber ?: $clash->shortname)]) : null;
+        if ($clash) {
+            return get_string('edt_err_salleprise', 'theme_urdfs', (object) [
+                'salle' => self::salles()[$salleid]->nom,
+                'date' => userdate($clash->timestart, get_string('strftimedatetimeshort')),
+                'cours' => format_string($clash->idnumber ?: $clash->shortname)]);
+        }
+        // Réservations faites dans Google Agenda en dehors de Moodle (réunions...).
+        $salle = self::salles()[$salleid] ?? null;
+        if ($salle && !empty($salle->email) && google_agenda::actif()) {
+            $ignorer = null;
+            if ($saufid && ($old = $DB->get_record('local_urdfs_creneau', ['id' => $saufid])) && (int) $old->salleid === $salleid) {
+                $ignorer = [(int) $old->timestart, (int) $old->timestart + (int) $old->duree * MINSECS];
+            }
+            if (google_agenda::salle_libre($salle->email, $start, $end, $ignorer) === false) {
+                return get_string('edt_err_salle_google', 'theme_urdfs', (object) ['salle' => $salle->nom,
+                    'date' => userdate($start, get_string('strftimedatetimeshort'))]);
+            }
+        }
+        return null;
     }
 
     /**
@@ -619,7 +634,20 @@ class emploi {
     public static function inviter(int $creneauid, bool $annuler = false): bool {
         global $CFG, $DB;
         $cr = $DB->get_record('local_urdfs_creneau', ['id' => $creneauid]);
-        if (!$cr || !($to = self::diffusion((int) $cr->courseid)) || !empty($CFG->noemailever)) {
+        if (!$cr) {
+            return false;
+        }
+        // Google Agenda configuré : un vrai événement (groupe de la classe et salle
+        // invités) remplace l'invitation par e-mail.
+        if (google_agenda::actif()) {
+            $ok = google_agenda::synchroniser($cr, self::contenu_invitation($cr), $annuler);
+            if (!$ok) {
+                debugging('local_urdfs : Google Agenda (' . google_agenda::$erreur . ')', DEBUG_DEVELOPER);
+                \core\notification::warning(get_string('gcal_echec', 'local_urdfs', s(google_agenda::$erreur)));
+            }
+            return $ok;
+        }
+        if (!($to = self::diffusion((int) $cr->courseid)) || !empty($CFG->noemailever)) {
             return false;
         }
         $sequence = (int) $cr->sequence + 1;
@@ -689,6 +717,36 @@ class emploi {
             debugging('local_urdfs : invitation non envoyée à ' . $to . ' (' . $mail->ErrorInfo . ')', DEBUG_DEVELOPER);
         }
         return (bool) $ok;
+    }
+
+    /**
+     * Contenu de l'événement Google d'un créneau.
+     *
+     * @return array titre, lieu, description, url, groupe (adresse de diffusion), salle (adresse de ressource)
+     */
+    public static function contenu_invitation(\stdClass $cr): array {
+        global $DB;
+        $course = $DB->get_record('course', ['id' => $cr->courseid], 'id, fullname, shortname, idnumber');
+        $prof = $DB->get_record('user', ['id' => $cr->userid]);
+        $visio = self::url_visio($cr);
+        $courseurl = (new \moodle_url('/course/view.php', ['id' => $course->id]))->out(false);
+        $lignes = [get_string('edt_inv_prof', 'theme_urdfs', $prof ? fullname($prof) : ''),
+            get_string('edt_inv_lieu', 'theme_urdfs', self::lieu_texte($cr))];
+        if ($visio) {
+            $lignes[] = get_string('edt_inv_visio', 'theme_urdfs', $visio);
+        }
+        $lignes[] = get_string('edt_inv_cours', 'theme_urdfs', $courseurl);
+        $salle = ($cr->mode ?? 'presentiel') !== 'enligne' && !empty($cr->salleid)
+            ? (self::salles()[$cr->salleid]->email ?? '') : '';
+        return [
+            'titre' => ($course->idnumber ?: $course->shortname) . ' · ' . $cr->type . ' – ' . format_string($course->fullname, true,
+                ['escape' => false]),
+            'lieu' => self::lieu_texte($cr),
+            'description' => implode("\n", $lignes),
+            'url' => $visio ?: $courseurl,
+            'groupe' => self::diffusion((int) $cr->courseid),
+            'salle' => $salle,
+        ];
     }
 
     /** Ligne iCalendar pliée à 75 octets (RFC 5545). */

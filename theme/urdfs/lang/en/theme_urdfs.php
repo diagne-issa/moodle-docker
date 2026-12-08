@@ -641,3 +641,4 @@ $string['recl_msg_statut_sujet'] = 'Your complaint: {$a->statut}';
 $string['recl_msg_statut'] = 'Your complaint “{$a->sujet}” is now: {$a->statut}.';
 $string['recl_releve_bandeau'] = 'Grade complaint period open for <strong>{$a->cat}</strong> until {$a->fin}: open a unit and click “Complain” next to the subject. <a href="{$a->url}">Track my complaints</a>';
 $string['recl_note_depot'] = 'Grade when submitted';
+$string['edt_err_salle_google'] = 'Room {$a->salle} is already booked in Google Calendar on {$a->date} (meeting or other booking outside Moodle). Choose another room or time.';

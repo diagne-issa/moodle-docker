@@ -17,5 +17,20 @@ if ($hassiteconfig) {
     $settings->add(new admin_setting_configtextarea('local_urdfs/releve_adresse',
         get_string('releve_adresse', 'local_urdfs'), get_string('releve_adresse_desc', 'local_urdfs'),
         "7, rue Jean Mermoz x Maréchal Foch - Dakar, Sénégal\nTél. : 33 920 20 40 - www.urdfs.sn", PARAM_TEXT));
+
+    // Google Agenda : voir classes/google_agenda.php et cli/google_agenda.php.
+    $settings->add(new admin_setting_heading('local_urdfs/gcal', get_string('gcal_titre', 'local_urdfs'),
+        get_string('gcal_titre_desc', 'local_urdfs')));
+    $settings->add(new admin_setting_configcheckbox('local_urdfs/gcal_actif',
+        get_string('gcal_actif', 'local_urdfs'), get_string('gcal_actif_desc', 'local_urdfs'), 0));
+    $settings->add(new admin_setting_configtext('local_urdfs/gcal_sujet',
+        get_string('gcal_sujet', 'local_urdfs'), get_string('gcal_sujet_desc', 'local_urdfs'), '', PARAM_EMAIL));
+    $settings->add(new admin_setting_configtext('local_urdfs/gcal_cle',
+        get_string('gcal_cle', 'local_urdfs'), get_string('gcal_cle_desc', 'local_urdfs'),
+        \local_urdfs\google_agenda::CLE_DEFAUT, PARAM_PATH));
+    $settings->add(new admin_setting_configcheckbox('local_urdfs/gcal_test',
+        get_string('gcal_test', 'local_urdfs'), get_string('gcal_test_desc', 'local_urdfs'), 1));
+    $settings->add(new admin_setting_configtext('local_urdfs/gcal_test_email',
+        get_string('gcal_test_email', 'local_urdfs'), get_string('gcal_test_email_desc', 'local_urdfs'), '', PARAM_EMAIL));
     $ADMIN->add('localplugins', $settings);
 }

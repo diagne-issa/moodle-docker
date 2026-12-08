@@ -30,3 +30,21 @@ $string['releve_signataire'] = 'Transcript: signatory';
 $string['releve_signataire_desc'] = 'Title printed under the place and date on the PDF transcript.';
 $string['releve_adresse'] = 'Transcript: contact details';
 $string['releve_adresse_desc'] = 'University contact details printed in the PDF transcript footer.';
+
+// Google Agenda.
+$string['gcal_titre'] = 'Google Calendar (timetable)';
+$string['gcal_titre_desc'] = 'Each slot becomes a Google Calendar event: the class group and the room are invited, the room is booked. Until enabled, slots are sent to groups as e-mail invitations. Check: php local/urdfs/cli/google_agenda.php';
+$string['gcal_actif'] = 'Enable Google Calendar';
+$string['gcal_actif_desc'] = 'Replaces e-mail invitations. Needs the service account key and the organiser account.';
+$string['gcal_sujet'] = 'Organiser account';
+$string['gcal_sujet_desc'] = 'Google Workspace account the classes are created for (e.g. support.cfs@urdfs.edu.sn). Domain-wide delegation must be granted to the service account.';
+$string['gcal_cle'] = 'Service account key path';
+$string['gcal_cle_desc'] = 'JSON file on the server, mounted read-only (URDFS_GOOGLE_KEY in .env). The key is never stored in Moodle.';
+$string['gcal_test'] = 'Test mode';
+$string['gcal_test_desc'] = 'Neither class groups nor rooms are invited: events, marked [TEST], only go to the organiser calendar (and the test address). Untick to go live.';
+$string['gcal_test_email'] = 'Test address';
+$string['gcal_test_email_desc'] = 'Optional: invited to every event in test mode, to see what students receive.';
+$string['gcal_echec'] = 'The slot is saved, but Google Calendar could not be updated: {$a}';
+$string['gcal_err_cle'] = 'Service account key missing or unreadable ({$a}).';
+$string['gcal_err_jeton'] = 'Google refused access: {$a}. Check domain-wide delegation (client ID, scopes) and the organiser account.';
+$string['gcal_err_reseau'] = 'Google Calendar unreachable: {$a}';

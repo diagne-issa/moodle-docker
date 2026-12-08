@@ -641,3 +641,4 @@ $string['recl_msg_statut_sujet'] = 'Votre réclamation : {$a->statut}';
 $string['recl_msg_statut'] = 'Votre réclamation « {$a->sujet} » est maintenant : {$a->statut}.';
 $string['recl_releve_bandeau'] = 'Période de réclamation de notes ouverte pour <strong>{$a->cat}</strong> jusqu’au {$a->fin} : ouvrez une UE et cliquez sur « Réclamer » à côté de la matière. <a href="{$a->url}">Suivre mes réclamations</a>';
 $string['recl_note_depot'] = 'Note au dépôt';
+$string['edt_err_salle_google'] = 'La salle {$a->salle} est déjà réservée dans Google Agenda le {$a->date} (réunion ou autre réservation hors Moodle). Choisissez une autre salle ou un autre horaire.';
