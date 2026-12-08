@@ -62,6 +62,10 @@ version suivante.
 - [x] Visioconférence BigBlueButton fonctionnelle, enregistrement compris
 - [x] Version de Moodle figée, configuration persistante
 - [x] Correctifs d'affichage transverses sur les tableaux, formulaires et gestionnaire de fichiers
+- [x] Emploi du temps : salles, cours en ligne ou hybrides, diffusion aux classes, grille étudiante
+- [x] Emploi du temps relié à Google Agenda (testé en mode test, à mettre en service)
+- [x] Documents : certificat d'inscription, attestation de service fait, cahier de texte
+- [x] Réclamations de notes (périodes ouvertes par le responsable) et réclamations générales
 - [x] Cette documentation
 
 ## Après la version 1
@@ -94,6 +98,19 @@ Les scripts de sauvegarde exportent la base partagée et `moodledata`. Il reste 
 exécution sur le serveur de production et à stocker les archives hors de la machine hôte.
 
 <span class="badge no">Bloquant pour la production</span>
+
+### Google Agenda en production
+Copier la clé du compte de service sur le serveur (`DEPLOIEMENT.md`, section 8), essai sur une
+classe pilote en mode test, puis décocher le mode test. Reste aussi l'adresse de ressource de la
+salle SC003, et le renommage de SCOO1/SCOO2 en SC001/SC002 dans la console Google.
+
+<span class="badge wip">Au déploiement</span>
+### Signature électronique des documents
+Signature dessinée par le signataire (le DIC, à confirmer) et posée sur l'attestation de service
+fait et le certificat d'inscription, avec historique et QR code de vérification. Aujourd'hui, les
+PDF ont un cadre vide pour signer à la main.
+
+<span class="badge neutral">Après la version 1</span>
 
 ## Ordre de priorité suggéré
 

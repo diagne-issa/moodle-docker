@@ -12,6 +12,7 @@ part d'attente (construction de l'image, transfert des données).
 | Ports 80 et 443 ouverts | DSI | Pour le HTTPS et son certificat Let's Encrypt |
 | Serveur SMTP de l'université | Service informatique | Hôte et port ; sans lui, pas de « mot de passe oublié » ni de notifications |
 | Accès au dépôt Git | Équipe | Pour récupérer ce projet |
+| Clé Google Agenda (facultatif) | Équipe | Fichier JSON du compte de service, voir [section 8](#8-google-agenda-facultatif) |
 
 ## 2. Préparer le serveur
 
@@ -36,6 +37,7 @@ Compléter `.env` :
 | `MOODLE_DB_PASSWORD` | long et aléatoire : `python3 -c "import secrets; print(secrets.token_urlsafe(32))"` |
 | `MOODLE_SMTP_HOSTS` | `smtp.urdfs.sn:587` (exemple) |
 | `COMPOSE_PROFILES` | `coderunner,antivirus` (+ `ia` si 8 Go) |
+| `URDFS_GOOGLE_KEY` | `/opt/urdfs/secrets/google-agenda.json` (facultatif, voir section 8) |
 
 ```bash
 docker compose build
@@ -97,6 +99,61 @@ Toujours faire une sauvegarde juste avant.
   `MOODLE_OIDC_CLIENT_ID`, `MOODLE_OIDC_CLIENT_SECRET`, puis
   `docker compose exec -u www-data moodle php /var/www/html/public/theme/urdfs/cli/setup_sso.php --apply`.
 
+## 8. Google Agenda (facultatif)
+
+Chaque créneau de l'emploi du temps devient un événement Google Agenda : le groupe de la classe
+est invité et la salle est réservée. Sans cette étape, les créneaux partent aux groupes par
+invitation e-mail, et tout le reste fonctionne.
+
+Déjà fait côté Google (décembre 2026) :
+
+| Élément | Valeur |
+|---|---|
+| Projet Google Cloud | `urdfs-moodle-agenda` (API Google Calendar activée) |
+| Compte de service | `moodle-agenda@urdfs-moodle-agenda.iam.gserviceaccount.com` |
+| ID client (délégation) | `105166219098082436462` |
+| Champs d'application délégués | `calendar.events`, `calendar.freebusy` |
+| Compte organisateur | `support.cfs@urdfs.edu.sn` |
+
+**Où est la clé.** Un seul exemplaire, sur le poste de développement :
+`~/secrets/urdfs/google-agenda.json` (dossier en 700). Elle n'est ni dans Git, ni dans Moodle,
+ni dans les sauvegardes. Si elle est perdue, on n'essaie pas de la retrouver : on en crée une
+nouvelle (Cloud Console, compte de service, onglet *Clés*) et on supprime l'ancienne.
+
+**La mettre sur le serveur :**
+
+```bash
+# Sur le serveur
+sudo mkdir -p /opt/urdfs/secrets && sudo chmod 700 /opt/urdfs/secrets && sudo chown "$USER" /opt/urdfs/secrets
+
+# Depuis le poste de développement (copie chiffrée par SSH)
+scp ~/secrets/urdfs/google-agenda.json <utilisateur>@<serveur>:/opt/urdfs/secrets/google-agenda.json
+
+# Sur le serveur : lisible dans le conteneur (le dossier, lui, reste fermé)
+chmod 644 /opt/urdfs/secrets/google-agenda.json
+```
+
+Puis `URDFS_GOOGLE_KEY=/opt/urdfs/secrets/google-agenda.json` dans `.env`, et :
+
+```bash
+docker compose up -d moodle cron
+docker compose exec -u www-data moodle php /var/www/html/public/local/urdfs/cli/google_agenda.php --sujet=support.cfs@urdfs.edu.sn --essai
+```
+
+La commande doit afficher « Jeton d'accès : obtenu », les salles « accessible », et l'essai
+« Création OK … Suppression OK » (événement sans invité, aussitôt supprimé).
+
+**Mettre en service**, dans *Administration du site › Plugins › Plugins locaux › Outils URDFS* :
+
+1. Cocher **Activer Google Agenda**, en laissant **Mode test** coché ; mettre son adresse dans
+   **Adresse de test**.
+2. Planifier un créneau d'une classe pilote : l'événement « [TEST] … » arrive dans l'agenda de
+   l'organisateur et à l'adresse de test.
+3. Décocher **Mode test** : les créneaux suivants invitent le groupe de la classe et la salle.
+
+Ne pas activer Google Agenda sur un poste de développement relié à la vraie clé : les créneaux de
+test iraient dans le vrai agenda de l'organisateur.
+
 ## Dépannage rapide
 
 | Symptôme | Cause probable |
@@ -105,3 +162,6 @@ Toujours faire une sauvegarde juste avant.
 | Boucle de redirection | `MOODLE_URL` ne correspond pas à l'adresse tapée (http/https, port) |
 | « Database connection failed » | `MOODLE_DB_PASSWORD` changé après la création de la base : la base garde l'ancien |
 | Aucun e-mail | `MOODLE_SMTP_HOSTS` vide ou serveur injoignable depuis le conteneur |
+| Google Agenda : « Clé … introuvable ou illisible » | `URDFS_GOOGLE_KEY` vide ou faux, fichier pas en 644, ou conteneur pas relancé après le changement de `.env` |
+| Google Agenda : `unauthorized_client` | Délégation absente ou champs d'application différents (admin.google.com › Sécurité › Commandes des API) |
+| Google Agenda : `invalid_grant` | Compte organisateur inconnu ou suspendu, ou heure du serveur décalée |

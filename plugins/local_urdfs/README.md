@@ -17,6 +17,25 @@ Chaque rappel n'est envoyé qu'une fois par séance et par délai (table `local_
 
 Exemple : « Rappel : Mathématiques pour l'IA, demain (14:00) ».
 
+## Google Agenda (emploi du temps)
+
+`classes/google_agenda.php` : chaque créneau devient un événement Google Agenda (groupe de la classe
+et salle invités) au lieu d'une invitation par e-mail. Désactivé et en mode test par défaut ;
+réglages dans *Outils URDFS*, vérification :
+
+```bash
+docker compose exec -u www-data moodle php /var/www/html/public/local/urdfs/cli/google_agenda.php --essai
+```
+
+La clé du compte de service reste hors du dépôt (`URDFS_GOOGLE_KEY`, voir `DEPLOIEMENT.md`).
+
+## Réclamations
+
+`classes/reclamation.php`, page `/theme/urdfs/reclamations.php` : réclamations de notes (pendant une
+période ouverte pour une formation, un niveau ou un semestre) et générales (services, locaux…).
+Tables `local_urdfs_reclam_campagne`, `local_urdfs_reclamation` ; pièces jointes servies par
+`local_urdfs_pluginfile()` ; notifications « Réclamations ».
+
 ## Installation
 
 Le dossier est monté dans le conteneur par `docker-compose.yml`
