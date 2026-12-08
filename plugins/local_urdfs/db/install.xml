@@ -47,6 +47,10 @@
         <FIELD NAME="timestart" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
         <FIELD NAME="duree" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Durée en minutes"/>
         <FIELD NAME="type" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="CM" SEQUENCE="false" COMMENT="CM, TD, TP, TPE, Examen"/>
+        <FIELD NAME="mode" TYPE="char" LENGTH="12" NOTNULL="true" DEFAULT="presentiel" SEQUENCE="false" COMMENT="presentiel, enligne, hybride"/>
+        <FIELD NAME="salleid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Salle (local_urdfs_salle), 0 sans salle"/>
+        <FIELD NAME="lien" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Lien de visio : « bbb » (salle BigBlueButton du cours) ou adresse externe"/>
+        <FIELD NAME="sequence" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Version de l'invitation d'agenda envoyée"/>
         <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
         <FIELD NAME="usermodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
       </FIELDS>
@@ -58,6 +62,31 @@
       <INDEXES>
         <INDEX NAME="timestart" UNIQUE="false" FIELDS="timestart"/>
       </INDEXES>
+    </TABLE>
+    <TABLE NAME="local_urdfs_salle" COMMENT="Salles de cours (ressources Google Agenda de l'université)">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="nom" TYPE="char" LENGTH="100" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="email" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false" COMMENT="Adresse de la ressource Google Agenda"/>
+        <FIELD NAME="actif" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="1" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="nom" UNIQUE="true" FIELDS="nom"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="local_urdfs_diffusion" COMMENT="Adresse e-mail de diffusion d'une classe (catégorie de niveau)">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="categoryid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="email" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="categoryid" TYPE="foreign-unique" FIELDS="categoryid" REFTABLE="course_categories" REFFIELDS="id"/>
+      </KEYS>
     </TABLE>
   </TABLES>
 </XMLDB>

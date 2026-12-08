@@ -138,4 +138,67 @@ class course_renderer extends \core_course_renderer {
             $crumbs . \html_writer::div($jump . $search . $actions, 'urdfs-cbar-tools'),
             'urdfs-cbar', ['id' => 'action_bar']);
     }
+
+    /**
+     * Contenu d'une fiche de cours dans la liste d'une catégorie : au lieu du
+     * résumé (fiche « Code, UE, coefficient… ») suivi des champs personnalisés
+     * qui le répètent, une carte compacte : code et coefficient, volumes en
+     * pastilles (CM, TD, TP, TPE, projet, total), intervenant(e)s.
+     * Cours sans volumes dans la maquette : affichage de Moodle.
+     *
+     * @param \coursecat_helper $chelper
+     * @param \core_course_list_element $course
+     * @return string HTML
+     */
+    protected function coursecat_coursebox_content(\coursecat_helper $chelper, $course) {
+        if ($chelper->get_show_courses() < self::COURSECAT_SHOW_COURSES_EXPANDED) {
+            return '';
+        }
+        $f = [];
+        foreach ($course->get_custom_fields() as $data) {
+            $short = $data->get_field()->get('shortname');
+            $value = $data->get_value();
+            if (str_starts_with($short, 'urdfs_') && $value !== null && $value !== '' && (float) $value > 0) {
+                $f[substr($short, 6)] = (float) $value;
+            }
+        }
+        if (!$f) {
+            return parent::coursecat_coursebox_content($chelper, $course);
+        }
+        $h = fn(float $x) => format_float($x, $x == floor($x) ? 0 : 1) . ' h';
+        $str = fn(string $k) => get_string($k, 'theme_urdfs');
+
+        $chips = '';
+        if ($course->idnumber !== '') {
+            $chips .= \html_writer::span(s($course->idnumber), 'urdfs-cbox-code');
+        }
+        if (!empty($f['coef'])) {
+            $chips .= \html_writer::span($str('cbox_coef') . ' ' . format_float($f['coef'], $f['coef'] == floor($f['coef']) ? 0 : 2),
+                'urdfs-cbox-coef');
+        }
+        $vol = '';
+        $sum = 0;
+        foreach (['cm' => 'CM', 'td' => 'TD', 'tp' => 'TP', 'tpe' => 'TPE'] as $k => $label) {
+            if (!empty($f[$k])) {
+                $vol .= \html_writer::span($label . ' <b>' . $h($f[$k]) . '</b>');
+                $sum += $f[$k];
+            }
+        }
+        // Reste du volume total (projet SAÉ, stage...) : hors CM/TD/TP/TPE.
+        if (!empty($f['vht']) && $f['vht'] - $sum > 0.01) {
+            $vol .= \html_writer::span($str('cbox_projet') . ' <b>' . $h($f['vht'] - $sum) . '</b>');
+        }
+        if (!empty($f['vht'])) {
+            $vol .= \html_writer::span($str('cbox_total') . ' <b>' . $h($f['vht']) . '</b>', 'is-total');
+        }
+        $who = '';
+        if ($course->has_course_contacts()) {
+            $names = array_map(fn($c) => $c['username'], $course->get_course_contacts());
+            $who = \html_writer::div('<i class="fa-regular fa-user" aria-hidden="true"></i>' . implode(', ', $names),
+                'urdfs-cbox-who');
+        }
+        return \html_writer::div(
+            ($chips ? \html_writer::div($chips, 'urdfs-cbox-chips') : '')
+            . ($vol ? \html_writer::div($vol, 'urdfs-cbox-vol') : '') . $who, 'urdfs-cbox');
+    }
 }

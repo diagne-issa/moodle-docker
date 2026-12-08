@@ -25,6 +25,28 @@ use local_urdfs\emploi;
 require_login(null, false);
 
 $syscontext = context_system::instance();
+
+// Depuis le calendrier (?event=id) : retrouver le créneau de cet événement et
+// ouvrir sa modification (planification) ou la semaine qui le contient.
+if ($eventid = optional_param('event', 0, PARAM_INT)) {
+    $cr = $DB->get_record_sql("SELECT cr.* FROM {local_urdfs_creneau} cr
+                                 JOIN {attendance_sessions} s ON s.id = cr.sessionid
+                                WHERE s.caleventid = ?", [$eventid], IGNORE_MULTIPLE);
+    if (!$cr) {
+        redirect(new moodle_url('/calendar/view.php', ['view' => 'month']));
+    }
+    $semaine = userdate($cr->timestart, '%Y-%m-%d', 99, false);
+    $canplan = is_siteadmin() || theme_urdfs_is_technopedagogue() || (theme_urdfs_is_responsable()
+        && in_array((int) $DB->get_field('course', 'category', ['id' => $cr->courseid]), theme_urdfs_get_responsable_category_ids()));
+    if ($canplan) {
+        redirect(new moodle_url('/theme/urdfs/emploi.php', ['courseid' => $cr->courseid, 'semaine' => $semaine,
+            'edit' => $cr->id], 'urdfs-edt-edit'));
+    }
+    if (theme_urdfs_get_teacher_courses()) {
+        redirect(new moodle_url('/theme/urdfs/emploi.php', ['semaine' => $semaine]));
+    }
+    redirect(new moodle_url('/course/view.php', ['id' => $cr->courseid]));
+}
 $h = fn(float $x) => emploi::h($x);
 
 // Périmètre de planification : null = toute la plateforme ; [] = aucune.
@@ -77,12 +99,32 @@ if ($planner && $action !== '' && confirm_sesskey()) {
             $error = emploi::retirer($courseid, required_param('userid', PARAM_INT));
             break;
         case 'planifier':
+            $lieu = ['mode' => optional_param('mode', 'presentiel', PARAM_ALPHA), 'salleid' => optional_param('salleid', 0, PARAM_INT),
+                'visio' => optional_param('visio', '', PARAM_ALPHA), 'url' => optional_param('url', '', PARAM_RAW_TRIMMED)];
             $date = optional_param('date', '', PARAM_RAW_TRIMMED);
             $heure = optional_param('heure', '', PARAM_RAW_TRIMMED);
             $start = preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) && preg_match('/^\d{1,2}:\d{2}$/', $heure)
                 ? make_timestamp(...array_map('intval', array_merge(explode('-', $date), explode(':', $heure)))) : 0;
             $error = emploi::planifier($courseid, required_param('userid', PARAM_INT), $start,
-                (int) round($num('duree') * 60), optional_param('type', 'CM', PARAM_ALPHA), optional_param('semaines', 1, PARAM_INT));
+                (int) round($num('duree') * 60), optional_param('type', 'CM', PARAM_ALPHA), optional_param('semaines', 1, PARAM_INT),
+                $lieu);
+            break;
+        case 'modifier':
+            $lieu = ['mode' => optional_param('mode', 'presentiel', PARAM_ALPHA), 'salleid' => optional_param('salleid', 0, PARAM_INT),
+                'visio' => optional_param('visio', '', PARAM_ALPHA), 'url' => optional_param('url', '', PARAM_RAW_TRIMMED)];
+            $date = optional_param('date', '', PARAM_RAW_TRIMMED);
+            $heure = optional_param('heure', '', PARAM_RAW_TRIMMED);
+            $start = preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) && preg_match('/^\d{1,2}:\d{2}$/', $heure)
+                ? make_timestamp(...array_map('intval', array_merge(explode('-', $date), explode(':', $heure)))) : 0;
+            $creneau = $DB->get_record('local_urdfs_creneau', ['id' => required_param('creneauid', PARAM_INT),
+                'courseid' => $courseid], '*', MUST_EXIST);
+            $error = emploi::modifier((int) $creneau->id, required_param('userid', PARAM_INT), $start,
+                (int) round($num('duree') * 60), optional_param('type', 'CM', PARAM_ALPHA), $lieu);
+            if ($error !== null) {
+                // On reste sur le formulaire, avec le message.
+                redirect(new moodle_url($PAGE->url, ['edit' => $creneau->id], 'urdfs-edt-edit'), $error, null,
+                    \core\output\notification::NOTIFY_ERROR);
+            }
             break;
         case 'supprimer':
             $creneau = $DB->get_record('local_urdfs_creneau', ['id' => required_param('creneauid', PARAM_INT),
@@ -109,6 +151,14 @@ $stat = fn(string $label, string $value, string $mod = '') =>
 $hidden = fn(array $fields) => implode('', array_map(fn($k, $v) => '<input type="hidden" name="' . $k . '" value="' . s($v) . '">',
     array_keys($fields), $fields));
 $sess = ['sesskey' => sesskey(), 'courseid' => $courseid];
+
+// Abonnement Google Agenda (carte commune avec le calendrier des étudiant·es).
+$out .= theme_urdfs_gcal_card();
+if (is_siteadmin() || theme_urdfs_is_technopedagogue()) {
+    $out .= '<p class="urdfs-edt-adminlink"><a class="btn btn-sm btn-outline-secondary" href="'
+        . (new moodle_url('/theme/urdfs/salles.php'))->out() . '"><i class="fa-solid fa-door-open me-1" aria-hidden="true"></i>'
+        . theme_urdfs_str('salles_title') . '</a></p>';
+}
 
 if ($planner) {
     // --- Choix du cours : groupés par formation · niveau, filtrables ----------
@@ -234,6 +284,33 @@ if ($planner) {
                 $intervenants .= '<option value="' . $a->userid . '">' . s($a->nom . ' (' . theme_urdfs_str('edt_restant')
                     . ' : ' . $h(max(0, $a->heures - $a->planifie)) . ')') . '</option>';
             }
+            // Lieu : modalité, salle, lien de visio (salle BigBlueButton du cours ou lien externe).
+            $lieufields = function (?stdClass $cr = null): string {
+                $mode = $cr->mode ?? 'presentiel';
+                $lien = (string) ($cr->lien ?? '');
+                $visio = $lien === '' ? 'bbb' : ($lien === 'bbb' ? 'bbb' : 'url');
+                $modes = '';
+                foreach (emploi::MODES as $m) {
+                    $modes .= '<option value="' . $m . '"' . ($m === $mode ? ' selected' : '') . '>'
+                        . theme_urdfs_str('edt_mode_' . $m) . '</option>';
+                }
+                $salles = '<option value="">' . theme_urdfs_str('edt_choosesalle') . '</option>';
+                foreach (emploi::salles() as $sa) {
+                    $salles .= '<option value="' . $sa->id . '"' . ((int) ($cr->salleid ?? 0) === (int) $sa->id ? ' selected' : '')
+                        . '>' . s($sa->nom) . '</option>';
+                }
+                return '<div class="urdfs-edt-lieu" data-urdfs-lieu>'
+                    . '<label>' . theme_urdfs_str('edt_mode') . '<select name="mode" class="form-select">' . $modes . '</select></label>'
+                    . '<label data-lieu-salle>' . theme_urdfs_str('edt_salle') . '<select name="salleid" class="form-select">'
+                        . $salles . '</select></label>'
+                    . '<label data-lieu-visio>' . theme_urdfs_str('edt_visio') . '<select name="visio" class="form-select">'
+                        . '<option value="bbb"' . ($visio === 'bbb' ? ' selected' : '') . '>' . theme_urdfs_str('edt_visio_bbb') . '</option>'
+                        . '<option value="url"' . ($visio === 'url' ? ' selected' : '') . '>' . theme_urdfs_str('edt_visio_url') . '</option>'
+                        . '</select></label>'
+                    . '<label data-lieu-url>' . theme_urdfs_str('edt_url') . '<input type="url" name="url" class="form-control"'
+                        . ' placeholder="https://meet.google.com/…" value="' . s($visio === 'url' ? $lien : '') . '"></label>'
+                    . '</div>';
+            };
             $plan = '<form method="post" class="urdfs-edt-form">' . $hidden($sess + ['action' => 'planifier'])
                 . '<label>' . theme_urdfs_str('hours_teacher') . '<select name="userid" class="form-select">' . $intervenants
                 . '</select></label>'
@@ -242,20 +319,57 @@ if ($planner) {
                 . '<label>' . theme_urdfs_str('edt_duree') . '<input type="number" name="duree" min="0.5" step="0.5" value="2" required class="form-control"></label>'
                 . '<label>' . theme_urdfs_str('edt_type') . '<select name="type" class="form-select">' . $types . '</select></label>'
                 . '<label>' . theme_urdfs_str('edt_semaines') . '<input type="number" name="semaines" min="1" max="30" value="1" class="form-control"></label>'
+                . $lieufields()
                 . '<button class="btn btn-primary">' . theme_urdfs_str('edt_planifier') . '</button></form>';
+            // Modifier un créneau (?edit=id) : carte pré-remplie au-dessus de la liste.
+            $edit = optional_param('edit', 0, PARAM_INT);
+            $editing = $edit ? $DB->get_record('local_urdfs_creneau', ['id' => $edit, 'courseid' => $courseid]) : null;
+            $editform = '';
+            if ($editing) {
+                $who = '';
+                foreach ($affs as $a) {
+                    $who .= '<option value="' . $a->userid . '"' . ((int) $a->userid === (int) $editing->userid ? ' selected' : '')
+                        . '>' . s($a->nom) . '</option>';
+                }
+                $typeopts = implode('', array_map(fn($t) => '<option' . ($t === $editing->type ? ' selected' : '') . '>' . $t
+                    . '</option>', emploi::TYPES));
+                $editform = '<div class="urdfs-edt-edit" id="urdfs-edt-edit"><h4><i class="fa-solid fa-pen" aria-hidden="true"></i>'
+                    . theme_urdfs_str('edt_editslot', userdate($editing->timestart, get_string('strftimedaydatetime')))
+                    . '</h4><form method="post" class="urdfs-edt-form">'
+                    . $hidden($sess + ['action' => 'modifier', 'creneauid' => $editing->id])
+                    . '<label>' . theme_urdfs_str('hours_teacher') . '<select name="userid" class="form-select">' . $who . '</select></label>'
+                    . '<label>' . theme_urdfs_str('hours_date') . '<input type="date" name="date" required class="form-control" value="'
+                        . userdate($editing->timestart, '%Y-%m-%d', 99, false) . '"></label>'
+                    . '<label>' . theme_urdfs_str('edt_heure') . '<input type="time" name="heure" required class="form-control" value="'
+                        . userdate($editing->timestart, '%H:%M') . '"></label>'
+                    . '<label>' . theme_urdfs_str('edt_duree') . '<input type="number" name="duree" min="0.5" step="0.5" required'
+                        . ' class="form-control" value="' . ($editing->duree / 60) . '"></label>'
+                    . '<label>' . theme_urdfs_str('edt_type') . '<select name="type" class="form-select">' . $typeopts . '</select></label>'
+                    . $lieufields($editing)
+                    . '<button class="btn btn-primary">' . theme_urdfs_str('edt_save') . '</button>'
+                    . '<a class="btn btn-outline-secondary" href="' . $PAGE->url->out() . '#urdfs-edt-plan">' . get_string('cancel')
+                    . '</a></form></div>';
+            }
             $rows = [];
             foreach (emploi::creneaux($courseid) as $cr) {
                 $rows[] = [userdate($cr->timestart, get_string('strftimedaydate')),
                     userdate($cr->timestart, '%H:%M') . ' – ' . userdate($cr->timestart + $cr->duree * MINSECS, '%H:%M'),
                     $h($cr->duree / 60), s($cr->type), s($affs[$cr->userid]->nom ?? fullname(core_user::get_user($cr->userid))),
-                    '<form method="post" onsubmit="return confirm(this.dataset.c)" data-c="'
+                    '<span class="urdfs-edt-lieutxt is-' . s($cr->mode) . '">' . s(emploi::lieu_texte($cr)) . '</span>',
+                    '<div class="urdfs-edt-actions"><a class="btn btn-sm btn-link" href="'
+                        . (new moodle_url($PAGE->url, ['edit' => $cr->id], 'urdfs-edt-edit'))->out() . '">'
+                        . theme_urdfs_str('edt_modifier') . '</a>'
+                        . '<form method="post" onsubmit="return confirm(this.dataset.c)" data-c="'
                         . s(theme_urdfs_str('edt_confirmsupprimer')) . '">'
                         . $hidden($sess + ['action' => 'supprimer', 'creneauid' => $cr->id])
-                        . '<button class="btn btn-sm btn-link text-danger">' . get_string('delete') . '</button></form>'];
+                        . '<button class="btn btn-sm btn-link text-danger">' . get_string('delete') . '</button></form></div>'];
             }
-            $out .= '<section class="urdfs-edt-card"><h3>' . theme_urdfs_str('edt_creneaux') . '</h3>' . $plan
+            $diff = emploi::diffusion($courseid);
+            $diffnote = '<p class="urdfs-edt-diff"><i class="fa-solid fa-' . ($diff ? 'envelope-circle-check' : 'envelope') . '" aria-hidden="true"></i> '
+                . ($diff ? theme_urdfs_str('edt_diff_on', s($diff)) : theme_urdfs_str('edt_diff_off')) . '</p>';
+            $out .= '<section class="urdfs-edt-card"><h3>' . theme_urdfs_str('edt_creneaux') . '</h3>' . $diffnote . $editform . $plan
                 . ($rows ? $table([theme_urdfs_str('hours_date'), theme_urdfs_str('edt_horaire'), theme_urdfs_str('edt_duree'),
-                    theme_urdfs_str('edt_type'), theme_urdfs_str('hours_teacher'), ''], $rows)
+                    theme_urdfs_str('edt_type'), theme_urdfs_str('hours_teacher'), theme_urdfs_str('edt_lieu'), ''], $rows)
                     : '<p class="urdfs-stu-muted">' . theme_urdfs_str('edt_nocreneau') . '</p>')
                 . '</section>';
         }
@@ -263,6 +377,23 @@ if ($planner) {
         $out .= '<div class="urdfs-cls-empty"><i class="fa-solid fa-calendar-week" aria-hidden="true"></i><p>'
             . theme_urdfs_str('edt_intro') . '</p></div>';
     }
+
+    // Lieu d'un créneau : salle obligatoire sauf en ligne ; lien de visio en ligne et hybride.
+    $PAGE->requires->js_init_code(<<<'JS'
+document.querySelectorAll('[data-urdfs-lieu]').forEach(function (box) {
+    var mode = box.querySelector('[name=mode]'), visio = box.querySelector('[name=visio]');
+    var salle = box.querySelector('[data-lieu-salle]'), v = box.querySelector('[data-lieu-visio]'), u = box.querySelector('[data-lieu-url]');
+    function sync() {
+        salle.querySelector('select').required = mode.value !== 'enligne';
+        v.hidden = mode.value === 'presentiel';
+        u.hidden = v.hidden || visio.value !== 'url';
+        u.querySelector('input').required = !u.hidden;
+    }
+    mode.addEventListener('change', sync);
+    visio.addEventListener('change', sync);
+    sync();
+});
+JS);
 
     // Filtre du choix de cours : masque les options qui ne correspondent pas.
     $PAGE->requires->js_init_code(<<<'JS'
@@ -398,22 +529,15 @@ function theme_urdfs_edt_grille(array $courseids, ?int $userid, int $monday, moo
     } else {
         $where .= ' AND 1 = 0';
     }
-    $rows = $DB->get_records_sql("SELECT cr.id, cr.courseid, cr.userid, cr.timestart, cr.duree, cr.type,
+    $rows = $DB->get_records_sql("SELECT cr.id, cr.courseid, cr.userid, cr.timestart, cr.duree, cr.type, cr.mode, cr.salleid, cr.lien,
                                          c.idnumber, c.fullname, u.firstname, u.lastname
                                     FROM {local_urdfs_creneau} cr
                                     JOIN {course} c ON c.id = cr.courseid
                                     JOIN {user} u ON u.id = cr.userid
                                    WHERE $where ORDER BY cr.timestart, c.idnumber", $params);
 
-    // Couleur : rang du cours dans la liste ; cours hors liste à la suite.
-    $rank = array_flip(array_values($courseids));
-    $color = function (int $cid) use (&$rank): int {
-        if (!isset($rank[$cid])) {
-            $rank[$cid] = count($rank);
-        }
-        return $rank[$cid] % 12;
-    };
-
+    // Couleur : teinte calculée à partir de l'id du cours (classe urdfs-cc,
+    // variable --cid), la même dans l'emploi du temps et dans le calendrier.
     // Jours, plage horaire.
     $days = [];
     for ($i = 0; $i < 7; $i++) {
@@ -429,7 +553,7 @@ function theme_urdfs_edt_grille(array $courseids, ?int $userid, int $monday, moo
         $r->day = $i;
         $r->startmin = $startmin;
         $r->endmin = $startmin + (int) $r->duree;
-        $r->color = $color((int) $r->courseid);
+        $r->color = (int) $r->courseid;
         $days[$i][] = $r;
         $first = min($first, intdiv($startmin, 60));
         $last = max($last, (int) ceil($r->endmin / 60));
@@ -473,8 +597,9 @@ function theme_urdfs_edt_grille(array $courseids, ?int $userid, int $monday, moo
         if (!$planner) {
             return (new moodle_url('/course/view.php', ['id' => $r->courseid]))->out(false);
         }
-        $u = new moodle_url($base, ['courseid' => $r->courseid, 'semaine' => date('Y-m-d', $monday)]);
-        return $u->out(false) . '#urdfs-edt-plan';
+        $u = new moodle_url($base, ['courseid' => $r->courseid, 'semaine' => date('Y-m-d', $monday + 12 * HOURSECS),
+            'edit' => $r->id]);
+        return $u->out(false) . '#urdfs-edt-edit';
     };
     $weekurl = fn(int $ts) => (new moodle_url($base, ['semaine' => date('Y-m-d', $ts + 12 * HOURSECS)]))->out(false);
     $today = usergetmidnight(time());
@@ -500,7 +625,8 @@ function theme_urdfs_edt_grille(array $courseids, ?int $userid, int $monday, moo
         uasort($legend, fn($x, $y) => strnatcmp($x['code'], $y['code']));
         $html .= '<ul class="urdfs-tt-legend">';
         foreach ($legend as $cid => $l) {
-            $html .= '<li class="is-c' . $l['color'] . ((int) $cid === $current ? ' is-current' : '') . '" title="'
+            $html .= '<li class="urdfs-cc' . ((int) $cid === $current ? ' is-current' : '') . '" style="--cid:' . $l['color']
+                . '" title="'
                 . s($l['code'] . ' — ' . $l['name']) . '"><span class="urdfs-tt-dot"></span><strong>' . s($l['code'])
                 . '</strong><span class="urdfs-tt-lname">' . s($l['name']) . '</span><em>'
                 . emploi::h($l['min'] / 60) . '</em></li>';
@@ -531,15 +657,17 @@ function theme_urdfs_edt_grille(array $courseids, ?int $userid, int $monday, moo
             $height = $r->duree / 60;
             $who = fullname($r);
             $time = $hm($r->startmin) . ' – ' . $hm($r->endmin);
-            $html .= '<a class="urdfs-tt-ev is-c' . $r->color . ($height < 1.25 ? ' is-short' : ($height < 2 ? ' is-mid' : ''))
+            $html .= '<a class="urdfs-tt-ev urdfs-cc' . ($height < 1.25 ? ' is-short' : ($height < 2 ? ' is-mid' : ''))
                 . ((int) $r->courseid === $current ? ' is-current' : '') . '" href="' . $link($r) . '"'
-                . ' style="top:calc(var(--tt-h) * ' . $top . ');height:calc(var(--tt-h) * ' . $height . ' - 3px);'
+                . ' style="--cid:' . $r->color . ';top:calc(var(--tt-h) * ' . $top . ');height:calc(var(--tt-h) * ' . $height . ' - 3px);'
                 . 'left:calc(' . (100 / $r->lanes * $r->lane) . '% + 3px);width:calc(' . (100 / $r->lanes) . '% - 6px)"'
                 . ' title="' . s($time . ' · ' . $r->idnumber . ' — ' . format_string($r->fullname) . ' · ' . $r->type
                     . ' · ' . $who) . '">'
                 . '<span class="urdfs-tt-time">' . $time . '<em>' . s($r->type) . '</em></span>'
                 . '<strong>' . s($r->idnumber) . '</strong>'
                 . '<span class="urdfs-tt-name">' . s(format_string($r->fullname)) . '</span>'
+                . (isset($r->mode) && emploi::lieu_texte($r) !== '' ? '<span class="urdfs-tt-place"><i class="fa-solid fa-' . ($r->mode === 'enligne' ? 'video'
+                    : 'location-dot') . ' me-1" aria-hidden="true"></i>' . s(emploi::lieu_texte($r)) . '</span>' : '')
                 . ($userid ? '' : '<span class="urdfs-tt-who"><i class="fa-regular fa-user" aria-hidden="true"></i>'
                     . s($who) . '</span>')
                 . '</a>';
@@ -557,9 +685,10 @@ function theme_urdfs_edt_grille(array $courseids, ?int $userid, int $monday, moo
         $ts = $monday + $i * DAYSECS + 12 * HOURSECS;
         $html .= '<h4>' . s(userdate($ts, get_string('strftimedaydate'))) . '</h4><ul>';
         foreach ($days[$i] as $r) {
-            $html .= '<li><a class="is-c' . $r->color . '" href="' . $link($r) . '"><span class="urdfs-tt-time">'
+            $html .= '<li><a class="urdfs-cc" style="--cid:' . $r->color . '" href="' . $link($r) . '"><span class="urdfs-tt-time">'
                 . $hm($r->startmin) . ' – ' . $hm($r->endmin) . '<em>' . s($r->type) . '</em></span><strong>'
                 . s($r->idnumber) . ' — ' . s(format_string($r->fullname)) . '</strong>'
+                . (isset($r->mode) && emploi::lieu_texte($r) !== '' ? '<span class="urdfs-tt-place">' . s(emploi::lieu_texte($r)) . '</span>' : '')
                 . ($userid ? '' : '<span class="urdfs-tt-who">' . s(fullname($r)) . '</span>') . '</a></li>';
         }
         $html .= '</ul>';

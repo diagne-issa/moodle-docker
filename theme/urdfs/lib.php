@@ -368,6 +368,7 @@ function theme_urdfs_nav_tree_responsable(): array {
             ['label' => theme_urdfs_str('nav_timetable'), 'icon' => 'calendar-week', 'url' => '/theme/urdfs/emploi.php'],
             ['label' => theme_urdfs_str('nav_transcripts'), 'icon' => 'file-lines', 'url' => '/local/urdfs/releve.php'],
             ['label' => theme_urdfs_str('nav_hoursheets'), 'icon' => 'file-signature', 'url' => '/theme/urdfs/heures.php'],
+            ['label' => theme_urdfs_str('nav_documents_admin'), 'icon' => 'folder-open', 'url' => '/theme/urdfs/documents.php'],
         ]],
 
         ['group' => theme_urdfs_str('nav_organisation'), 'items' => [
@@ -441,6 +442,7 @@ function theme_urdfs_nav_tree_technopedagogue(): array {
             ['label' => theme_urdfs_str('nav_timetable'), 'icon' => 'calendar-week', 'url' => '/theme/urdfs/emploi.php'],
             ['label' => theme_urdfs_str('nav_transcripts'), 'icon' => 'file-lines', 'url' => '/local/urdfs/releve.php'],
             ['label' => theme_urdfs_str('nav_hoursheets'), 'icon' => 'file-signature', 'url' => '/theme/urdfs/heures.php'],
+            ['label' => theme_urdfs_str('nav_documents_admin'), 'icon' => 'folder-open', 'url' => '/theme/urdfs/documents.php'],
             ['label' => theme_urdfs_str('nav_reports'), 'icon' => 'chart-column',
              'url' => '/report/log/index.php', 'children' => [
                 ['label' => theme_urdfs_str('nav_logs'), 'url' => '/report/log/index.php'],
@@ -489,6 +491,7 @@ function theme_urdfs_nav_tree(): array {
             ['label' => theme_urdfs_str('nav_timetable'), 'icon' => 'calendar-week', 'url' => '/theme/urdfs/emploi.php'],
             ['label' => theme_urdfs_str('nav_transcripts'), 'icon' => 'file-lines', 'url' => '/local/urdfs/releve.php'],
             ['label' => theme_urdfs_str('nav_hoursheets'), 'icon' => 'file-signature', 'url' => '/theme/urdfs/heures.php'],
+            ['label' => theme_urdfs_str('nav_documents_admin'), 'icon' => 'folder-open', 'url' => '/theme/urdfs/documents.php'],
             ['label' => theme_urdfs_str('nav_reports'), 'icon' => 'chart-column',
              'url' => '/report/log/index.php', 'children' => [
                 ['label' => theme_urdfs_str('nav_logs'), 'url' => '/report/log/index.php'],
@@ -559,7 +562,8 @@ function theme_urdfs_nav_tree_teacher(): array {
     // des séances saisies) et reconnaissance (attestations, badges).
     $suivi = array_merge(
         $o('cahier'),
-        [['label' => theme_urdfs_str('nav_hoursheet'), 'icon' => 'file-signature', 'url' => '/theme/urdfs/heures.php']],
+        [['label' => theme_urdfs_str('nav_hoursheet'), 'icon' => 'file-signature', 'url' => '/theme/urdfs/heures.php'],
+         ['label' => theme_urdfs_str('nav_documents'), 'icon' => 'folder-open', 'url' => '/theme/urdfs/documents.php']],
         $o('attestations'),
         $o('badges'));
     $tree[] = ['group' => theme_urdfs_str('nav_monitoring'), 'items' => $suivi];
@@ -815,6 +819,7 @@ function theme_urdfs_nav_tree_student(): array {
             ['label' => theme_urdfs_str('nav_calendar'), 'icon' => 'calendar-days', 'url' => '/calendar/view.php?view=month'],
             ['label' => theme_urdfs_str('nav_mygrades'), 'icon' => 'chart-line', 'url' => '/grade/report/overview/index.php'],
             ['label' => theme_urdfs_str('nav_transcript'), 'icon' => 'file-lines', 'url' => '/local/urdfs/releve.php'],
+            ['label' => theme_urdfs_str('nav_documents'), 'icon' => 'folder-open', 'url' => '/theme/urdfs/documents.php'],
             ['label' => theme_urdfs_str('nav_mybadges'), 'icon' => 'award', 'url' => '/badges/mybadges.php'],
         ]],
         ['group' => theme_urdfs_str('nav_communication'), 'items' => [
@@ -889,4 +894,48 @@ function theme_urdfs_cahier_consult_item(?array $catids = null): array {
         return [];
     }
     return theme_urdfs_cahier_item($courses);
+}
+
+
+/**
+ * Carte « Ajouter à Google Agenda » : lien iCal personnel de Moodle (événements
+ * des cours de l'utilisateur·rice, un an avant et après), ouvert dans Google
+ * Agenda, avec les étapes et un bouton de copie. Vide si l'export est désactivé.
+ */
+function theme_urdfs_gcal_card(): string {
+    global $CFG, $USER, $PAGE;
+    if (empty($CFG->enablecalendarexport) || !isloggedin() || isguestuser()) {
+        return '';
+    }
+    require_once($CFG->dirroot . '/calendar/lib.php');
+    $ical = (new moodle_url('/calendar/export_execute.php', ['userid' => $USER->id,
+        'authtoken' => calendar_get_export_token($USER), 'preset_what' => 'courses',
+        'preset_time' => 'recentupcoming']))->out(false);
+    $webcal = preg_replace('#^https?://#', 'webcal://', $ical);
+    $google = 'https://calendar.google.com/calendar/r?cid=' . rawurlencode($webcal);
+    $steps = '';
+    foreach ([1, 2, 3] as $i) {
+        $steps .= '<li>' . theme_urdfs_str('edt_gcal_step' . $i) . '</li>';
+    }
+    $PAGE->requires->js_amd_inline("document.addEventListener('click', function(e) {
+        var b = e.target.closest('[data-urdfs-copy]');
+        if (!b || !navigator.clipboard) { return; }
+        navigator.clipboard.writeText(b.dataset.urdfsCopy).then(function() {
+            b.querySelector('span').textContent = b.dataset.done;
+        });
+    });");
+    return '<details class="urdfs-edt-gcal"><summary>'
+        . '<span class="urdfs-edt-gcal-ico" aria-hidden="true"><i class="fa-brands fa-google"></i></span>'
+        . '<span class="urdfs-edt-gcal-txt"><strong>' . theme_urdfs_str('edt_gcal_title') . '</strong>'
+        . '<small>' . theme_urdfs_str('edt_gcal_sub') . '</small></span>'
+        . '<i class="fa-solid fa-chevron-down urdfs-edt-gcal-chev" aria-hidden="true"></i></summary>'
+        . '<div class="urdfs-edt-gcal-body"><ol>' . $steps . '</ol>'
+        . '<div class="urdfs-edt-gcal-actions">'
+        . '<a class="btn btn-primary" href="' . s($google) . '" target="_blank" rel="noopener">'
+        . '<i class="fa-solid fa-calendar-plus me-2" aria-hidden="true"></i>' . theme_urdfs_str('edt_gcal_open') . '</a>'
+        . '<button type="button" class="btn btn-outline-secondary" data-urdfs-copy="' . s($ical) . '"'
+        . ' data-done="' . s(theme_urdfs_str('edt_gcal_copied')) . '">'
+        . '<i class="fa-regular fa-copy me-2" aria-hidden="true"></i><span>' . theme_urdfs_str('edt_gcal_copy') . '</span></button>'
+        . '</div><p class="urdfs-edt-gcal-note"><i class="fa-solid fa-lock me-1" aria-hidden="true"></i>'
+        . theme_urdfs_str('edt_gcal_note') . '</p></div></details>';
 }

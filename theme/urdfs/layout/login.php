@@ -16,6 +16,19 @@ defined('MOODLE_INTERNAL') || die();
 
 require_once(__DIR__ . '/../lib.php');
 
+// Après connexion, on arrive sur son tableau de bord. Moodle renvoie à la page
+// d'où l'on vient (referer) : depuis la vitrine (« /?redirect=0 » du logo,
+// « /?lang=en »…), on restait sur l'accueil public. Ces adresses de l'accueil
+// sont oubliées : Moodle suit alors la page d'accueil par défaut (tableau de bord).
+global $SESSION;
+if (!empty($SESSION->wantsurl)) {
+    $path = (string) parse_url($SESSION->wantsurl, PHP_URL_PATH);
+    $root = rtrim((string) parse_url($CFG->wwwroot, PHP_URL_PATH), '/');
+    if (in_array($path, [$root, $root . '/', $root . '/index.php'], true)) {
+        unset($SESSION->wantsurl);
+    }
+}
+
 $assets = $CFG->wwwroot . '/theme/urdfs/login/';
 $rev = (int) theme_get_revision();
 $styles = '';

@@ -2276,4 +2276,119 @@ JS
                 '<div class="urdfs-vt-chips">' . $chips . '</div>', $icon)
             . $body . $note . $this->urdfs_cta_band() . '</div>';
     }
+
+
+    /**
+     * Calendrier : carte « Ajouter à Google Agenda » au-dessus du calendrier,
+     * pour tous les comptes (les étudiant·es n'ont pas la page Emploi du temps).
+     */
+    public function main_content() {
+        $html = parent::main_content();
+        if ($this->page->pagetype === 'calendar-view') {
+            $html = '<div class="urdfs-cal-gcal">' . theme_urdfs_gcal_card() . '</div>' . $html;
+        }
+        return $html;
+    }
+
+    // =============================================================
+    // ASSISTANT IA : suggestions personnalisées pour les étudiant(e)s
+    // =============================================================
+
+    /**
+     * Ajoute, pour les étudiant(e)s, les suggestions de l'assistant IA :
+     * données (JSON) lues par le script qui les affiche quand la discussion
+     * est vide. Un clic envoie la question à l'assistant.
+     */
+    public function standard_end_of_body_html() {
+        $html = parent::standard_end_of_body_html();
+        if (!during_initial_install() && $this->get_urdfs_role_class() === 'urdfs-role-student'
+                && get_config('block_ai_chat', 'version') !== false) {
+            try {
+                $html .= $this->urdfs_ai_suggestions();
+            } catch (\Throwable $e) {
+                debugging('Suggestions IA : ' . $e->getMessage(), DEBUG_DEVELOPER);
+            }
+        }
+        return $html;
+    }
+
+    /** Suggestions calculées à partir des cours, notes, échéances et séances de l'étudiant(e). */
+    protected function urdfs_ai_suggestions(): string {
+        global $USER, $COURSE, $DB, $CFG;
+        $now = time();
+        $s = [];
+        $add = function (string $icon, string $key, $a, bool $send = true) use (&$s) {
+            $s[] = ['icon' => $icon, 'label' => theme_urdfs_str("ai_sugg_{$key}_l", $a),
+                    'prompt' => theme_urdfs_str("ai_sugg_{$key}_p", $a), 'send' => $send];
+        };
+        $courses = enrol_get_my_courses(['id', 'fullname', 'idnumber']);
+
+        // 1. Dans un cours : le résumer, se tester.
+        if ($COURSE && $COURSE->id != SITEID && isset($courses[$COURSE->id])) {
+            $name = format_string($COURSE->fullname);
+            $add('book-open', 'coursesum', $name);
+            $add('list-check', 'coursequiz', $name);
+        }
+
+        // 2. Prochaine échéance : devoir ou quiz à venir (14 jours).
+        if ($courses) {
+            [$in, $p] = $DB->get_in_or_equal(array_keys($courses), SQL_PARAMS_NAMED);
+            $p += ['now' => $now, 'end' => $now + 14 * DAYSECS];
+            $due = array_merge(
+                array_values($DB->get_records_sql("SELECT id, name, course, duedate AS t FROM {assign}
+                    WHERE course $in AND duedate > :now AND duedate < :end ORDER BY duedate", $p, 0, 1)),
+                array_values($DB->get_records_sql("SELECT id, name, course, timeclose AS t FROM {quiz}
+                    WHERE course $in AND timeclose > :now AND timeclose < :end ORDER BY timeclose", $p, 0, 1)));
+            usort($due, fn($x, $y) => $x->t <=> $y->t);
+            if ($d = reset($due)) {
+                $add('calendar-check', 'due', (object) ['nom' => format_string($d->name),
+                    'cours' => format_string($courses[$d->course]->fullname),
+                    'date' => userdate($d->t, get_string('strftimedaydatetime', 'langconfig'))]);
+            }
+
+            // 3. Prochaine séance de l'emploi du temps.
+            [$in2, $p2] = $DB->get_in_or_equal(array_keys($courses), SQL_PARAMS_NAMED, 'c');
+            $next = $DB->get_records_sql("SELECT * FROM {local_urdfs_creneau} WHERE courseid $in2 AND timestart > :now
+                                          ORDER BY timestart", $p2 + ['now' => $now], 0, 1);
+            if ($n = reset($next)) {
+                $add('chalkboard-user', 'next', (object) ['cours' => format_string($courses[$n->courseid]->fullname),
+                    'type' => $n->type, 'date' => userdate($n->timestart, get_string('strftimedaydatetime', 'langconfig'))]);
+            }
+        }
+
+        // 4. Notes : le cours le plus faible (< 10) et la moyenne du semestre.
+        $moyenne = null;
+        if (class_exists('\local_urdfs\releve')) {
+            $weak = null;
+            foreach (\local_urdfs\releve::etudiant((int) $USER->id) as $sem) {
+                if ($moyenne === null && $sem['moyenne'] !== null) {
+                    $moyenne = (object) ['moy' => format_float($sem['moyenne'], 2), 'sem' => $sem['semestre']];
+                }
+                foreach ($sem['ues'] as $ue) {
+                    foreach ($ue['ecs'] as $ec) {
+                        if ($ec['note'] !== null && $ec['note'] < 10 && (!$weak || $ec['note'] < $weak['note'])) {
+                            $weak = $ec;
+                        }
+                    }
+                }
+            }
+            if ($weak) {
+                $add('arrow-trend-up', 'weak', (object) ['cours' => $weak['nom'], 'note' => format_float($weak['note'], 2),
+                    'code' => $weak['code']]);
+            }
+        }
+        if ($moyenne) {
+            $add('calculator', 'avg', $moyenne);
+        }
+
+        // 5. Toujours utiles.
+        $add('calendar-week', 'plan', implode(', ', array_slice(array_map(fn($c) => format_string($c->fullname), $courses), 0, 6)));
+        $add('pen-to-square', 'write', null, false);
+
+        $data = ['title' => theme_urdfs_str('ai_sugg_title'), 'items' => array_slice($s, 0, 5)];
+        return '<script type="application/json" id="urdfs-ai-suggest">'
+            . json_encode($data, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) . '</script>'
+            . '<script src="' . $CFG->wwwroot . '/theme/urdfs/javascript/ai_suggest.js?v=' . (int) theme_get_revision() . '" defer></script>';
+    }
+
 }

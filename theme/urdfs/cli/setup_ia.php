@@ -269,4 +269,44 @@ if (get_config('block_ai_chat', 'version') !== false) {
     }
 }
 
+echo "\n# Traduction française de l’assistant IA (moodledata/lang/fr_local)\n";
+// Le bloc AI Chat et une partie d’AI Manager n’ont pas de traduction française
+// officielle : nos fichiers (theme/urdfs/lang-local/fr_local) sont copiés dans
+// le paquet local, prioritaire sur le paquet « fr ».
+$srcdir = __DIR__ . '/../lang-local/fr_local';
+$dstdir = $CFG->dataroot . '/lang/fr_local';
+$copied = 0;
+foreach (glob($srcdir . '/*.php') as $file) {
+    $dst = $dstdir . '/' . basename($file);
+    if (!is_file($dst) || file_get_contents($dst) !== file_get_contents($file)) {
+        $copied++;
+        echo "  " . basename($file) . "\n";
+        if ($apply) {
+            check_dir_exists($dstdir);
+            copy($file, $dst);
+        }
+    }
+}
+if ($apply && $copied) {
+    get_string_manager()->reset_caches();
+}
+
+echo "\n# Assistant IA utilisable partout pour tous les comptes\n";
+// Les nouveaux comptes reçoivent cette portée (local_urdfs\\observer::ia_partout) ;
+// les comptes déjà là (migration, import) restaient « cours seulement » : le bouton
+// flottant, rattaché au site, leur était alors masqué (étudiant·es surtout).
+if (class_exists('\\local_urdfs\\observer') && class_exists('\\local_ai_manager\\local\\userinfo')) {
+    $n = 0;
+    foreach ($DB->get_fieldset_select('user', 'id', 'deleted = 0 AND suspended = 0 AND id > 2') as $uid) {
+        $info = new \local_ai_manager\local\userinfo((int) $uid);
+        if (!$info->record_exists() || $info->get_scope() !== \local_ai_manager\local\userinfo::SCOPE_EVERYWHERE) {
+            $n++;
+            if ($apply) {
+                \local_urdfs\observer::set_ia_partout((int) $uid);
+            }
+        }
+    }
+    echo "  $n compte(s) " . ($apply ? "passé(s)" : "à passer") . " en portée « partout »\n";
+}
+
 echo $apply ? "\nTerminé.\n" : "\nSimulation terminée. Relancez avec --apply.\n";
