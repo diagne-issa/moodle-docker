@@ -658,6 +658,7 @@ JS
         $logo = $this->get_compact_logo_url(200, 44);
         if (!empty($logo)) {
             $html  = '<aside class="urdfs-sidebar" id="urdfs-sidebar" aria-label="Navigation URDFS">';
+            $html .= '<div class="urdfs-sb-head">';
             $html .= '<a href="' . $CFG->wwwroot . '/my/" class="urdfs-brand urdfs-brand--img">';
             $html .= '<img src="' . $logo . '" alt="URDFS">';
             $html .= '</a>';
@@ -671,12 +672,20 @@ JS
                 . '<circle r="12" stroke-width="5" pathLength="100" stroke-dasharray="75 25"/>'
                 . '</g></svg></span>';
             $html  = '<aside class="urdfs-sidebar" id="urdfs-sidebar" aria-label="Navigation URDFS">';
+            $html .= '<div class="urdfs-sb-head">';
             $html .= '<a href="' . $CFG->wwwroot . '/my/" class="urdfs-brand">' . $mark;
             $html .= '<span class="urdfs-brand-text"><span class="urdfs-brand-name">Université Rose Dieng</span>';
             $html .= '<span class="urdfs-brand-sub">' . theme_urdfs_str('space_admin') . '</span></span></a>';
         }
+        // Bouton de repli, à côté du logo.
+        $collapse = s(theme_urdfs_str('collapsemenu'));
+        $html .= '<button type="button" class="urdfs-collapse" id="urdfs-collapse" aria-label="' . $collapse
+               . '" title="' . $collapse . '">'
+               . '<svg class="urdfs-collapse-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
+               . '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg></button>';
+        $html .= '</div>';
         // Recherche : filtre les entrées du menu (JS dans le layout).
-        $html .= '<div class="urdfs-navsearch"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>'
+        $html .= '<div class="urdfs-navsearch">' . lucide::svg('search', 'urdfs-navsearch-ico')
                . '<input type="search" id="urdfs-nav-search" placeholder="' . s(theme_urdfs_str('searchmenu')) . '" '
                . 'aria-label="' . s(theme_urdfs_str('searchmenu_aria')) . '" autocomplete="off"></div>';
 
@@ -708,13 +717,13 @@ JS
                     // principale, le CHEVRON déplie/replie la section.
                     $html .= '<div class="urdfs-parent">';
                     $html .= '<a class="urdfs-link urdfs-parent-link" href="' . $itemurl . '">';
-                    $html .= '<i class="fa-solid fa-' . s($item['icon']) . ' urdfs-ico" aria-hidden="true"></i>';
+                    $html .= lucide::svg($item['icon']);
                     $html .= '<span class="urdfs-lbl">' . s($item['label']) . '</span>';
                     $html .= '</a>';
                     $html .= '<button type="button" class="urdfs-toggle urdfs-chevbtn" aria-expanded="'
                            . ($isactive ? 'true' : 'false') . '" aria-label="'
                            . s(theme_urdfs_str('expand', $item['label'])) . '">';
-                    $html .= '<i class="fa-solid fa-chevron-right urdfs-chev" aria-hidden="true"></i>';
+                    $html .= lucide::svg('chevron-right', 'urdfs-chev');
                     $html .= '</button>';
                     $html .= '</div>';
 
@@ -731,7 +740,7 @@ JS
                     // Élément simple : lien direct vers la page.
                     $html .= '<a class="urdfs-link" href="' . $itemurl . '"'
                            . (!empty($item['external']) ? ' target="_blank" rel="noopener"' : '') . '>';
-                    $html .= '<i class="fa-solid fa-' . s($item['icon']) . ' urdfs-ico" aria-hidden="true"></i>';
+                    $html .= lucide::svg($item['icon']);
                     $html .= '<span class="urdfs-lbl">' . s($item['label']) . '</span>';
                     $html .= '</a>';
                 }
@@ -742,14 +751,6 @@ JS
         }
 
         $html .= '</nav>';
-
-        // Pied : bouton de repli.
-        $html .= '<div class="urdfs-sb-foot">';
-        $collapse = s(theme_urdfs_str('collapsemenu'));
-        $html .= '<button type="button" class="urdfs-collapse" id="urdfs-collapse" aria-label="' . $collapse . '">';
-        $html .= '<i class="fa-solid fa-angles-left" aria-hidden="true"></i>';
-        $html .= '<span class="urdfs-foot-text">' . $collapse . '</span></button>';
-        $html .= '</div>';
 
         $html .= '</aside>';
         $html .= '<div class="urdfs-scrim" id="urdfs-scrim"></div>';

@@ -10338,3 +10338,168 @@ body.path-theme-urdfs:not(.urdfs-vitrine) #page-header, body.path-local-urdfs:no
     > .w-100, .d-flex { border: 0 !important; }
 }
 .urdfs-welcome .urdfs-welcome-inner { padding-bottom: 0 !important; }
+
+// =============================================================
+// BARRE LATÉRALE BLEUE (essai) - bouton de repli à côté du logo
+// =============================================================
+.urdfs-sidebar { background: $urdfs-brand !important; border-right: 0 !important; }
+// En-tête blanc : le logo de l'université reste lisible, aligné sur la barre du haut.
+.urdfs-sb-head {
+    display: flex; align-items: center; flex-shrink: 0; height: $urdfs-navbar-h;
+    background: #fff; border-bottom: 1px solid $urdfs-border; padding-right: .5rem;
+    .urdfs-brand { flex: 1 1 auto; min-width: 0; border-bottom: 0 !important; height: 100%; padding-right: .25rem; }
+    .urdfs-brand--img img { max-width: 160px; }
+    .urdfs-collapse {
+        flex: 0 0 auto; width: 34px; height: 34px; padding: 0; justify-content: center;
+        color: $urdfs-brand; background: transparent; border-radius: .375rem;
+        &:hover { background: $urdfs-accent; color: $urdfs-brand; }
+    }
+}
+.urdfs-collapsed .urdfs-sb-head {
+    padding: 0; justify-content: center;
+    .urdfs-brand { display: none !important; }
+    .urdfs-collapse i { transform: rotate(180deg); }
+}
+.urdfs-sb-foot { display: none !important; }
+
+// Recherche du menu sur fond bleu.
+.urdfs-sidebar .urdfs-navsearch {
+    input { background: rgba(#fff, .1) !important; border-color: rgba(#fff, .18) !important; color: #fff !important;
+        &::placeholder { color: rgba(#fff, .6) !important; }
+        &:focus { background: rgba(#fff, .16) !important; border-color: rgba(#fff, .45) !important; box-shadow: none !important; } }
+    i { color: rgba(#fff, .65) !important; }
+}
+// Entrées du menu.
+.urdfs-sidebar {
+    .urdfs-group-label { color: rgba(#fff, .55) !important; }
+    .urdfs-link, .urdfs-parent-link, .urdfs-chevbtn, .urdfs-sublink { color: rgba(#fff, .88) !important; background: transparent !important; }
+    .urdfs-ico, .urdfs-chev { color: rgba(#fff, .75) !important; }
+    .urdfs-link:hover, .urdfs-sublink:hover, .urdfs-chevbtn:hover { background: rgba(#fff, .08) !important; color: #fff !important; }
+    .urdfs-item.active > .urdfs-link, .urdfs-item.active > .urdfs-parent > .urdfs-link {
+        background: rgba(#fff, .14) !important; color: #fff !important; font-weight: 600;
+        .urdfs-ico { color: #fff !important; }
+    }
+    .urdfs-item.active > .urdfs-link::before, .urdfs-item.active > .urdfs-parent > .urdfs-link::before { background: $urdfs-success !important; }
+    .urdfs-sublink.current { color: #fff !important; font-weight: 600; background: rgba(#fff, .1) !important; }
+    .urdfs-subnav-inner { border-left-color: rgba(#fff, .2) !important; }
+    .urdfs-nav { scrollbar-color: rgba(#fff, .25) transparent; }
+}
+.urdfs-collapsed .urdfs-sidebar .urdfs-group-label::after { color: rgba(#fff, .45); }
+html.urdfs-dark .urdfs-sidebar { background: #0f2350 !important; }
+// En-tête de la barre latérale en bleu, logo en blanc, icône « panneau latéral ».
+.urdfs-sb-head {
+    background: $urdfs-brand !important; border-bottom: 1px solid rgba(#fff, .12) !important;
+    .urdfs-brand--img img { filter: brightness(0) invert(1); }
+    .urdfs-brand-name, .urdfs-brand-sub { color: #fff !important; }
+    .urdfs-collapse { color: #fff !important;
+        &:hover { background: rgba(#fff, .12) !important; color: #fff !important; } }
+}
+.urdfs-collapse-ico { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.urdfs-collapsed .urdfs-sb-head .urdfs-collapse i { transform: none; }
+
+// =============================================================
+// EN-TÊTES DES PAGES MOODLE (cours, administration, compétences…)
+// Même bandeau bleu que les tableaux de bord ; fil d'Ariane compact sur
+// une ligne ; onglets regroupés dans une barre blanche ; titres internes
+// ramenés à une taille raisonnable.
+// =============================================================
+#page-wrapper.urdfs-has-sidebar #page-header {
+    background: $urdfs-brand; border-bottom: 4px solid $urdfs-success; border-radius: .5rem;
+    padding: 1.1rem 1.6rem 1.25rem !important; margin: 0 0 1rem !important; max-width: none !important;
+    > div, .w-100, .d-flex, .page-context-header, .page-header-headings { border: 0 !important; padding: 0 !important; margin: 0 !important; }
+    h1, .h1, .h2 { color: #fff !important; font-size: clamp(1.3rem, 2.2vw, 1.7rem) !important; font-weight: 700; margin: 0 !important; line-height: 1.25; }
+    // Fil d'Ariane : une ligne, texte clair, les éléments du milieu se resserrent.
+    #page-navbar, nav[aria-label] { margin: 0 0 .5rem !important; }
+    .breadcrumb {
+        flex-wrap: nowrap !important; overflow: hidden; white-space: nowrap; margin: 0 !important; padding: 0 !important;
+        background: transparent !important; font-size: .82rem;
+        .breadcrumb-item { min-width: 0; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; color: rgba(#fff, .75) !important; }
+        .breadcrumb-item:last-child { flex-shrink: 0; color: #fff !important; }
+        .breadcrumb-item + .breadcrumb-item::before { color: rgba(#fff, .45) !important; }
+        a { color: rgba(#fff, .8) !important; &:hover { color: #fff !important; } }
+    }
+    .page-header-image img, .page-context-header .avatar { border-radius: .375rem; }
+    .header-actions-container .btn, .singlebutton .btn { background: transparent !important; color: #fff !important; border: 1px solid rgba(#fff, .55) !important; }
+    .header-actions-container .btn:hover, .singlebutton .btn:hover { background: rgba(#fff, .12) !important; }
+}
+#page-my-index #page-header { background: none; border: 0; padding: 0 !important; }
+
+// Onglets secondaires : barre blanche compacte sous le bandeau.
+#page-wrapper.urdfs-has-sidebar .secondary-navigation {
+    background: #fff; border: 1px solid $urdfs-border; border-radius: .5rem; margin: 0 0 1.25rem !important; padding: 0 .5rem;
+    .navigation { border: 0 !important; }
+    .nav-tabs { border: 0 !important; gap: .25rem; flex-wrap: wrap; }
+    .nav-link { padding: .7rem .9rem !important; font-size: .9rem; font-weight: 500; color: $urdfs-muted-fg !important; border: 0 !important;
+        border-bottom: 3px solid transparent !important; background: transparent !important; border-radius: 0 !important;
+        &:hover { color: $urdfs-brand !important; }
+        &.active { color: $urdfs-brand !important; font-weight: 600; border-bottom-color: $urdfs-success !important; } }
+}
+
+// Titres internes à la page (ex. « Référentiels de compétences » puis « Ajouter… »).
+#page-wrapper.urdfs-has-sidebar #region-main {
+    > div > h2:first-child, h2.main, > div > h2 { font-size: 1.35rem; font-weight: 700; margin-bottom: .35rem; }
+    > div > h3, h3.main { font-size: 1.05rem; font-weight: 600; color: $urdfs-muted-fg; margin-bottom: 1rem; }
+}
+#page-wrapper.urdfs-has-sidebar .secondary-navigation {
+    background: #fff !important;
+    .navigation, nav, .moremenu, .container-fluid, > div { background: transparent !important; padding-left: 0 !important; margin-left: 0 !important; max-width: none !important; }
+    .nav-tabs, .more-nav { justify-content: flex-start !important; padding-left: 0 !important; margin: 0 !important; }
+}
+#page-wrapper.urdfs-has-sidebar #region-main table thead th { text-transform: none !important; letter-spacing: 0 !important; }
+#page-wrapper.urdfs-has-sidebar .secondary-navigation *:not(.dropdown-menu):not(.dropdown-menu *) { background-color: transparent !important; }
+
+// =============================================================
+// BARRE LATÉRALE ALIGNÉE SUR LE HUB (packages/urdfs-ui/sidebar.css)
+// =============================================================
+.urdfs-sidebar { background: #143876 !important; }
+.urdfs-sb-head {
+    background: transparent !important; border-bottom: 1px solid rgba(#fff, .08) !important;
+    gap: 8px; padding: 0 12px 0 16px !important;
+    // Logo couleur sur son cartouche blanc.
+    .urdfs-brand {
+        flex: 0 1 auto !important; height: 48px !important; padding: 6px 10px !important;
+        background: #fff; border-radius: .375rem; justify-content: center;
+    }
+    .urdfs-brand--img img { filter: none !important; max-width: 148px !important; max-height: 36px; height: auto !important; }
+    .urdfs-collapse {
+        width: 36px !important; height: 36px !important; margin-left: auto; border-radius: .375rem !important;
+        border: 1px solid rgba(#fff, .22) !important; background: rgba(#fff, .08) !important; color: rgba(#fff, .85) !important;
+        &:hover { background: rgba(#fff, .15) !important; color: #fff !important; }
+    }
+}
+// Réduite : cartouche carré (le « C » du logo) et bouton empilés.
+.urdfs-collapsed .urdfs-sb-head {
+    height: auto !important; flex-direction: column; gap: 8px; padding: 12px 0 !important; justify-content: center;
+    .urdfs-brand { display: flex !important; width: 44px; height: 44px !important; padding: 4px !important; overflow: hidden; }
+    .urdfs-brand--img img { max-width: none !important; width: auto; height: 36px !important; max-height: none;
+        object-fit: cover; object-position: left center; width: 34px !important; }
+    .urdfs-collapse { margin-left: 0; }
+}
+// Menu : titres de groupe en capitales discrètes, éléments arrondis.
+.urdfs-sidebar {
+    .urdfs-group-label { color: rgba(#fff, .6) !important; font-size: 11px !important; font-weight: 600 !important;
+        letter-spacing: .06em !important; text-transform: uppercase !important; padding: 0 12px 6px !important; }
+    .urdfs-link { border-radius: .375rem !important; color: rgba(#fff, .8) !important; }
+    .urdfs-item.active > .urdfs-link, .urdfs-item.active > .urdfs-parent > .urdfs-link {
+        background: rgba(#fff, .12) !important; color: #fff !important; }
+    .urdfs-item.active > .urdfs-link::before, .urdfs-item.active > .urdfs-parent > .urdfs-link::before { display: none !important; }
+    .urdfs-subnav-inner { border-left: 1px solid rgba(#fff, .15) !important; }
+}
+
+// --- Fil d'Ariane : on ne garde que les 3 derniers niveaux, jamais coupés au milieu d'un mot.
+#page-wrapper.urdfs-has-sidebar #page-header .breadcrumb {
+    flex-wrap: wrap !important; white-space: normal !important; overflow: visible !important; row-gap: .15rem;
+    .breadcrumb-item { white-space: nowrap !important; overflow: hidden; text-overflow: ellipsis; max-width: 34ch;
+        min-width: auto !important; flex: 0 0 auto !important; }
+    .breadcrumb-item:not(:nth-last-child(-n+3)) { display: none !important; }
+    .breadcrumb-item:nth-last-child(3)::before { display: none !important; }
+}
+// Icônes Lucide (au trait, comme le Hub).
+.urdfs-lucide { width: 18px; height: 18px; flex: 0 0 18px; display: inline-block; vertical-align: middle; }
+.urdfs-sidebar .urdfs-ico.urdfs-lucide { width: 19px; height: 19px; flex-basis: 19px; }
+.urdfs-chev.urdfs-lucide { width: 15px; height: 15px; flex-basis: 15px; transition: transform .2s ease; }
+.urdfs-item.open .urdfs-chev.urdfs-lucide { transform: rotate(90deg); }
+.urdfs-navsearch .urdfs-navsearch-ico { position: absolute; left: 1.15rem; top: calc(50% + .25rem); transform: translateY(-50%);
+    width: 16px; height: 16px; color: rgba(#fff, .65); pointer-events: none; }
+.urdfs-collapsed .urdfs-sidebar .urdfs-group-label { font-size: 0 !important; padding: 0 0 .35rem !important; text-align: center; }
+.urdfs-collapsed .urdfs-sidebar .urdfs-ico.urdfs-lucide { flex: 0 0 19px; }
