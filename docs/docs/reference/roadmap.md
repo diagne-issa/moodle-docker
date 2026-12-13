@@ -66,6 +66,7 @@ version suivante.
 - [x] Emploi du temps relié à Google Agenda (testé en mode test, à mettre en service)
 - [x] Documents : certificat d'inscription, attestation de service fait, cahier de texte
 - [x] Réclamations de notes (périodes ouvertes par le responsable) et réclamations générales
+- [x] Podcasts : épisodes audio par cours, formation ou plateforme, écoute en ligne ou hors connexion
 - [x] Cette documentation
 
 ## Après la version 1

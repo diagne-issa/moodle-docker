@@ -8,6 +8,7 @@ defined('MOODLE_INTERNAL') || die();
 
 $string['pluginname'] = 'URDFS tools';
 $string['messageprovider:reclamation'] = 'Complaints (grades, services)';
+$string['messageprovider:podcast'] = 'New podcast episode';
 $string['messageprovider:rappel_seance'] = 'Reminder before a class session';
 $string['task_rappel_seances'] = 'Reminders before class sessions';
 $string['rappel_delais'] = 'Reminder delays (hours)';

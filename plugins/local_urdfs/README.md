@@ -36,6 +36,15 @@ période ouverte pour une formation, un niveau ou un semestre) et générales (s
 Tables `local_urdfs_reclam_campagne`, `local_urdfs_reclamation` ; pièces jointes servies par
 `local_urdfs_pluginfile()` ; notifications « Réclamations ».
 
+## Podcasts
+
+`classes/podcast.php`, page `/theme/urdfs/podcasts.php` : épisodes audio pour toute la plateforme, une
+formation (catégorie, avec ses sous-catégories) ou un cours. Publication par l'administration et les
+technopédagogues (partout), les responsables pédagogiques (leurs formations) et les enseignants (leurs
+cours) ; brouillons ; notification « Nouvel épisode de podcast » aux inscrits concernés. Tables
+`local_urdfs_podcast`, `local_urdfs_podcast_ecoute` (une ligne par auditeur) ; fichier audio servi par
+`local_urdfs_pluginfile()` avec lecture par plages d'octets (avance rapide) ou téléchargement.
+
 ## Installation
 
 Le dossier est monté dans le conteneur par `docker-compose.yml`

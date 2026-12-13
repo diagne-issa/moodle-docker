@@ -64,5 +64,15 @@ function xmldb_local_urdfs_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026120900, 'local', 'urdfs');
     }
 
+    if ($oldversion < 2026121300) {
+        // Podcasts : épisodes audio et écoutes.
+        foreach (['local_urdfs_podcast', 'local_urdfs_podcast_ecoute'] as $name) {
+            if (!$dbman->table_exists($name)) {
+                $dbman->install_one_table_from_xmldb_file(__DIR__ . '/install.xml', $name);
+            }
+        }
+        upgrade_plugin_savepoint(true, 2026121300, 'local', 'urdfs');
+    }
+
     return true;
 }

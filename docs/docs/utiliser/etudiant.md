@@ -73,6 +73,12 @@ fin.
 - **Mes notes** : toutes les notes, par cours, avec les feedbacks des enseignants
 - Dans un cours, les cases d'achèvement indiquent les activités déjà terminées
 
+## Écouter les podcasts
+
+Menu **Communication → Podcasts** : les épisodes de la plateforme, de sa formation et de ses cours,
+filtrables par thème. La lecture reprend là où on s'était arrêté, la vitesse se règle de 0,75× à 2×,
+et le bouton **Télécharger** garde l'épisode sur le téléphone pour l'écouter sans connexion.
+
 ## Ce que l'étudiant ne voit pas
 
 Aucune entrée d'administration, aucun accès aux cours des autres promotions, aucune page de gestion.

@@ -769,113 +769,160 @@ JS
      * @return string HTML
      */
     public function urdfs_dashboard_hero(): string {
-        global $DB, $USER, $CFG, $PAGE;
+        global $DB, $CFG, $PAGE;
 
-        // Tableau de bord uniquement, pour un administrateur OU un
-        // technopedagogue (c'est lui qui pilote la plateforme au quotidien).
-        // Reserve a l'ADMINISTRATEUR : le technopedagogue a son propre
-        // tableau de pilotage (urdfs_techno_hero).
-        if ($PAGE->pagetype !== 'my-index' || $this->urdfs_is_mycourses_page()
-                || !is_siteadmin()) {
+        // Tableau de bord de l'ADMINISTRATEUR uniquement : le technopédagogue a
+        // son propre tableau de pilotage (urdfs_techno_hero).
+        if ($PAGE->pagetype !== 'my-index' || $this->urdfs_is_mycourses_page() || !is_siteadmin()) {
             return '';
         }
 
         try {
             $now = time();
+            $monthstart = strtotime('first day of this month midnight');
+            $role = fn(string $short) => (int) $DB->get_field('role', 'id', ['shortname' => $short]);
+            $people = fn(int $roleid) => $roleid ? (int) $DB->count_records_sql(
+                'SELECT COUNT(DISTINCT userid) FROM {role_assignments} WHERE roleid = ?', [$roleid]) : 0;
+            $students = $people($role('student'));
+            $teachers = $people($role('editingteacher'));
+            $newstudents = (int) $DB->count_records_sql(
+                'SELECT COUNT(DISTINCT ra.userid) FROM {role_assignments} ra JOIN {user} u ON u.id = ra.userid
+                  WHERE ra.roleid = ? AND u.deleted = 0 AND u.timecreated >= ?', [$role('student'), $monthstart]);
+            $activecourses = $DB->count_records_select('course', 'id > 1 AND visible = 1');
+            $hiddencourses = $DB->count_records_select('course', 'id > 1 AND visible = 0');
+            $online = $DB->count_records_select('user', 'deleted = 0 AND lastaccess > ?', [$now - 300]);
+            $week = $DB->count_records_select('user', 'deleted = 0 AND lastaccess > ?', [$now - 7 * DAYSECS]);
 
-            $studentroleid = $DB->get_field('role', 'id', ['shortname' => 'student']);
-            $teacherroleid = $DB->get_field('role', 'id', ['shortname' => 'editingteacher']);
-
-            $students = $studentroleid
-                ? $DB->count_records_sql(
-                    'SELECT COUNT(DISTINCT userid) FROM {role_assignments} WHERE roleid = ?', [$studentroleid])
-                : 0;
-            $teachers = $teacherroleid
-                ? $DB->count_records_sql(
-                    'SELECT COUNT(DISTINCT userid) FROM {role_assignments} WHERE roleid = ?', [$teacherroleid])
-                : 0;
-
-            $activecourses   = $DB->count_records_select('course', 'id > 1 AND visible = 1');
-            $archivedcourses = $DB->count_records_select('course', 'id > 1 AND visible = 0');
-            $online          = $DB->count_records_select('user', 'deleted = 0 AND lastaccess > ?', [$now - 300]);
-
-            // Inscriptions (créations de comptes) sur les 6 derniers mois.
-            $labels = [];
-            $series = [];
-            $base = strtotime('first day of this month midnight');
+            // Comptes créés sur les 6 derniers mois.
+            $labels = $series = [];
             for ($i = 5; $i >= 0; $i--) {
-                $start = strtotime("-$i month", $base);
-                $end   = strtotime('+1 month', $start);
+                $start = strtotime("-$i month", $monthstart);
                 $labels[] = userdate($start, '%b');
-                $series[] = (int)$DB->count_records_select(
-                    'user', 'deleted = 0 AND timecreated >= ? AND timecreated < ?', [$start, $end]);
+                $series[] = (int) $DB->count_records_select('user', 'deleted = 0 AND timecreated >= ? AND timecreated < ?',
+                    [$start, strtotime('+1 month', $start)]);
             }
+
+            // À traiter.
+            $todo = [];
+            if ($DB->get_manager()->table_exists('local_urdfs_reclamation')) {
+                $todo[] = [theme_urdfs_str('dash_todo_reclam'), '/theme/urdfs/reclamations.php',
+                    $DB->count_records_select('local_urdfs_reclamation', "statut IN ('soumise', 'encours')")];
+            }
+            $todo[] = [theme_urdfs_str('dash_todo_requests'), '/course/pending.php', $DB->count_records('course_request')];
+            $todo[] = [theme_urdfs_str('dash_todo_noteacher'), '/course/management.php', (int) $DB->count_records_sql(
+                "SELECT COUNT(1) FROM {course} c
+                  WHERE c.id > 1 AND c.visible = 1 AND NOT EXISTS (
+                        SELECT 1 FROM {context} x
+                          JOIN {role_assignments} ra ON ra.contextid = x.id
+                          JOIN {role} r ON r.id = ra.roleid AND r.shortname IN ('editingteacher', 'teacher')
+                         WHERE x.contextlevel = :lvl AND x.instanceid = c.id)", ['lvl' => CONTEXT_COURSE])];
+            $vht = (int) $DB->get_field('customfield_field', 'id', ['shortname' => 'urdfs_vht']);
+            if ($vht) {
+                $todo[] = [theme_urdfs_str('dash_todo_novolume'), '/theme/urdfs/emploi.php', (int) $DB->count_records_sql(
+                    "SELECT COUNT(1) FROM {course} c
+                      WHERE c.id > 1 AND NOT EXISTS (SELECT 1 FROM {customfield_data} d
+                                                      WHERE d.fieldid = ? AND d.instanceid = c.id AND d.decvalue > 0)",
+                    [$vht])];
+            }
+            $todo[] = [theme_urdfs_str('dash_todo_neverlogged'), '/admin/user.php', $DB->count_records_select('user',
+                'deleted = 0 AND confirmed = 1 AND lastaccess = 0 AND id > 2')];
+
+            // Séances de la semaine (emploi du temps URDFS).
+            $monday = strtotime('monday this week midnight');
+            $sessions = [];
+            $nsessions = 0;
+            if ($DB->get_manager()->table_exists('local_urdfs_creneau')) {
+                $nsessions = $DB->count_records_select('local_urdfs_creneau', 'timestart >= ? AND timestart < ?',
+                    [$monday, $monday + 7 * DAYSECS]);
+                $sessions = $DB->get_records_sql("SELECT cr.id, cr.timestart, cr.duree, cr.type, cr.mode, c.idnumber, c.fullname,
+                                                         s.nom AS salle
+                                                    FROM {local_urdfs_creneau} cr
+                                                    JOIN {course} c ON c.id = cr.courseid
+                                               LEFT JOIN {local_urdfs_salle} s ON s.id = cr.salleid
+                                                   WHERE cr.timestart >= ? AND cr.timestart < ?
+                                                ORDER BY cr.timestart", [$monday, $monday + 7 * DAYSECS], 0, 6);
+            }
+
+            $newusers = $DB->get_records_select('user', 'deleted = 0 AND id > 2', null, 'timecreated DESC',
+                'id, firstname, lastname, firstnamephonetic, lastnamephonetic, middlename, alternatename, timecreated', 0, 5);
         } catch (\Throwable $e) {
             return '';
         }
 
-        $kpi = function ($value, $label, $icon, $variant) {
-            return '<div class="urdfs-kpi">'
-                . '<div class="urdfs-kpi-icon ' . $variant . '"><i class="fa-solid fa-' . $icon . '"></i></div>'
-                . '<div class="urdfs-kpi-body"><div class="urdfs-kpi-value">' . number_format($value, 0, ',', ' ') . '</div>'
-                . '<div class="urdfs-kpi-label">' . $label . '</div></div></div>';
-        };
+        $n = fn($v) => number_format((int) $v, 0, ',', ' ');
+        $url = fn(string $path) => $CFG->wwwroot . $path;
+        $kpi = fn($value, string $label, string $note = '', string $link = '') =>
+            '<div class="urdfs-kpi"><div class="urdfs-kpi-value">' . $n($value) . '</div>'
+            . '<div class="urdfs-kpi-label">' . $label . '</div>'
+            . ($note !== '' ? '<div class="urdfs-kpi-note">' . ($link !== '' ? '<a href="' . $url($link) . '">' . $note . '</a>' : $note)
+                . '</div>' : '')
+            . '</div>';
+        $panel = fn(string $title, string $body, string $aside = '') =>
+            '<section class="urdfs-panel"><header class="urdfs-panel-head"><h2>' . $title . '</h2>' . $aside . '</header>'
+            . $body . '</section>';
 
-        $qa = function ($url, $label, $icon) use ($CFG) {
-            return '<a class="urdfs-qa" href="' . $CFG->wwwroot . $url . '">'
-                . '<span class="urdfs-qa-ic"><i class="fa-solid fa-' . $icon . '"></i></span>'
-                . '<span class="urdfs-qa-lbl">' . $label . '</span>'
-                . '<i class="fa-solid fa-arrow-right urdfs-qa-arw"></i></a>';
-        };
+        // En-tête : titre, date, actions principales.
+        $h = '<section class="urdfs-dash">';
+        $h .= '<div class="urdfs-dash-head"><div><h1 class="urdfs-dash-title">' . theme_urdfs_str('nav_dashboard') . '</h1>'
+            . '<p class="urdfs-dash-sub">' . theme_urdfs_str('dash_sub_date', userdate($now, get_string('strftimedaydate'))) . '</p></div>'
+            . '<div class="urdfs-dash-actions">'
+            . '<a class="btn btn-primary" href="' . $url('/user/editadvanced.php?id=-1') . '">' . theme_urdfs_str('createuser') . '</a>'
+            . '<a class="btn btn-outline-secondary" href="' . $url('/course/edit.php') . '">' . theme_urdfs_str('nav_createcourse') . '</a>'
+            . '<a class="btn btn-outline-secondary" href="' . $url('/reportbuilder/index.php') . '">' . theme_urdfs_str('nav_reports') . '</a>'
+            . '</div></div>';
 
+        // Chiffres clés.
+        $h .= '<div class="urdfs-kpis">'
+            . $kpi($students, theme_urdfs_str('nav_students'), $newstudents ? theme_urdfs_str('dash_new_month', $newstudents) : '')
+            . $kpi($teachers, theme_urdfs_str('teachers'))
+            . $kpi($activecourses, theme_urdfs_str('activecourses'), $hiddencourses ? theme_urdfs_str('dash_hidden', $n($hiddencourses)) : '')
+            . $kpi($online, theme_urdfs_str('online5'), theme_urdfs_str('dash_week_users', $n($week)), '/report/loglive/index.php')
+            . '</div>';
 
-        $h  = '<section class="urdfs-dash">';
-        $h .= '<div class="urdfs-dash-head"><div>';
-        $h .= '<h1 class="urdfs-dash-title">' . theme_urdfs_str('greet_day') . ', ' . s($USER->firstname) . '</h1>';
-        $h .= '<p class="urdfs-dash-sub">' . theme_urdfs_str('dash_sub') . '</p>';
-        $h .= '</div><span class="urdfs-badge-ok"><span class="urdfs-dot"></span>'
-            . theme_urdfs_str('systemok') . '</span></div>';
-
-        $h .= '<div class="urdfs-kpis">';
-        $h .= $kpi($students, theme_urdfs_str('nav_students'), 'users', 'is-green');
-        $h .= $kpi($teachers, theme_urdfs_str('teachers'), 'graduation-cap', 'is-green');
-        $h .= $kpi($activecourses, theme_urdfs_str('activecourses'), 'book-open', 'is-amber');
-        $h .= $kpi($online, theme_urdfs_str('online5'), 'signal', 'is-green');
-        $h .= '</div>';
-
-        // Graphique en barres CSS pur - aucune dépendance externe (offline OK).
-        $maxv = 1;
-        foreach ($series as $v) { if ($v > $maxv) { $maxv = $v; } }
+        // Inscriptions (6 mois) et à traiter.
+        $max = max(1, max($series));
         $bars = '';
-        $lastidx = count($series) - 1;
         foreach ($series as $i => $v) {
-            $pct = (int) round(($v / $maxv) * 100);
-            $barcls = ($i === $lastidx) ? 'urdfs-bar is-current' : 'urdfs-bar';
-            $bars .= '<div class="urdfs-bar-col">'
-                . '<div class="urdfs-bar-val">' . (int) $v . '</div>'
-                . '<div class="urdfs-bar-track"><div class="' . $barcls . '" style="height:' . $pct . '%"></div></div>'
+            $bars .= '<div class="urdfs-bar-col"><div class="urdfs-bar-val">' . (int) $v . '</div>'
+                . '<div class="urdfs-bar-track"><div class="urdfs-bar' . ($i === count($series) - 1 ? ' is-current' : '') . '" style="height:'
+                . max(2, (int) round($v / $max * 100)) . '%"></div></div>'
                 . '<div class="urdfs-bar-label">' . s($labels[$i]) . '</div></div>';
         }
+        $todolist = '';
+        foreach ($todo as [$label, $path, $count]) {
+            $todolist .= '<li><a href="' . $url($path) . '"><span>' . $label . '</span><span class="urdfs-count'
+                . ($count ? ' is-on' : '') . '">' . $n($count) . '</span></a></li>';
+        }
+        $h .= '<div class="urdfs-dash-grid">'
+            . $panel(theme_urdfs_str('newsignups'), '<div class="urdfs-bars">' . $bars . '</div>',
+                '<span class="urdfs-panel-meta">' . theme_urdfs_str('dash_signups_total', $n(array_sum($series))) . '</span>')
+            . $panel(theme_urdfs_str('dash_todo'), '<ul class="urdfs-list urdfs-todo">' . $todolist . '</ul>')
+            . '</div>';
 
-        $h .= '<div class="urdfs-dash-grid">';
-        $h .= '<div class="card urdfs-chart-card"><div class="urdfs-card-head">'
-            . '<div class="urdfs-card-title">' . theme_urdfs_str('newsignups') . '</div>'
-            . '<div class="urdfs-card-sub">' . theme_urdfs_str('last6months') . '</div></div>'
-            . '<div class="urdfs-bars">' . $bars . '</div></div>';
+        // Séances de la semaine et derniers comptes.
+        $rows = '';
+        foreach ($sessions as $s) {
+            $rows .= '<li' . ($s->timestart + $s->duree * 60 < $now ? ' class="is-past"' : '') . '><span class="urdfs-list-when">' . userdate($s->timestart, '%a %d %b, %H:%M') . '</span>'
+                . '<span class="urdfs-list-main">' . s($s->idnumber) . ' – ' . format_string($s->fullname) . '</span>'
+                . '<span class="urdfs-list-meta">' . s(strtoupper((string) $s->type))
+                . ($s->salle ? ' · ' . s($s->salle) : ($s->mode !== 'presentiel' ? ' · ' . theme_urdfs_str('dash_online') : ''))
+                . '</span></li>';
+        }
+        $users = '';
+        foreach ($newusers as $u) {
+            $users .= '<li><a class="urdfs-list-main" href="' . $url('/user/profile.php?id=' . $u->id) . '">' . s(fullname($u)) . '</a>'
+                . '<span class="urdfs-list-meta">' . userdate($u->timecreated, get_string('strftimedatefullshort')) . '</span></li>';
+        }
+        $h .= '<div class="urdfs-dash-grid">'
+            . $panel(theme_urdfs_str('dash_sessions'), $rows ? '<ul class="urdfs-list urdfs-sessions">' . $rows . '</ul>'
+                : '<p class="urdfs-panel-empty">' . theme_urdfs_str('dash_nosessions') . '</p>',
+                '<a class="urdfs-panel-meta" href="' . $url('/theme/urdfs/emploi.php') . '">'
+                . theme_urdfs_str('dash_sessions_week', $n($nsessions)) . '</a>')
+            . $panel(theme_urdfs_str('dash_newusers'), '<ul class="urdfs-list">' . $users . '</ul>',
+                '<a class="urdfs-panel-meta" href="' . $url('/admin/user.php') . '">' . theme_urdfs_str('viewall') . '</a>')
+            . '</div>';
 
-        $h .= '<div class="card urdfs-actions"><div class="urdfs-card-head">'
-            . '<div class="urdfs-card-title">' . theme_urdfs_str('quickactions') . '</div></div><div class="urdfs-actions-list">';
-        $h .= $qa('/user/editadvanced.php?id=-1', theme_urdfs_str('createuser'), 'user-plus');
-        $h .= $qa('/course/edit.php', theme_urdfs_str('nav_createcourse'), 'folder-plus');
-        $h .= $qa('/admin/user.php', theme_urdfs_str('manageusers'), 'users-gear');
-        $h .= $qa('/course/management.php', theme_urdfs_str('managecourses'), 'layer-group');
-        $h .= $qa('/reportbuilder/index.php', theme_urdfs_str('viewreports'), 'chart-column');
-        $h .= '</div></div>';
-        $h .= '</div>'; // grid
-
-        $h .= '</section>';
-
-        return $h;
+        return $h . '</section>';
     }
 
     /**
@@ -929,11 +976,9 @@ JS
         $qa = function ($url, $label, $icon, $primary = false) use ($CFG) {
             $cls = $primary ? 'urdfs-wbtn urdfs-wbtn--solid' : 'urdfs-wbtn';
             return '<a class="' . $cls . '" href="' . $CFG->wwwroot . $url . '">'
-                . '<i class="fa-solid fa-' . $icon . '"></i><span>' . $label . '</span></a>';
+                . '<span>' . $label . '</span></a>';
         };
 
-        $hour = (int)date('G');
-        $greeting = ($hour < 18) ? theme_urdfs_str('greet_day') : theme_urdfs_str('greet_evening');
         $sub = $coursecount > 0
             ? theme_urdfs_str('student_sub', $coursecount)
             : theme_urdfs_str('student_welcome');
@@ -942,8 +987,7 @@ JS
         $h  = '<section class="urdfs-welcome">';
         $h .= '<div class="urdfs-welcome-inner">';
         $h .= '<div class="urdfs-welcome-copy">';
-        $h .= '<div class="urdfs-welcome-eyebrow">' . theme_urdfs_str('space_student') . '</div>';
-        $h .= '<h1 class="urdfs-welcome-title">' . $greeting . ', ' . s($USER->firstname) . '</h1>';
+        $h .= '<h1 class="urdfs-welcome-title">' . theme_urdfs_str('nav_dashboard') . '</h1>';
         $h .= '<p class="urdfs-welcome-sub">' . $sub . '</p>';
         $h .= '<div class="urdfs-welcome-actions">';
         $h .= $qa('/my/courses.php', theme_urdfs_str('continuecourse'), 'play', true);
@@ -951,13 +995,11 @@ JS
         $h .= $qa('/grade/report/overview/index.php', theme_urdfs_str('nav_mygrades'), 'chart-line');
         $h .= $qa('/message/index.php', theme_urdfs_str('nav_messages'), 'comments');
         $h .= '</div></div>';
-        $h .= '<div class="urdfs-welcome-badge"><i class="fa-solid fa-graduation-cap"></i></div>';
         $h .= '</div></section>';
 
         // --- Strip de statistiques + prochaines échéances ---------------
         $stat = function ($value, $label, $icon, $variant) {
             return '<div class="urdfs-sstat">'
-                . '<div class="urdfs-sstat-ic ' . $variant . '"><i class="fa-solid fa-' . $icon . '"></i></div>'
                 . '<div><div class="urdfs-sstat-val">' . (is_string($value) ? s($value) : (int)$value) . '</div>'
                 . '<div class="urdfs-sstat-lbl">' . $label . '</div></div></div>';
         };
@@ -988,7 +1030,6 @@ JS
                 $when = userdate($e->timestart, '%d %b · %H:%M');
                 $url = $CFG->wwwroot . '/calendar/view.php?view=day&time=' . (int)$e->timestart;
                 $h .= '<a class="urdfs-up-item" href="' . $url . '">'
-                    . '<span class="urdfs-up-ic"><i class="fa-solid fa-' . $icon . '"></i></span>'
                     . '<span class="urdfs-up-body"><span class="urdfs-up-name">' . format_string($e->name) . '</span>'
                     . '<span class="urdfs-up-meta">' . $coursename . '</span></span>'
                     . '<span class="urdfs-up-when">' . $when . '</span></a>';
@@ -1056,17 +1097,14 @@ JS
         $qa = function ($url, $label, $icon, $primary = false) use ($CFG) {
             $cls = $primary ? 'urdfs-wbtn urdfs-wbtn--solid' : 'urdfs-wbtn';
             return '<a class="' . $cls . '" href="' . $CFG->wwwroot . $url . '">'
-                . '<i class="fa-solid fa-' . $icon . '"></i><span>' . $label . '</span></a>';
+                . '<span>' . $label . '</span></a>';
         };
         $stat = function ($value, $label, $icon, $variant) {
             return '<div class="urdfs-sstat">'
-                . '<div class="urdfs-sstat-ic ' . $variant . '"><i class="fa-solid fa-' . $icon . '"></i></div>'
                 . '<div><div class="urdfs-sstat-val">' . (is_string($value) ? s($value) : (int)$value) . '</div>'
                 . '<div class="urdfs-sstat-lbl">' . $label . '</div></div></div>';
         };
 
-        $hour = (int)date('G');
-        $greeting = ($hour < 18) ? theme_urdfs_str('greet_day') : theme_urdfs_str('greet_evening');
 
         // --- Travaux a corriger (donnees reelles) -----------------------
         $tograde = [];
@@ -1104,8 +1142,7 @@ JS
 
         $h  = '<section class="urdfs-welcome urdfs-welcome--teacher">';
         $h .= '<div class="urdfs-welcome-inner"><div class="urdfs-welcome-copy">';
-                $h .= '<div class="urdfs-welcome-eyebrow">' . (theme_urdfs_is_tuteur() ? theme_urdfs_str('space_tutor') : theme_urdfs_str('space_teacher')) . '</div>';
-        $h .= '<h1 class="urdfs-welcome-title">' . $greeting . ', ' . s($USER->firstname) . '</h1>';
+        $h .= '<h1 class="urdfs-welcome-title">' . theme_urdfs_str('nav_dashboard') . '</h1>';
         $h .= '<p class="urdfs-welcome-sub">'
             . ($togradecount > 0
                 ? theme_urdfs_str('tograde_sub', $togradecount)
@@ -1120,7 +1157,6 @@ JS
         }
         $h .= $qa('/calendar/view.php?view=month', theme_urdfs_str('nav_calendar'), 'calendar-days');
         $h .= '</div></div>';
-        $h .= '<div class="urdfs-welcome-badge"><i class="fa-solid fa-chalkboard-user"></i></div>';
         $h .= '</div></section>';
 
         $h .= '<div class="urdfs-sgrid"><div class="urdfs-sstats urdfs-sstats--teacher">';
@@ -1164,7 +1200,6 @@ JS
                 $when = userdate($e->timestart, '%d %b · %H:%M');
                 $url = $CFG->wwwroot . '/calendar/view.php?view=day&time=' . (int)$e->timestart;
                 $h .= '<a class="urdfs-up-item" href="' . $url . '">'
-                    . '<span class="urdfs-up-ic"><i class="fa-solid fa-' . $icon . '"></i></span>'
                     . '<span class="urdfs-up-body"><span class="urdfs-up-name">' . format_string($e->name) . '</span>'
                     . '<span class="urdfs-up-meta">' . $coursename . '</span></span>'
                     . '<span class="urdfs-up-when">' . $when . '</span></a>';
@@ -1234,25 +1269,20 @@ JS
             return '';
         }
 
-        $hour = (int) date('G');
-        $greeting = ($hour < 18) ? theme_urdfs_str('greet_day') : theme_urdfs_str('greet_evening');
-
         $kpi = function ($value, $label, $icon, $variant) {
             return '<div class="urdfs-kpi">'
-                . '<div class="urdfs-kpi-icon ' . $variant . '"><i class="fa-solid fa-' . $icon . '"></i></div>'
                 . '<div class="urdfs-kpi-body"><div class="urdfs-kpi-value">' . (is_string($value) ? s($value) : (int) $value) . '</div>'
                 . '<div class="urdfs-kpi-label">' . $label . '</div></div></div>';
         };
         $qa = function ($url, $label, $icon, $primary = false) use ($CFG) {
             $cls = $primary ? 'urdfs-wbtn urdfs-wbtn--solid' : 'urdfs-wbtn';
             return '<a class="' . $cls . '" href="' . $CFG->wwwroot . $url . '">'
-                . '<i class="fa-solid fa-' . $icon . '"></i><span>' . $label . '</span></a>';
+                . '<span>' . $label . '</span></a>';
         };
 
         $h  = '<section class="urdfs-welcome urdfs-welcome--techno">';
         $h .= '<div class="urdfs-welcome-inner"><div class="urdfs-welcome-copy">';
-        $h .= '<div class="urdfs-welcome-eyebrow">' . theme_urdfs_str('space_techno') . '</div>';
-        $h .= '<h1 class="urdfs-welcome-title">' . $greeting . ', ' . s($USER->firstname) . '</h1>';
+        $h .= '<h1 class="urdfs-welcome-title">' . theme_urdfs_str('nav_dashboard') . '</h1>';
         $h .= '<p class="urdfs-welcome-sub">' . theme_urdfs_str('techno_sub') . '</p>';
         $h .= '<div class="urdfs-welcome-actions">';
         $h .= $qa('/course/management.php', theme_urdfs_str('managecourses'), 'layer-group', true);
@@ -1260,7 +1290,6 @@ JS
         $h .= $qa('/cohort/index.php', theme_urdfs_str('classes'), 'user-group');
         $h .= $qa('/admin/user.php', theme_urdfs_str('nav_users'), 'users');
         $h .= '</div></div>';
-        $h .= '<div class="urdfs-welcome-badge"><i class="fa-solid fa-compass-drafting"></i></div>';
         $h .= '</div></section>';
 
         $h .= '<section class="urdfs-kpi-grid">';
@@ -1294,7 +1323,6 @@ JS
         // Lien d'action rapide (style « liste » du tableau de bord admin).
         $qalink = function ($url, $label, $icon) use ($CFG) {
             return '<a class="urdfs-qa" href="' . $CFG->wwwroot . $url . '">'
-                . '<span class="urdfs-qa-ic"><i class="fa-solid fa-' . $icon . '"></i></span>'
                 . '<span class="urdfs-qa-lbl">' . $label . '</span>'
                 . '<i class="fa-solid fa-arrow-right urdfs-qa-arw"></i></a>';
         };
@@ -1454,19 +1482,15 @@ JS
             $students = 0;
         }
 
-        $hour = (int) date('G');
-        $greeting = ($hour < 18) ? theme_urdfs_str('greet_day') : theme_urdfs_str('greet_evening');
-
         $kpi = function ($value, $label, $icon, $variant) {
             return '<div class="urdfs-kpi">'
-                . '<div class="urdfs-kpi-icon ' . $variant . '"><i class="fa-solid fa-' . $icon . '"></i></div>'
                 . '<div class="urdfs-kpi-body"><div class="urdfs-kpi-value">' . (int) $value . '</div>'
                 . '<div class="urdfs-kpi-label">' . $label . '</div></div></div>';
         };
         $qa = function ($url, $label, $icon, $primary = false) use ($CFG) {
             $cls = $primary ? 'urdfs-wbtn urdfs-wbtn--solid' : 'urdfs-wbtn';
             return '<a class="' . $cls . '" href="' . $CFG->wwwroot . $url . '">'
-                . '<i class="fa-solid fa-' . $icon . '"></i><span>' . $label . '</span></a>';
+                . '<span>' . $label . '</span></a>';
         };
 
         $firsturl = !empty($cats)
@@ -1480,15 +1504,13 @@ JS
 
         $h  = '<section class="urdfs-welcome urdfs-welcome--responsable">';
         $h .= '<div class="urdfs-welcome-inner"><div class="urdfs-welcome-copy">';
-        $h .= '<div class="urdfs-welcome-eyebrow">' . theme_urdfs_str('role_responsable') . '</div>';
-        $h .= '<h1 class="urdfs-welcome-title">' . $greeting . ', ' . s($USER->firstname) . '</h1>';
+        $h .= '<h1 class="urdfs-welcome-title">' . theme_urdfs_str('nav_dashboard') . '</h1>';
         $h .= '<p class="urdfs-welcome-sub">' . $sub . '</p>';
         $h .= '<div class="urdfs-welcome-actions">';
         $h .= $qa($firsturl, theme_urdfs_str('nav_myprogrammes'), 'folder-tree', true);
         $h .= $qa('/calendar/view.php?view=month', theme_urdfs_str('nav_calendar'), 'calendar-days');
         $h .= $qa('/message/index.php', theme_urdfs_str('nav_messages'), 'comments');
         $h .= '</div></div>';
-        $h .= '<div class="urdfs-welcome-badge"><i class="fa-solid fa-clipboard-check"></i></div>';
         $h .= '</div></section>';
 
         $h .= '<section class="urdfs-kpi-grid">';
@@ -1654,23 +1676,7 @@ JS
         return 'Formation';
     }
 
-    /** Bandeau d'appel a l'action, selon que l'on est connecte ou non. */
-    protected function urdfs_cta_band(): string {
-        global $CFG;
-        if (isloggedin() && !isguestuser()) {
-            $title = theme_urdfs_str('cta_logged_title');
-            $text = theme_urdfs_str('cta_logged_text');
-            $btn = '<a class="urdfs-btn urdfs-btn--light" href="' . $CFG->wwwroot . '/my/">' . theme_urdfs_str('myspace') . '</a>';
-        } else {
-            $title = theme_urdfs_str('cta_title');
-            $text = theme_urdfs_str('cta_text');
-            $btn = '<a class="urdfs-btn urdfs-btn--light" href="' . get_login_url() . '">' . theme_urdfs_str('signin') . '</a>';
-        }
-        return '<section class="urdfs-vt-band"><div><h2>' . $title . '</h2><p>' . $text . '</p></div>'
-            . $btn . '</section>';
-    }
-
-    /** En-tete (bandeau marine) commun aux pages de la vitrine. */
+    /** En-tete commun aux pages de la vitrine. */
     protected function urdfs_pagehead(array $crumbs, string $eyebrow, string $title, string $desc = '',
             string $extra = '', string $icon = ''): string {
         global $CFG;
@@ -1679,9 +1685,6 @@ JS
             $nav .= '<i class="fa-solid fa-chevron-right"></i><a href="' . $url . '">' . $label . '</a>';
         }
         return '<section class="urdfs-vt-pagehead">'
-            . '<span class="urdfs-vt-pagehead-deco" aria-hidden="true"></span>'
-            . ($icon !== '' ? '<span class="urdfs-vt-pagehead-art" aria-hidden="true">'
-                . '<i class="fa-solid fa-' . s($icon) . '"></i></span>' : '')
             . '<div class="urdfs-vt-pagehead-text">'
             . '<nav class="urdfs-vt-crumbs" aria-label="' . s(theme_urdfs_str('breadcrumb')) . '">' . $nav . '</nav>'
             . '<span class="urdfs-vt-eyebrow">' . $eyebrow . '</span>'
@@ -1945,7 +1948,7 @@ JS
                 . '<article class="urdfs-vt-article">' . $this->urdfs_news_html($post, $ctx)
                 . '<footer><a href="' . $listurl . '"><i class="fa-solid fa-arrow-left"></i> ' . theme_urdfs_str('allnews') . '</a>'
                 . $edit . '</footer></article>'
-                . $more . $this->urdfs_cta_band() . '</div>';
+                . $more . '</div>';
         }
 
         [$where, $params] = $this->urdfs_news_where();
@@ -1975,7 +1978,7 @@ JS
             . $this->urdfs_pagehead([], theme_urdfs_str('theuniversity'), theme_urdfs_str('news'),
                 '<div class="urdfs-vt-desc"><p>' . theme_urdfs_str('news_desc') . '</p></div>',
                 $publish ? '<div class="urdfs-vt-chips">' . $publish . '</div>' : '')
-            . $body . $pager . $this->urdfs_cta_band() . '</div>';
+            . $body . $pager . '</div>';
     }
 
     // ---------------------------------------------------------------------
@@ -2041,27 +2044,22 @@ JS
         $second = $logged
             ? '<a class="urdfs-btn urdfs-btn--ghost" href="' . $CFG->wwwroot . '/my/">' . theme_urdfs_str('myspace') . '</a>'
             : '<a class="urdfs-btn urdfs-btn--ghost" href="' . get_login_url() . '">' . theme_urdfs_str('accessmyspace') . '</a>';
-        $stat = fn($n, $label) => '<li><strong>' . $n . '</strong><span>' . $label . '</span></li>';
-        $logo = (new \moodle_url('/theme/urdfs/pix/logo-white.png'))->out(false);
+        $stat = fn($n, $label) => '<li><strong>' . $n . '</strong> ' . $label . '</li>';
 
         return '<div class="urdfs-vt">'
             . '<section class="urdfs-vt-hero">'
             .   '<div class="urdfs-vt-hero-text">'
-            .     '<span class="urdfs-vt-eyebrow">Université Rose Dieng France-Sénégal</span>'
             .     '<h1>' . theme_urdfs_str('hero_title') . '</h1>'
             .     '<p>' . theme_urdfs_str('hero_text') . '</p>'
-            .     '<div class="urdfs-vt-actions">'
-            .       '<a class="urdfs-btn urdfs-btn--primary" href="#formations">' . theme_urdfs_str('discoverprogrammes') . '</a>'
-            .       $second
-            .     '</div>'
-            .   '</div>'
-            .   '<div class="urdfs-vt-hero-side">'
-            .     '<img src="' . $logo . '" alt="" class="urdfs-vt-hero-logo">'
             .     '<ul class="urdfs-vt-stats">'
             .       $stat($nclusters, theme_urdfs_str('word_domaine_' . ($nclusters > 1 ? 'many' : 'one')))
             .       $stat($nprogs, theme_urdfs_str('word_formation_' . ($nprogs > 1 ? 'many' : 'one')))
             .       $stat($ncourses, theme_urdfs_str('word_coursesonline'))
             .     '</ul>'
+            .     '<div class="urdfs-vt-actions">'
+            .       '<a class="urdfs-btn urdfs-btn--primary" href="#formations">' . theme_urdfs_str('discoverprogrammes') . '</a>'
+            .       $second
+            .     '</div>'
             .   '</div>'
             . '</section>'
             . '<section class="urdfs-vt-section" id="formations">'
@@ -2070,7 +2068,6 @@ JS
             .   '<div class="urdfs-vt-spaces">' . $cards . '</div>'
             . '</section>'
             // Section Actualités retirée de l'accueil (la page actualites.php reste en place).
-            . $this->urdfs_cta_band()
             . '</div>';
     }
 
@@ -2274,7 +2271,7 @@ JS
         return '<div class="urdfs-vt urdfs-vt--catalogue">'
             . $this->urdfs_pagehead($crumbs, $eyebrow, $cat->get_formatted_name(), $desc,
                 '<div class="urdfs-vt-chips">' . $chips . '</div>', $icon)
-            . $body . $note . $this->urdfs_cta_band() . '</div>';
+            . $body . $note . '</div>';
     }
 
 

@@ -68,9 +68,9 @@ $body-bg:    $urdfs-page;        // Fond de page gris très clair, cartes blanch
 $body-color: $urdfs-foreground;
 
 $border-color:      $urdfs-border;
-$border-radius:     1rem;        // 16px - cartes (conforme à la charte)
-$border-radius-sm:  0.625rem;    // 10px - boutons, champs
-$border-radius-lg:  1.25rem;     // 20px - grandes surfaces (carte de login)
+$border-radius:     .375rem;     // 6px - cartes : design sobre
+$border-radius-sm:  .25rem;      // 4px - boutons, champs
+$border-radius-lg:  .5rem;       // 8px - grandes surfaces (carte de login)
 
 // Typographie - Plus Jakarta Sans, repli Inter puis polices système.
 $font-family-sans-serif: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;

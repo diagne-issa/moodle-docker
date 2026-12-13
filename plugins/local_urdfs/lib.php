@@ -7,15 +7,28 @@
 defined('MOODLE_INTERNAL') || die();
 
 /**
- * Pièces jointes des réclamations : visibles par l'auteur·rice et par qui la traite.
+ * Pièces jointes des réclamations (visibles par l'auteur·rice et par qui la traite)
+ * et fichiers audio des podcasts (visibles par qui peut écouter l'épisode).
  */
 function local_urdfs_pluginfile($course, $cm, $context, $filearea, $args, $forcedownload, array $options = []) {
     global $DB;
-    if ($context->contextlevel != CONTEXT_SYSTEM || $filearea !== 'reclamation') {
+    if ($context->contextlevel != CONTEXT_SYSTEM || !in_array($filearea, ['reclamation', 'podcast'], true)) {
         return false;
     }
     require_login(null, false);
     $itemid = (int) array_shift($args);
+    if ($filearea === 'podcast') {
+        // Épisode de podcast : écoute en continu (avec reprise de lecture) ou téléchargement.
+        $p = $DB->get_record('local_urdfs_podcast', ['id' => $itemid]);
+        if (!$p || isguestuser() || !\local_urdfs\podcast::peut_ecouter($p)) {
+            return false;
+        }
+        $file = get_file_storage()->get_file($context->id, 'local_urdfs', 'podcast', $itemid, '/', array_pop($args));
+        if (!$file || $file->is_directory()) {
+            return false;
+        }
+        send_stored_file($file, 0, 0, $forcedownload, $options);
+    }
     $r = $DB->get_record('local_urdfs_reclamation', ['id' => $itemid]);
     if (!$r || !\local_urdfs\reclamation::peut_voir($r)) {
         return false;

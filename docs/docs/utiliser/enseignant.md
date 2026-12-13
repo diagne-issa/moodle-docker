@@ -140,6 +140,20 @@ date, logo de l'université.
     l'<b>achèvement du cours</b>, une <b>note minimale</b>, ou une <b>date</b> de fin de session. Le
     bouton de téléchargement n'apparaîtra alors qu'aux étudiants qui remplissent la condition.
 
+## Publier un podcast
+
+Menu **Organisation → Podcasts**, puis **Nouvel épisode** : un titre, un thème (cours, révisions,
+orientation…), le cours visé et le fichier audio (MP3 conseillé, 100 Mo au plus).
+
+- **Prévenir les étudiants** : les inscrits du cours reçoivent une notification à la publication.
+- **Brouillon** : décochez *Publier maintenant* pour préparer l'épisode sans qu'il soit visible.
+- Sous chaque épisode, le nombre d'étudiants qui l'ont écouté.
+
+!!! tip "Un fichier léger"
+
+    Pour de la voix, un MP3 mono à 64 kbit/s suffit : environ 0,5 Mo par minute. Un épisode de
+    20 minutes pèse alors 10 Mo, ce qui reste raisonnable sur un forfait mobile.
+
 ## Les limites du rôle
 
 !!! note "Ce que l'enseignant ne peut pas faire"
