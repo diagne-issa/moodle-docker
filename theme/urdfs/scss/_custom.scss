@@ -10286,31 +10286,7 @@ body[id^="page-course-view"] .course-content li.section { border-left: 1px solid
 // =============================================================
 // TABLEAUX DE BORD PLUS VIVANTS (bleu + vert de charte)
 // =============================================================
-// En-tête : bandeau bleu, trait vert, comme la vitrine.
-.urdfs-welcome, .urdfs-dash .urdfs-dash-head {
-    background: $urdfs-brand !important; color: #fff; border: 0 !important;
-    border-bottom: 4px solid $urdfs-success !important; border-radius: .5rem !important;
-    padding: 1.6rem 1.75rem !important; margin-bottom: 1.25rem;
-    .urdfs-welcome-title, .urdfs-dash-title { color: #fff !important; }
-    .urdfs-welcome-sub, .urdfs-dash-sub { color: rgba(#fff, .85) !important; }
-    .btn-primary, .urdfs-wbtn--solid { background: $urdfs-success !important; border-color: $urdfs-success !important; color: #fff !important;
-        &:hover { background: darken($urdfs-success, 6%) !important; } }
-    .btn-outline-secondary, .urdfs-wbtn:not(.urdfs-wbtn--solid) {
-        background: transparent !important; color: #fff !important; border: 1px solid rgba(#fff, .55) !important;
-        &:hover { background: rgba(#fff, .12) !important; color: #fff !important; border-color: #fff !important; } }
-}
-.urdfs-dash .urdfs-dash-head { margin-bottom: 0; }
-// Chiffres clés : accent coloré en tête de chaque case, bleu / vert en alternance.
-.urdfs-kpis > *, .urdfs-kpi-grid > *, .urdfs-sstats > * { border-top: 3px solid $urdfs-brand; }
-.urdfs-kpis > :nth-child(even), .urdfs-kpi-grid > :nth-child(even), .urdfs-sstats > :nth-child(even) { border-top-color: $urdfs-success; }
-.urdfs-kpis > :nth-child(even) .urdfs-kpi-value, .urdfs-kpi-grid > :nth-child(even) .urdfs-kpi-value,
-.urdfs-sstats > :nth-child(even) .urdfs-sstat-val { color: $urdfs-success !important; }
-.urdfs-kpi-value, .urdfs-sstat-val { color: $urdfs-brand; font-size: 1.75rem !important; font-weight: 700 !important; }
-// Titres de panneaux : petit repère bleu.
-.urdfs-panel-head h2, .urdfs-card-title, #page-my-index .block .card-title {
-    position: relative; padding-left: .7rem;
-    &::before { content: ""; position: absolute; left: 0; top: .2em; bottom: .2em; width: 3px; border-radius: 2px; background: $urdfs-brand; }
-}
+// Tableaux de bord : chacun garde son design d'origine (pas de bandeau commun).
 
 // --- Liste des étudiants : la classe tient sur une ligne ---
 .urdfs-cls-tag { white-space: nowrap; }
@@ -10330,7 +10306,6 @@ body.path-theme-urdfs:not(.urdfs-vitrine) #page-header, body.path-local-urdfs:no
     .breadcrumb, .breadcrumb a { color: rgba(#fff, .8) !important; }
     > .w-100, .d-flex { border: 0 !important; }
 }
-.urdfs-welcome .urdfs-welcome-inner { padding-bottom: 0 !important; }
 
 // =============================================================
 // BARRE LATÉRALE BLEUE (essai) - bouton de repli à côté du logo
@@ -10506,12 +10481,12 @@ html.urdfs-dark .urdfs-sidebar { background: #0f2350 !important; }
 .urdfs-welcome--teacher .urdfs-welcome-inner { display: flex; align-items: stretch; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap; }
 .urdfs-next {
     flex: 0 1 22rem; min-width: 16rem; display: flex; flex-direction: column; gap: .2rem;
-    padding: 1rem 1.15rem; border-radius: .5rem; background: rgba(#fff, .1); border: 1px solid rgba(#fff, .22); color: #fff;
-    .urdfs-next-k { font-size: .75rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #9fe0b8; }
-    .urdfs-next-when { font-size: 1.1rem; font-weight: 700; color: #fff; text-transform: capitalize; }
-    .urdfs-next-course { color: #fff; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .urdfs-next-meta, .urdfs-next-empty { color: rgba(#fff, .8); font-size: .88rem; margin: 0; }
-    .urdfs-next-link { margin-top: auto; padding-top: .4rem; color: #fff !important; font-weight: 600; font-size: .9rem; text-decoration: underline; text-underline-offset: 3px; }
+    padding: 1rem 1.15rem; border-radius: .5rem; background: $urdfs-accent; border-left: 4px solid $urdfs-success;
+    .urdfs-next-k { font-size: .75rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: $urdfs-success; }
+    .urdfs-next-when { font-size: 1.1rem; font-weight: 700; color: $urdfs-brand; text-transform: capitalize; }
+    .urdfs-next-course { color: $urdfs-foreground; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .urdfs-next-meta, .urdfs-next-empty { color: $urdfs-muted-fg; font-size: .88rem; margin: 0; }
+    .urdfs-next-link { margin-top: auto; padding-top: .4rem; color: $urdfs-brand !important; font-weight: 600; font-size: .9rem; }
 }
 .urdfs-tcourses { .urdfs-panel-head { border: 0; padding-bottom: .5rem; } }
 .urdfs-tc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr)); gap: 1rem; }
