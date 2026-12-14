@@ -1048,6 +1048,104 @@ JS
     }
 
     /**
+     * Encart « Prochaine séance » du bandeau enseignant (emploi du temps URDFS).
+     *
+     * @return string HTML
+     */
+    protected function urdfs_teacher_next_session(): string {
+        global $DB, $USER, $CFG;
+        try {
+            if (!$DB->get_manager()->table_exists('local_urdfs_creneau')) {
+                return '';
+            }
+            $cr = $DB->get_records_sql("SELECT cr.*, c.fullname, c.idnumber, c.shortname
+                                          FROM {local_urdfs_creneau} cr
+                                          JOIN {course} c ON c.id = cr.courseid
+                                         WHERE cr.userid = ? AND cr.timestart + cr.duree * 60 > ?
+                                      ORDER BY cr.timestart", [$USER->id, time()], 0, 1);
+            $cr = reset($cr);
+        } catch (\Throwable $e) {
+            return '';
+        }
+        $h = '<aside class="urdfs-next"><span class="urdfs-next-k">' . theme_urdfs_str('tdash_next') . '</span>';
+        if (!$cr) {
+            return $h . '<p class="urdfs-next-empty">' . theme_urdfs_str('tdash_nonext') . '</p>'
+                . '<a class="urdfs-next-link" href="' . $CFG->wwwroot . '/theme/urdfs/emploi.php">'
+                . theme_urdfs_str('nav_timetable') . ' →</a></aside>';
+        }
+        $now = time();
+        $live = $cr->timestart <= $now;
+        $lieu = '';
+        try {
+            $lieu = \local_urdfs\emploi::lieu_texte($cr);
+        } catch (\Throwable $e) {
+            $lieu = '';
+        }
+        $h .= '<strong class="urdfs-next-when">' . ($live ? theme_urdfs_str('tdash_now')
+                : userdate($cr->timestart, '%A %d %B · %H:%M')) . '</strong>'
+            . '<span class="urdfs-next-course">' . s($cr->idnumber ?: $cr->shortname) . ' – ' . format_string($cr->fullname) . '</span>'
+            . '<span class="urdfs-next-meta">' . s(strtoupper((string) $cr->type)) . ' · ' . \local_urdfs\emploi::h($cr->duree / 60)
+            . ($lieu !== '' ? ' · ' . s($lieu) : '') . '</span>';
+        $h .= '<a class="urdfs-next-link" href="' . $CFG->wwwroot . '/course/view.php?id=' . (int) $cr->courseid . '">'
+            . theme_urdfs_str('tdash_opencourse') . ' →</a>';
+        return $h . '</aside>';
+    }
+
+    /**
+     * Grille « Mes enseignements » : une carte par cours confié, avec l'image
+     * du cours, le nombre d'étudiants et l'avancement des heures.
+     *
+     * @return string HTML
+     */
+    protected function urdfs_teacher_courses_grid(): string {
+        global $DB, $USER, $CFG;
+        try {
+            $services = class_exists('\local_urdfs\documents') ? \local_urdfs\documents::services((int) $USER->id) : [];
+            $ids = $services ? array_keys($services) : array_keys(theme_urdfs_get_teacher_courses());
+            $ids = array_slice(array_values(array_filter($ids, fn($id) => $id != SITEID)), 0, 6);
+            if (!$ids) {
+                return '';
+            }
+            $courses = $DB->get_records_list('course', 'id', $ids);
+        } catch (\Throwable $e) {
+            return '';
+        }
+        $cards = '';
+        foreach ($ids as $id) {
+            if (empty($courses[$id])) {
+                continue;
+            }
+            $c = $courses[$id];
+            $ctx = \context_course::instance($c->id);
+            $img = \core_course\external\course_summary_exporter::get_course_image($c)
+                ?: \core_course\external\course_summary_exporter::get_course_pattern($c);
+            $students = count_enrolled_users($ctx, 'mod/assign:submit', 0, true);
+            $sv = $services[$id] ?? null;
+            $progress = '';
+            if ($sv && $sv->heures > 0) {
+                $pct = (int) min(100, round($sv->faites / $sv->heures * 100));
+                $progress = '<div class="urdfs-tc-prog"><div class="urdfs-tc-bar"><span style="width:' . $pct . '%"></span></div>'
+                    . '<span>' . theme_urdfs_str('tdash_hours', (object) ['faites' => \local_urdfs\emploi::h($sv->faites),
+                        'heures' => \local_urdfs\emploi::h($sv->heures)]) . '</span></div>';
+            }
+            $url = $CFG->wwwroot . '/course/view.php?id=' . $c->id;
+            $cards .= '<article class="urdfs-tc">'
+                . '<a class="urdfs-tc-img" href="' . $url . '" style="background-image:url(\'' . s($img) . '\')" tabindex="-1" aria-hidden="true">'
+                . '<span class="urdfs-tc-code">' . s($c->idnumber ?: $c->shortname) . '</span></a>'
+                . '<div class="urdfs-tc-body"><a class="urdfs-tc-name" href="' . $url . '">' . format_string($c->fullname) . '</a>'
+                . '<span class="urdfs-tc-meta">' . theme_urdfs_str('tdash_students', $students) . '</span>'
+                . $progress
+                . '<div class="urdfs-tc-links">'
+                . '<a href="' . $CFG->wwwroot . '/grade/report/grader/index.php?id=' . $c->id . '">' . theme_urdfs_str('nav_gradebook') . '</a>'
+                . '<a href="' . $CFG->wwwroot . '/user/index.php?id=' . $c->id . '">' . theme_urdfs_str('tdash_participants') . '</a>'
+                . '</div></div></article>';
+        }
+        return '<section class="urdfs-tcourses"><header class="urdfs-panel-head"><h2>' . theme_urdfs_str('tdash_mycourses') . '</h2>'
+            . '<a class="urdfs-panel-meta" href="' . $CFG->wwwroot . '/my/courses.php">' . theme_urdfs_str('viewall') . '</a></header>'
+            . '<div class="urdfs-tc-grid">' . $cards . '</div></section>';
+    }
+
+    /**
      * Bandeau d'accueil ENSEIGNANT : bienvenue, statistiques (cours, étudiants,
      * échéances) et actions rapides. Affiché sur /my/ pour un enseignant.
      * Robuste : toute erreur d'accès aux données renvoie '' pour la section.
@@ -1158,6 +1256,7 @@ JS
         }
         $h .= $qa('/calendar/view.php?view=month', theme_urdfs_str('nav_calendar'), 'calendar-days');
         $h .= '</div></div>';
+        $h .= $this->urdfs_teacher_next_session();
         $h .= '</div></section>';
 
         $h .= '<div class="urdfs-sgrid"><div class="urdfs-sstats urdfs-sstats--teacher">';
@@ -1168,6 +1267,8 @@ JS
         $h .= $stat($ind['presence'], theme_urdfs_str('presence'), 'clipboard-user', 'is-blue');
         $h .= $stat($ind['absences'], theme_urdfs_str('absences'), 'user-xmark', 'is-amber');
         $h .= '</div>';
+        $h .= $this->urdfs_teacher_courses_grid();
+        $h .= '<div class="urdfs-tgrid">';
 
         // --- Panneau « Travaux a corriger » ------------------------------
         $h .= '<div class="urdfs-tograde card"><div class="urdfs-up-head">'
@@ -1210,7 +1311,7 @@ JS
             $h .= '<div class="urdfs-up-empty"><i class="fa-solid fa-circle-check"></i>'
                 . '<span>' . theme_urdfs_str('noupcoming_teacher') . '</span></div>';
         }
-        $h .= '</div></div>';
+        $h .= '</div></div></div>';
 
         // Note : la grille « Mes cours » a ete retiree du tableau de bord
         // (elle faisait doublon avec la page « Mes cours » et la sidebar).

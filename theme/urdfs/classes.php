@@ -129,24 +129,7 @@ echo $OUTPUT->header();
 
 $h = '<div class="urdfs-cls">';
 
-// Onglets : les autres outils disponibles pour ces cours.
-$tabs = '';
-foreach ($outils as $k => $o) {
-    if (!theme_urdfs_outil_links($courses, $k)) {
-        continue;
-    }
-    $cur = $k === $key;
-    // L'onglet Étudiants mène à la liste filtrable par classe (etudiants.php).
-    $taburl = $k === 'etudiants' ? new moodle_url('/theme/urdfs/etudiants.php')
-        : new moodle_url('/theme/urdfs/classes.php', ['outil' => $k]);
-    $tabs .= '<a class="urdfs-cls-tab' . ($cur ? ' is-current' : '') . '" href="'
-        . $taburl->out() . '"'
-        . ($cur ? ' aria-current="page"' : '') . '><i class="fa-solid fa-' . s($o['icon']) . '" aria-hidden="true"></i>'
-        . s($o['label']) . '</a>';
-}
-if ($tabs !== '') {
-    $h .= '<nav class="urdfs-cls-tabs" aria-label="' . s(theme_urdfs_str('tools')) . '">' . $tabs . '</nav>';
-}
+// Les autres outils sont dans le menu latéral : la page n'affiche que l'outil choisi.
 
 if (!$groups) {
     $h .= '<div class="urdfs-cls-empty"><i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i>'
@@ -156,25 +139,7 @@ if (!$groups) {
     exit;
 }
 
-// Barre de filtre.
-$total = count($links);
-$h .= '<div class="urdfs-cls-bar">'
-    . '<p class="urdfs-cls-intro">' . s(theme_urdfs_str('classes_intro', $outil['desc'])) . '</p>'
-    . '<div class="urdfs-cls-filters">'
-    . '<label class="urdfs-cls-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>'
-    . '<span class="visually-hidden">' . theme_urdfs_str('searchcourse') . '</span>'
-    . '<input type="search" id="urdfs-cls-q" placeholder="' . s(theme_urdfs_str('searchcourse_ph')) . '" autocomplete="off"></label>';
-if (count($groups) > 1) {
-    $h .= '<label class="urdfs-cls-select"><span class="visually-hidden">' . theme_urdfs_str('level_semestre') . '</span>'
-        . '<select id="urdfs-cls-g"><option value="">' . theme_urdfs_str('allsemesters') . '</option>';
-    $i = 0;
-    foreach (array_keys($groups) as $g) {
-        $h .= '<option value="' . $i++ . '">' . s($g) . '</option>';
-    }
-    $h .= '</select></label>';
-}
-$h .= '</div><p class="urdfs-cls-count" id="urdfs-cls-count" aria-live="polite" data-tpl="'
-    . s(theme_urdfs_str('ncourses', '{n}')) . '">' . theme_urdfs_str('ncourses', $total) . '</p></div>';
+// Pas de barre de filtre : la page liste simplement les cours, par semestre.
 
 // Groupes, UE, cartes.
 $gi = 0;
@@ -196,8 +161,11 @@ foreach ($groups as $group => $ues) {
             } else if ($l['count'] !== null && isset($unit[$key])) {
                 $meta .= '<span class="urdfs-cls-tag">' . $plural($l['count'], $unit[$key]) . '</span>';
             }
+            $img = \core_course\external\course_summary_exporter::get_course_image($c)
+                ?: \core_course\external\course_summary_exporter::get_course_pattern($c);
             $h .= '<a class="urdfs-cls-card" href="' . (new moodle_url($l['url']))->out() . '" data-q="'
                 . s(core_text::strtolower($code . ' ' . $name . ' ' . $ue)) . '">'
+                . '<span class="urdfs-cls-img" style="background-image:url(\'' . s($img) . '\')" aria-hidden="true"></span>'
                 . '<span class="urdfs-cls-code">' . s($code) . '</span>'
                 . '<span class="urdfs-cls-name">' . s($name) . '</span>'
                 . '<span class="urdfs-cls-meta">' . $meta . '</span>'
@@ -207,41 +175,8 @@ foreach ($groups as $group => $ues) {
     }
     $h .= '</section>';
 }
-$h .= '<p class="urdfs-cls-none" id="urdfs-cls-none" hidden>' . theme_urdfs_str('nomatch') . '</p>';
 $h .= '</div>';
 echo $h;
 
-// Filtre : texte (code, intitulé, UE) et semestre ; masque les UE et groupes vides.
-$PAGE->requires->js_init_code(<<<'JS'
-(function () {
-    var q = document.getElementById('urdfs-cls-q'), g = document.getElementById('urdfs-cls-g');
-    var count = document.getElementById('urdfs-cls-count'), none = document.getElementById('urdfs-cls-none');
-    if (!q) { return; }
-    var norm = function (t) { return t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); };
-    function apply() {
-        var text = norm(q.value.trim()), grp = g ? g.value : '', shown = 0;
-        document.querySelectorAll('.urdfs-cls-group').forEach(function (sec) {
-            var inGroup = grp === '' || sec.dataset.g === grp, secShown = 0;
-            sec.querySelectorAll('.urdfs-cls-ue').forEach(function (ue) {
-                var ueShown = 0;
-                ue.querySelectorAll('.urdfs-cls-card').forEach(function (card) {
-                    var ok = inGroup && (text === '' || norm(card.dataset.q).indexOf(text) !== -1);
-                    card.hidden = !ok;
-                    if (ok) { ueShown++; }
-                });
-                ue.hidden = ueShown === 0;
-                secShown += ueShown;
-            });
-            sec.hidden = secShown === 0;
-            shown += secShown;
-        });
-        count.textContent = count.dataset.tpl.replace('{n}', shown);
-        none.hidden = shown !== 0;
-    }
-    q.addEventListener('input', apply);
-    if (g) { g.addEventListener('change', apply); }
-})();
-JS
-);
 
 echo $OUTPUT->footer();

@@ -721,3 +721,13 @@ $string['dash_sessions_week'] = 'Timetable';
 $string['dash_nosessions'] = 'No session this week in the timetable.';
 $string['dash_newusers'] = 'Latest accounts';
 $string['dash_online'] = 'online';
+
+// Tableau de bord enseignant.
+$string['tdash_next'] = 'Next session';
+$string['tdash_nonext'] = 'No session scheduled yet.';
+$string['tdash_now'] = 'Happening now';
+$string['tdash_opencourse'] = 'Open the course';
+$string['tdash_hours'] = '{$a->faites} done out of {$a->heures}';
+$string['tdash_students'] = '{$a} student(s)';
+$string['tdash_participants'] = 'Participants';
+$string['tdash_mycourses'] = 'My teaching';
