@@ -10310,7 +10310,7 @@ body.path-theme-urdfs:not(.urdfs-vitrine) #page-header, body.path-local-urdfs:no
 // =============================================================
 // BARRE LATÉRALE BLEUE (essai) - bouton de repli à côté du logo
 // =============================================================
-.urdfs-sidebar { background: $urdfs-brand !important; border-right: 0 !important; }
+.urdfs-sidebar { background: #0f2b5c !important; border-right: 0 !important; }
 // En-tête blanc : le logo de l'université reste lisible, aligné sur la barre du haut.
 .urdfs-sb-head {
     display: flex; align-items: center; flex-shrink: 0; height: $urdfs-navbar-h;
@@ -10419,7 +10419,7 @@ html.urdfs-dark .urdfs-sidebar { background: #0f2350 !important; }
 // =============================================================
 // BARRE LATÉRALE ALIGNÉE SUR LE HUB (packages/urdfs-ui/sidebar.css)
 // =============================================================
-.urdfs-sidebar { background: #143876 !important; }
+.urdfs-sidebar { background: #0f2b5c !important; } // --primary-dark du Hub
 .urdfs-sb-head {
     background: transparent !important; border-bottom: 1px solid rgba(#fff, .08) !important;
     gap: 8px; padding: 0 12px 0 16px !important;
@@ -10480,8 +10480,8 @@ html.urdfs-dark .urdfs-sidebar { background: #0f2350 !important; }
 // =============================================================
 .urdfs-welcome--teacher .urdfs-welcome-inner { display: flex; align-items: stretch; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap; }
 .urdfs-next {
-    flex: 0 1 22rem; min-width: 16rem; display: flex; flex-direction: column; gap: .2rem;
-    padding: 1rem 1.15rem; border-radius: .5rem; background: $urdfs-accent; border-left: 4px solid $urdfs-success;
+    display: flex; flex-direction: column; gap: .35rem; margin: 0 !important;
+    padding: 1.25rem 1.35rem !important; border-radius: .5rem; background: $urdfs-accent !important; border: 0 !important; border-left: 4px solid $urdfs-success !important;
     .urdfs-next-k { font-size: .75rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: $urdfs-success; }
     .urdfs-next-when { font-size: 1.1rem; font-weight: 700; color: $urdfs-brand; text-transform: capitalize; }
     .urdfs-next-course { color: $urdfs-foreground; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -10509,7 +10509,7 @@ html.urdfs-dark .urdfs-sidebar { background: #0f2350 !important; }
     span { display: block; height: 100%; background: $urdfs-success; border-radius: 3px; } }
 .urdfs-tc-links { display: flex; gap: 1rem; margin-top: auto; padding-top: .5rem; border-top: 1px solid $urdfs-border; font-size: .85rem;
     a { color: $urdfs-brand; font-weight: 600; } }
-.urdfs-tgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem;
+.urdfs-tgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; margin-top: 1.5rem;
     > .card { margin: 0 !important; height: 100%; }
     @media (max-width: 1000px) { grid-template-columns: minmax(0, 1fr); } }
 // Chronologie (block_timeline) : utile aux étudiants (travaux en retard), redondante
@@ -10544,3 +10544,21 @@ p.urdfs-stu-muted, div.urdfs-stu-muted { white-space: normal !important; overflo
     .urdfs-cls-go { position: absolute; top: .6rem; right: .6rem; width: 1.75rem; height: 1.75rem; display: grid; place-items: center;
         border-radius: 50%; background: rgba(#fff, .92); color: $urdfs-brand; font-size: .8rem; }
 }
+
+// Tableau de bord enseignant : nombre de travaux en gras dans la phrase, sans pastille.
+.urdfs-welcome--teacher .urdfs-welcome-sub strong { color: $urdfs-brand !important; background: none !important; padding: 0 !important; font-weight: 700; }
+
+// En-tête enseignant : salutation, date et résumé en pastilles.
+.urdfs-welcome--teacher .urdfs-welcome-date { color: $urdfs-muted-fg !important; margin: .2rem 0 .9rem !important; }
+.urdfs-chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.1rem; }
+.urdfs-chip {
+    display: inline-flex; align-items: center; gap: .45rem; padding: .4rem .85rem; border-radius: 999px;
+    font-size: .88rem; font-weight: 600; text-decoration: none !important; border: 1px solid transparent;
+    &::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: currentColor; }
+    &.is-warn { background: #fff4e0; color: #9a5b00; border-color: #f6dcae; }
+    &.is-info { background: $urdfs-accent; color: $urdfs-brand; border-color: rgba($urdfs-brand, .15); }
+    &.is-ok { background: rgba($urdfs-success, .1); color: $urdfs-success; border-color: rgba($urdfs-success, .25); }
+    &.is-neutral { background: #fff; color: $urdfs-foreground; border-color: $urdfs-border; }
+    &:hover { filter: brightness(.97); }
+}
+html.urdfs-dark .urdfs-chip.is-neutral { background: transparent; color: inherit; }

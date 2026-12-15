@@ -1067,7 +1067,7 @@ JS
         } catch (\Throwable $e) {
             return '';
         }
-        $h = '<aside class="urdfs-next"><span class="urdfs-next-k">' . theme_urdfs_str('tdash_next') . '</span>';
+        $h = '<aside class="urdfs-next card" id="urdfs-next"><span class="urdfs-next-k">' . theme_urdfs_str('tdash_next') . '</span>';
         if (!$cr) {
             return $h . '<p class="urdfs-next-empty">' . theme_urdfs_str('tdash_nonext') . '</p>'
                 . '<a class="urdfs-next-link" href="' . $CFG->wwwroot . '/theme/urdfs/emploi.php">'
@@ -1101,8 +1101,12 @@ JS
         global $DB, $USER, $CFG;
         try {
             $services = class_exists('\local_urdfs\documents') ? \local_urdfs\documents::services((int) $USER->id) : [];
-            $ids = $services ? array_keys($services) : array_keys(theme_urdfs_get_teacher_courses());
-            $ids = array_slice(array_values(array_filter($ids, fn($id) => $id != SITEID)), 0, 6);
+            // Cours avec heures attribuées d'abord, puis les autres cours enseignés.
+            $ids = array_keys($services);
+            foreach (theme_urdfs_get_teacher_courses() as $tc) {
+                $ids[] = (int) $tc->id;
+            }
+            $ids = array_slice(array_values(array_unique(array_filter($ids, fn($id) => $id != SITEID))), 0, 6);
             if (!$ids) {
                 return '';
             }
@@ -1241,12 +1245,38 @@ JS
 
         $h  = '<section class="urdfs-welcome urdfs-welcome--teacher">';
         $h .= '<div class="urdfs-welcome-inner"><div class="urdfs-welcome-copy">';
-        $h .= '<h1 class="urdfs-welcome-title">' . theme_urdfs_str('nav_dashboard') . '</h1>';
-        $h .= '<p class="urdfs-welcome-sub">'
-            . ($togradecount > 0
-                ? theme_urdfs_str('tograde_sub', $togradecount)
-                : theme_urdfs_str('nothingtograde_sub'))
-            . '</p>';
+        // Salutation, date du jour et résumé en pastilles cliquables.
+        $weekcount = 0;
+        $next = null;
+        try {
+            if (!empty($courses)) {
+                list($wsql, $wparams) = $DB->get_in_or_equal(array_keys($courses), SQL_PARAMS_NAMED, 'w');
+                $weekcount = (int) $DB->count_records_select('event',
+                    "timestart >= :now AND timestart <= :end AND courseid $wsql AND visible = 1",
+                    $wparams + ['now' => time(), 'end' => time() + 7 * DAYSECS]);
+            }
+            if ($DB->get_manager()->table_exists('local_urdfs_creneau')) {
+                $next = $DB->get_field_select('local_urdfs_creneau', 'MIN(timestart)', 'userid = ? AND timestart > ?',
+                    [$USER->id, time()]);
+            }
+        } catch (\Throwable $e) {
+            $weekcount = 0;
+        }
+        $chip = function (string $href, string $label, string $variant) {
+            return '<a class="urdfs-chip ' . $variant . '" href="' . $href . '">' . $label . '</a>';
+        };
+        $h .= '<h1 class="urdfs-welcome-title">' . theme_urdfs_str('tdash_hello', s($USER->firstname)) . '</h1>';
+        $h .= '<p class="urdfs-welcome-sub urdfs-welcome-date">' . s(\core_text::strtotitle(userdate(time(), '%A %d %B %Y'))) . '</p>';
+        $h .= '<div class="urdfs-chips">'
+            . $chip('#urdfs-tograde', $togradecount > 1 ? theme_urdfs_str('tdash_chip_tograde', $togradecount)
+                : ($togradecount == 1 ? theme_urdfs_str('tdash_chip_tograde_one') : theme_urdfs_str('tdash_chip_nograde')),
+                $togradecount ? 'is-warn' : 'is-ok')
+            . $chip('#urdfs-upcoming', $weekcount > 1 ? theme_urdfs_str('tdash_chip_week', $weekcount)
+                : ($weekcount == 1 ? theme_urdfs_str('tdash_chip_week_one') : theme_urdfs_str('tdash_chip_noweek')),
+                $weekcount ? 'is-info' : 'is-ok')
+            . $chip('#urdfs-next', $next ? theme_urdfs_str('tdash_chip_next', \core_text::strtolower(userdate($next, '%A %d %B, %H:%M')))
+                : theme_urdfs_str('tdash_chip_nonext'), 'is-neutral')
+            . '</div>';
         $h .= '<div class="urdfs-welcome-actions">';
         $h .= $qa('/my/courses.php', theme_urdfs_str('nav_mycourses'), 'graduation-cap', true);
         if (!empty($courses)) {
@@ -1256,7 +1286,6 @@ JS
         }
         $h .= $qa('/calendar/view.php?view=month', theme_urdfs_str('nav_calendar'), 'calendar-days');
         $h .= '</div></div>';
-        $h .= $this->urdfs_teacher_next_session();
         $h .= '</div></section>';
 
         $h .= '<div class="urdfs-sgrid"><div class="urdfs-sstats urdfs-sstats--teacher">';
@@ -1268,10 +1297,12 @@ JS
         $h .= $stat($ind['absences'], theme_urdfs_str('absences'), 'user-xmark', 'is-amber');
         $h .= '</div>';
         $h .= $this->urdfs_teacher_courses_grid();
+        // Rangée du bas : prochaine séance, travaux à corriger, échéances.
         $h .= '<div class="urdfs-tgrid">';
+        $h .= $this->urdfs_teacher_next_session();
 
         // --- Panneau « Travaux a corriger » ------------------------------
-        $h .= '<div class="urdfs-tograde card"><div class="urdfs-up-head">'
+        $h .= '<div class="urdfs-tograde card" id="urdfs-tograde"><div class="urdfs-up-head">'
             . '<span class="urdfs-card-title">' . theme_urdfs_str('tograde') . '</span></div>';
         if (!empty($tograde)) {
             $h .= '<div class="urdfs-up-list">';
@@ -1291,7 +1322,7 @@ JS
 
         $modicons = ['assign' => 'file-pen', 'quiz' => 'clipboard-question', 'forum' => 'comments',
                      'lesson' => 'book-open', 'feedback' => 'square-poll-vertical', 'workshop' => 'users'];
-        $h .= '<div class="urdfs-up card"><div class="urdfs-up-head">'
+        $h .= '<div class="urdfs-up card" id="urdfs-upcoming"><div class="urdfs-up-head">'
             . '<span class="urdfs-card-title">' . theme_urdfs_str('upcoming') . '</span>'
             . '<a class="urdfs-up-all" href="' . $CFG->wwwroot . '/calendar/view.php?view=upcoming">' . theme_urdfs_str('viewall') . '</a></div>';
         if (!empty($events)) {
