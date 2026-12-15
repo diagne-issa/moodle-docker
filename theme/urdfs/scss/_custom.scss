@@ -10400,7 +10400,7 @@ html.urdfs-dark .urdfs-sidebar { background: #0f2350 !important; }
     .nav-link { padding: .7rem .9rem !important; font-size: .9rem; font-weight: 500; color: $urdfs-muted-fg !important; border: 0 !important;
         border-bottom: 3px solid transparent !important; background: transparent !important; border-radius: 0 !important;
         &:hover { color: $urdfs-brand !important; }
-        &.active { color: $urdfs-brand !important; font-weight: 600; border-bottom-color: $urdfs-success !important; } }
+        &.active { color: $urdfs-brand !important; font-weight: 600; border-bottom-color: $urdfs-success !important; box-shadow: none !important; } }
 }
 
 // Titres internes à la page (ex. « Référentiels de compétences » puis « Ajouter… »).
@@ -10567,9 +10567,24 @@ p.urdfs-stu-muted, div.urdfs-stu-muted { white-space: normal !important; overflo
 body.path-theme-urdfs:not(.urdfs-vitrine) #page-header, body.path-local-urdfs:not(.urdfs-vitrine) #page-header,
 #page-wrapper.urdfs-has-sidebar #page-header { border-bottom: 0 !important; }
 
-// Menu : trait vert au début de l'entrée survolée et de la page en cours.
+// Menu : entrées espacées ; trait vert droit au début de l'entrée survolée
+// et de la page en cours (centré, il ne suit pas l'arrondi).
 .urdfs-sidebar {
-    .urdfs-link:hover, .urdfs-sublink:hover,
-    .urdfs-item.active > .urdfs-link, .urdfs-item.active > .urdfs-parent > .urdfs-link,
-    .urdfs-sublink.current { box-shadow: inset 3px 0 0 $urdfs-success !important; }
+    .urdfs-item + .urdfs-item { margin-top: 3px; }
+    .urdfs-sublink + .urdfs-sublink { margin-top: 2px; }
+    .urdfs-link, .urdfs-sublink { position: relative; }
+    .urdfs-link::after, .urdfs-sublink::after {
+        content: ""; position: absolute; left: 0; top: 15%; height: 70%; width: 3px;
+        background: $urdfs-success; opacity: 0; transition: opacity .15s ease;
+    }
+    .urdfs-link:hover::after, .urdfs-sublink:hover::after,
+    .urdfs-item.active > .urdfs-link::after, .urdfs-item.active > .urdfs-parent > .urdfs-link::after,
+    .urdfs-sublink.current::after { opacity: 1; }
 }
+
+// Onglets : la page en cours est soulignée d'un seul trait vert, comme le menu.
+.urdfs-has-sidebar .nav-tabs .nav-link.active { box-shadow: inset 0 -2px 0 $urdfs-success !important; }
+#page-wrapper.urdfs-has-sidebar .secondary-navigation .nav-link.active { box-shadow: none !important; }
+
+// Vitrine : bandeaux tout en bleu, sans liseré vert.
+.urdfs-vt .urdfs-vt-hero, .urdfs-vt .urdfs-vt-pagehead { border-bottom: 0 !important; }
