@@ -249,8 +249,7 @@ function theme_urdfs_nav_tree_tuteur(): array {
     }
 
     $tree[] = ['group' => theme_urdfs_str('nav_organisation'), 'items' => [
-        ['label' => theme_urdfs_str('nav_mytimetable'), 'icon' => 'calendar-week', 'url' => '/theme/urdfs/emploi.php'],
-        ['label' => theme_urdfs_str('nav_calendar'), 'icon' => 'calendar-days', 'url' => '/calendar/view.php?view=month'],
+        ['label' => theme_urdfs_str('nav_mytimetable'), 'icon' => 'calendar-week', 'url' => '/calendar/view.php?view=month'],
         ['label' => theme_urdfs_str('nav_messages'), 'icon' => 'comments', 'url' => '/message/index.php'],
         ['label' => theme_urdfs_str('nav_podcasts'), 'icon' => 'podcast', 'url' => '/theme/urdfs/podcasts.php'],
     ]];
@@ -366,7 +365,7 @@ function theme_urdfs_nav_tree_responsable(): array {
             ['label' => theme_urdfs_str('nav_allcourses'), 'icon' => 'book', 'url' => '/course/index.php'],
             ...theme_urdfs_cahier_consult_item(theme_urdfs_get_responsable_category_ids()),
             ['label' => theme_urdfs_str('nav_students'), 'icon' => 'users', 'url' => '/theme/urdfs/etudiants.php'],
-            ['label' => theme_urdfs_str('nav_timetable'), 'icon' => 'calendar-week', 'url' => '/theme/urdfs/emploi.php'],
+            ['label' => theme_urdfs_str('nav_planning'), 'icon' => 'calendar-week', 'url' => '/theme/urdfs/emploi.php'],
             ['label' => theme_urdfs_str('nav_transcripts'), 'icon' => 'file-lines', 'url' => '/local/urdfs/releve.php'],
             ['label' => theme_urdfs_str('nav_hoursheets'), 'icon' => 'file-signature', 'url' => '/theme/urdfs/heures.php'],
             ['label' => theme_urdfs_str('nav_documents_admin'), 'icon' => 'folder-open', 'url' => '/theme/urdfs/documents.php'],
@@ -442,7 +441,7 @@ function theme_urdfs_nav_tree_technopedagogue(): array {
             ['label' => theme_urdfs_str('nav_gradesbycourse'), 'icon' => 'table-list',
              'url' => '/course/management.php?view=courses'],
             ...theme_urdfs_cahier_consult_item(),
-            ['label' => theme_urdfs_str('nav_timetable'), 'icon' => 'calendar-week', 'url' => '/theme/urdfs/emploi.php'],
+            ['label' => theme_urdfs_str('nav_planning'), 'icon' => 'calendar-week', 'url' => '/theme/urdfs/emploi.php'],
             ['label' => theme_urdfs_str('nav_transcripts'), 'icon' => 'file-lines', 'url' => '/local/urdfs/releve.php'],
             ['label' => theme_urdfs_str('nav_hoursheets'), 'icon' => 'file-signature', 'url' => '/theme/urdfs/heures.php'],
             ['label' => theme_urdfs_str('nav_documents_admin'), 'icon' => 'folder-open', 'url' => '/theme/urdfs/documents.php'],
@@ -493,7 +492,7 @@ function theme_urdfs_nav_tree(): array {
         ]],
         ['group' => theme_urdfs_str('nav_monitoring'), 'items' => [
             ...theme_urdfs_cahier_consult_item(),
-            ['label' => theme_urdfs_str('nav_timetable'), 'icon' => 'calendar-week', 'url' => '/theme/urdfs/emploi.php'],
+            ['label' => theme_urdfs_str('nav_planning'), 'icon' => 'calendar-week', 'url' => '/theme/urdfs/emploi.php'],
             ['label' => theme_urdfs_str('nav_transcripts'), 'icon' => 'file-lines', 'url' => '/local/urdfs/releve.php'],
             ['label' => theme_urdfs_str('nav_hoursheets'), 'icon' => 'file-signature', 'url' => '/theme/urdfs/heures.php'],
             ['label' => theme_urdfs_str('nav_documents_admin'), 'icon' => 'folder-open', 'url' => '/theme/urdfs/documents.php'],
@@ -577,8 +576,7 @@ function theme_urdfs_nav_tree_teacher(): array {
     $tree[] = ['group' => theme_urdfs_str('nav_monitoring'), 'items' => $suivi];
 
     $tree[] = ['group' => theme_urdfs_str('nav_organisation'), 'items' => [
-        ['label' => theme_urdfs_str('nav_mytimetable'), 'icon' => 'calendar-week', 'url' => '/theme/urdfs/emploi.php'],
-        ['label' => theme_urdfs_str('nav_calendar'), 'icon' => 'calendar-days', 'url' => '/calendar/view.php?view=month'],
+        ['label' => theme_urdfs_str('nav_mytimetable'), 'icon' => 'calendar-week', 'url' => '/calendar/view.php?view=month'],
         ['label' => theme_urdfs_str('nav_messages'), 'icon' => 'comments', 'url' => '/message/index.php'],
         ['label' => theme_urdfs_str('nav_podcasts'), 'icon' => 'podcast', 'url' => '/theme/urdfs/podcasts.php'],
     ]];
@@ -825,8 +823,7 @@ function theme_urdfs_nav_tree_student(): array {
             ['label' => theme_urdfs_str('nav_mycourses'), 'icon' => 'book', 'url' => '/my/courses.php'],
             // Contenu des séances et travail à faire, cours par cours.
             ...theme_urdfs_cahier_item($courses),
-            ['label' => theme_urdfs_str('nav_mytimetable'), 'icon' => 'calendar-week', 'url' => '/theme/urdfs/emploi.php'],
-            ['label' => theme_urdfs_str('nav_calendar'), 'icon' => 'calendar-days', 'url' => '/calendar/view.php?view=month'],
+            ['label' => theme_urdfs_str('nav_mytimetable'), 'icon' => 'calendar-week', 'url' => '/calendar/view.php?view=month'],
             ['label' => theme_urdfs_str('nav_mygrades'), 'icon' => 'chart-line', 'url' => '/grade/report/overview/index.php'],
             ['label' => theme_urdfs_str('nav_transcript'), 'icon' => 'file-lines', 'url' => '/local/urdfs/releve.php'],
             ['label' => theme_urdfs_str('nav_documents'), 'icon' => 'folder-open', 'url' => '/theme/urdfs/documents.php'],
@@ -950,4 +947,15 @@ function theme_urdfs_gcal_card(): string {
         . '<i class="fa-regular fa-copy me-2" aria-hidden="true"></i><span>' . theme_urdfs_str('edt_gcal_copy') . '</span></button>'
         . '</div><p class="urdfs-edt-gcal-note"><i class="fa-solid fa-lock me-1" aria-hidden="true"></i>'
         . theme_urdfs_str('edt_gcal_note') . '</p></div></details>';
+}
+
+/**
+ * Peut planifier l'emploi du temps (créer des créneaux) : administration,
+ * technopédagogue, responsable pédagogique d'au moins une formation.
+ *
+ * @return bool
+ */
+function theme_urdfs_is_planner(): bool {
+    return is_siteadmin() || theme_urdfs_is_technopedagogue()
+        || (theme_urdfs_is_responsable() && !empty(theme_urdfs_get_responsable_category_ids()));
 }

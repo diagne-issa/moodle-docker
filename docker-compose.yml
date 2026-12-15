@@ -104,6 +104,9 @@ services:
       - traefik.http.routers.urdfs-moodle.tls=true
       - traefik.http.routers.urdfs-moodle.tls.certresolver=letsencrypt
       - traefik.http.services.urdfs-moodle.loadbalancer.server.port=80
+      # Compression gzip/brotli : la feuille de style passe de 1,7 Mo à ~270 Ko.
+      - traefik.http.middlewares.urdfs-moodle-compress.compress=true
+      - traefik.http.routers.urdfs-moodle.middlewares=urdfs-moodle-compress
     depends_on:
       db:
         condition: service_healthy

@@ -295,6 +295,14 @@ JS
         if (in_array($page->pagetype, ['user-profile', 'course-view-user', 'user-view'], true)) {
             return $this->urdfs_profile_head(parent::full_header());
         }
+        if ($page->pagetype === 'calendar-view' && !theme_urdfs_is_planner()) {
+            // Enseignant(e), étudiant(e) : le calendrier est leur emploi du temps.
+            $html = parent::full_header();
+            $heading = s($page->heading);
+            $pos = strpos($html, '>' . $heading . '</h1>');
+            return $pos === false ? $html
+                : substr_replace($html, '>' . theme_urdfs_str('edt_mytitle') . '</h1>', $pos, strlen($heading) + 6);
+        }
         if ($page->pagetype !== 'grade-report-overview-index'
                 || optional_param('userid', $USER->id, PARAM_INT) != $USER->id) {
             return parent::full_header();
@@ -1070,7 +1078,7 @@ JS
         $h = '<aside class="urdfs-next card" id="urdfs-next"><span class="urdfs-next-k">' . theme_urdfs_str('tdash_next') . '</span>';
         if (!$cr) {
             return $h . '<p class="urdfs-next-empty">' . theme_urdfs_str('tdash_nonext') . '</p>'
-                . '<a class="urdfs-next-link" href="' . $CFG->wwwroot . '/theme/urdfs/emploi.php">'
+                . '<a class="urdfs-next-link" href="' . $CFG->wwwroot . '/calendar/view.php?view=month">'
                 . theme_urdfs_str('nav_timetable') . ' →</a></aside>';
         }
         $now = time();
@@ -1245,38 +1253,9 @@ JS
 
         $h  = '<section class="urdfs-welcome urdfs-welcome--teacher">';
         $h .= '<div class="urdfs-welcome-inner"><div class="urdfs-welcome-copy">';
-        // Salutation, date du jour et résumé en pastilles cliquables.
-        $weekcount = 0;
-        $next = null;
-        try {
-            if (!empty($courses)) {
-                list($wsql, $wparams) = $DB->get_in_or_equal(array_keys($courses), SQL_PARAMS_NAMED, 'w');
-                $weekcount = (int) $DB->count_records_select('event',
-                    "timestart >= :now AND timestart <= :end AND courseid $wsql AND visible = 1",
-                    $wparams + ['now' => time(), 'end' => time() + 7 * DAYSECS]);
-            }
-            if ($DB->get_manager()->table_exists('local_urdfs_creneau')) {
-                $next = $DB->get_field_select('local_urdfs_creneau', 'MIN(timestart)', 'userid = ? AND timestart > ?',
-                    [$USER->id, time()]);
-            }
-        } catch (\Throwable $e) {
-            $weekcount = 0;
-        }
-        $chip = function (string $href, string $label, string $variant) {
-            return '<a class="urdfs-chip ' . $variant . '" href="' . $href . '">' . $label . '</a>';
-        };
+        // Salutation et date du jour.
         $h .= '<h1 class="urdfs-welcome-title">' . theme_urdfs_str('tdash_hello', s($USER->firstname)) . '</h1>';
         $h .= '<p class="urdfs-welcome-sub urdfs-welcome-date">' . s(\core_text::strtotitle(userdate(time(), '%A %d %B %Y'))) . '</p>';
-        $h .= '<div class="urdfs-chips">'
-            . $chip('#urdfs-tograde', $togradecount > 1 ? theme_urdfs_str('tdash_chip_tograde', $togradecount)
-                : ($togradecount == 1 ? theme_urdfs_str('tdash_chip_tograde_one') : theme_urdfs_str('tdash_chip_nograde')),
-                $togradecount ? 'is-warn' : 'is-ok')
-            . $chip('#urdfs-upcoming', $weekcount > 1 ? theme_urdfs_str('tdash_chip_week', $weekcount)
-                : ($weekcount == 1 ? theme_urdfs_str('tdash_chip_week_one') : theme_urdfs_str('tdash_chip_noweek')),
-                $weekcount ? 'is-info' : 'is-ok')
-            . $chip('#urdfs-next', $next ? theme_urdfs_str('tdash_chip_next', \core_text::strtolower(userdate($next, '%A %d %B, %H:%M')))
-                : theme_urdfs_str('tdash_chip_nonext'), 'is-neutral')
-            . '</div>';
         $h .= '<div class="urdfs-welcome-actions">';
         $h .= $qa('/my/courses.php', theme_urdfs_str('nav_mycourses'), 'graduation-cap', true);
         if (!empty($courses)) {

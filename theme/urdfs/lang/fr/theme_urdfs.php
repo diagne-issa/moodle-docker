@@ -385,6 +385,7 @@ $string['edt_modifier'] = 'Modifier';
 $string['edt_editslot'] = 'Modifier le créneau du {$a}';
 $string['edt_err_appelfait_modif'] = 'L\'appel de cette séance a déjà été fait : elle ne peut plus être modifiée.';
 $string['nav_timetable'] = 'Emploi du temps';
+$string['nav_planning'] = 'Planification';
 $string['nav_mytimetable'] = 'Mon emploi du temps';
 $string['hours_attribuees'] = 'Heures attribuées';
 $string['hours_reste'] = 'Reste à faire';

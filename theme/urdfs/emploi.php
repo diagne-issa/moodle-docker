@@ -43,7 +43,7 @@ if ($eventid = optional_param('event', 0, PARAM_INT)) {
             'edit' => $cr->id], 'urdfs-edt-edit'));
     }
     if (theme_urdfs_get_teacher_courses() || is_enrolled(context_course::instance($cr->courseid), $USER, '', true)) {
-        redirect(new moodle_url('/theme/urdfs/emploi.php', ['semaine' => $semaine]));
+        redirect(new moodle_url('/calendar/view.php', ['view' => 'day', 'time' => $cr->timestart]));
     }
     redirect(new moodle_url('/course/view.php', ['id' => $cr->courseid]));
 }
@@ -57,6 +57,12 @@ if (is_siteadmin() || theme_urdfs_is_technopedagogue()) {
     $scope = theme_urdfs_get_responsable_category_ids();
 }
 $planner = $scope === null || !empty($scope);
+// Enseignant(e) et étudiant(e) : leur emploi du temps est le calendrier (vue mois).
+if (!$planner) {
+    $sem = optional_param('semaine', '', PARAM_RAW_TRIMMED);
+    redirect(new moodle_url('/calendar/view.php', ['view' => 'month']
+        + ($sem ? ['time' => theme_urdfs_edt_lundi($sem)] : [])));
+}
 $isteacher = (bool) theme_urdfs_get_teacher_courses();
 // Étudiant(e) : l'emploi du temps de ses cours (salle, enseignant(e), en ligne).
 $studentcourses = [];

@@ -385,6 +385,7 @@ $string['edt_modifier'] = 'Edit';
 $string['edt_editslot'] = 'Edit the session of {$a}';
 $string['edt_err_appelfait_modif'] = 'Attendance has already been taken for this session: it can no longer be changed.';
 $string['nav_timetable'] = 'Timetable';
+$string['nav_planning'] = 'Planning';
 $string['nav_mytimetable'] = 'My timetable';
 $string['hours_attribuees'] = 'Assigned hours';
 $string['hours_reste'] = 'Remaining';

@@ -10548,17 +10548,17 @@ p.urdfs-stu-muted, div.urdfs-stu-muted { white-space: normal !important; overflo
 // Tableau de bord enseignant : nombre de travaux en gras dans la phrase, sans pastille.
 .urdfs-welcome--teacher .urdfs-welcome-sub strong { color: $urdfs-brand !important; background: none !important; padding: 0 !important; font-weight: 700; }
 
-// En-tête enseignant : salutation, date et résumé en pastilles.
-.urdfs-welcome--teacher .urdfs-welcome-date { color: $urdfs-muted-fg !important; margin: .2rem 0 .9rem !important; }
-.urdfs-chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.1rem; }
-.urdfs-chip {
-    display: inline-flex; align-items: center; gap: .45rem; padding: .4rem .85rem; border-radius: 999px;
-    font-size: .88rem; font-weight: 600; text-decoration: none !important; border: 1px solid transparent;
-    &::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: currentColor; }
-    &.is-warn { background: #fff4e0; color: #9a5b00; border-color: #f6dcae; }
-    &.is-info { background: $urdfs-accent; color: $urdfs-brand; border-color: rgba($urdfs-brand, .15); }
-    &.is-ok { background: rgba($urdfs-success, .1); color: $urdfs-success; border-color: rgba($urdfs-success, .25); }
-    &.is-neutral { background: #fff; color: $urdfs-foreground; border-color: $urdfs-border; }
-    &:hover { filter: brightness(.97); }
+// En-tête de tous les tableaux de bord : bande bleue (bleu foncé du Hub), textes en blanc.
+.urdfs-welcome.urdfs-welcome, #page-my-index .urdfs-dash .urdfs-dash-head {
+    background: linear-gradient(120deg, #0f2b5c 0%, $urdfs-brand 100%) !important;
+    border: 0 !important; border-radius: .75rem; padding: 1.75rem 2rem !important; margin-bottom: 1.5rem; color: #fff;
+    .urdfs-welcome-inner { padding: 0 !important; }
+    .urdfs-welcome-title, .urdfs-dash-title { color: #fff !important; }
+    .urdfs-welcome-sub, .urdfs-dash-sub { color: rgba(#fff, .85) !important; }
+    .urdfs-welcome-sub strong { color: #fff !important; }
+    .urdfs-welcome-date { margin: .25rem 0 1.1rem !important; }
+    .urdfs-wbtn, .btn-outline-secondary { background: rgba(#fff, .12) !important; color: #fff !important; border-color: rgba(#fff, .35) !important; }
+    .urdfs-wbtn:hover, .btn-outline-secondary:hover { background: rgba(#fff, .22) !important; }
+    .urdfs-wbtn--solid, .btn-primary { background: #fff !important; color: #0f2b5c !important; border-color: #fff !important; }
+    .urdfs-wbtn--solid:hover, .btn-primary:hover { background: rgba(#fff, .9) !important; }
 }
-html.urdfs-dark .urdfs-chip.is-neutral { background: transparent; color: inherit; }
