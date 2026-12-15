@@ -10299,7 +10299,7 @@ body[id^="page-course-view"] .course-content li.section { border-left: 1px solid
 }
 // Pages URDFS (étudiants, podcasts, emploi du temps…) : même bandeau bleu en tête.
 body.path-theme-urdfs:not(.urdfs-vitrine) #page-header, body.path-local-urdfs:not(.urdfs-vitrine) #page-header {
-    background: $urdfs-brand; border-bottom: 4px solid $urdfs-success; border-radius: .5rem;
+    background: linear-gradient(120deg, #0f2b5c 0%, $urdfs-brand 100%); border-bottom: 0; border-radius: .75rem;
     padding: 1.4rem 1.75rem !important; margin: 0 0 1.25rem !important;
     h1, .h2, .page-header-headings h1 { color: #fff !important; margin: 0; }
     .page-context-header, .page-header-headings { border: 0 !important; padding: 0 !important; margin: 0 !important; }
@@ -10372,7 +10372,7 @@ html.urdfs-dark .urdfs-sidebar { background: #0f2350 !important; }
 // ramenés à une taille raisonnable.
 // =============================================================
 #page-wrapper.urdfs-has-sidebar #page-header {
-    background: $urdfs-brand; border-bottom: 4px solid $urdfs-success; border-radius: .5rem;
+    background: linear-gradient(120deg, #0f2b5c 0%, $urdfs-brand 100%); border-bottom: 0; border-radius: .75rem;
     padding: 1.1rem 1.6rem 1.25rem !important; margin: 0 0 1rem !important; max-width: none !important;
     > div, .w-100, .d-flex, .page-context-header, .page-header-headings { border: 0 !important; padding: 0 !important; margin: 0 !important; }
     h1, .h1, .h2 { color: #fff !important; font-size: clamp(1.3rem, 2.2vw, 1.7rem) !important; font-weight: 700; margin: 0 !important; line-height: 1.25; }
@@ -10561,4 +10561,15 @@ p.urdfs-stu-muted, div.urdfs-stu-muted { white-space: normal !important; overflo
     .urdfs-wbtn:hover, .btn-outline-secondary:hover { background: rgba(#fff, .22) !important; }
     .urdfs-wbtn--solid, .btn-primary { background: #fff !important; color: #0f2b5c !important; border-color: #fff !important; }
     .urdfs-wbtn--solid:hover, .btn-primary:hover { background: rgba(#fff, .9) !important; }
+}
+
+// En-têtes de page : une seule couleur (bleu), sans liseré vert.
+body.path-theme-urdfs:not(.urdfs-vitrine) #page-header, body.path-local-urdfs:not(.urdfs-vitrine) #page-header,
+#page-wrapper.urdfs-has-sidebar #page-header { border-bottom: 0 !important; }
+
+// Menu : trait vert au début de l'entrée survolée et de la page en cours.
+.urdfs-sidebar {
+    .urdfs-link:hover, .urdfs-sublink:hover,
+    .urdfs-item.active > .urdfs-link, .urdfs-item.active > .urdfs-parent > .urdfs-link,
+    .urdfs-sublink.current { box-shadow: inset 3px 0 0 $urdfs-success !important; }
 }

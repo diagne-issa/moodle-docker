@@ -1686,7 +1686,9 @@ JS
         }
         $itempath = parse_url($item['url'], PHP_URL_PATH) ?? '';
         $curpath  = parse_url($currentfull, PHP_URL_PATH) ?? '';
-        if ($itempath === '' || $itempath !== $curpath) {
+        // « /my/ » et « /my/index.php » désignent la même page.
+        $norm = fn(string $p) => preg_replace('~/index\.php$~', '/', $p);
+        if ($itempath === '' || $norm($itempath) !== $norm($curpath)) {
             return false;
         }
         // Si l'entrée précise une section/catégorie/type, on l'exige aussi, afin
