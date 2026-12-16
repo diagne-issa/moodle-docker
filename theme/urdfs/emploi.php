@@ -201,23 +201,36 @@ if ($planner) {
     foreach (array_keys($groups) as $label) {
         $classopts .= '<option value="' . s($label) . '"' . ($label === $classe ? ' selected' : '') . '>' . s($label) . '</option>';
     }
-    $options = '<option value="">' . s(theme_urdfs_str('edt_choosecourse')) . '</option>';
-    foreach ($groups as $label => $list) {
-        $options .= '<optgroup label="' . s($label) . '">';
-        foreach ($list as $c) {
-            $options .= '<option value="' . $c->id . '"' . ((int) $c->id === $courseid ? ' selected' : '') . '>'
-                . s($c->idnumber . ' — ' . format_string($c->fullname)) . '</option>';
+    // Liste des cours : seulement ceux de la classe choisie, sinon tous (groupés par classe).
+    $shown = $classe !== '' ? [$classe => $groups[$classe]] : $groups;
+    $items = '';
+    $current = '';
+    foreach ($shown as $label => $list) {
+        if ($classe === '') {
+            $items .= '<li class="urdfs-combo-group" role="presentation">' . s($label) . '</li>';
         }
-        $options .= '</optgroup>';
+        foreach ($list as $c) {
+            $text = $c->idnumber . ' — ' . format_string($c->fullname);
+            if ((int) $c->id === $courseid) {
+                $current = $text;
+            }
+            $items .= '<li class="urdfs-combo-opt' . ((int) $c->id === $courseid ? ' is-selected' : '') . '" role="option"'
+                . ' data-id="' . $c->id . '" data-g="' . s($label) . '"><strong>' . s($c->idnumber) . '</strong> '
+                . s(format_string($c->fullname)) . '</li>';
+        }
     }
+    $items .= '<li class="urdfs-combo-none" role="presentation" hidden>' . s(theme_urdfs_str('edt_nomatch')) . '</li>';
     $out .= '<form method="get" class="urdfs-cls-bar urdfs-edt-pick"><div class="urdfs-cls-filters">'
         . '<label class="urdfs-cls-select urdfs-edt-class"><span class="visually-hidden">' . theme_urdfs_str('edt_classe') . '</span>'
         . '<select name="classe" onchange="this.form.courseid.value=\'\';this.form.submit()">' . $classopts . '</select></label>'
+        . '<div class="urdfs-combo" id="urdfs-edt-combo">'
         . '<label class="urdfs-cls-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>'
-        . '<span class="visually-hidden">' . theme_urdfs_str('searchcourse') . '</span>'
-        . '<input type="search" id="urdfs-edt-q" placeholder="' . s(theme_urdfs_str('searchcourse_ph')) . '" autocomplete="off"></label>'
-        . '<label class="urdfs-cls-select urdfs-edt-course"><span class="visually-hidden">' . theme_urdfs_str('edt_course') . '</span>'
-        . '<select name="courseid" id="urdfs-edt-c" onchange="this.form.submit()">' . $options . '</select></label>'
+        . '<span class="visually-hidden">' . theme_urdfs_str('edt_course') . '</span>'
+        . '<input type="search" id="urdfs-edt-q" role="combobox" aria-expanded="false" aria-controls="urdfs-edt-list"'
+        . ' placeholder="' . s(theme_urdfs_str('edt_searchpick')) . '" value="' . s($current) . '" autocomplete="off"></label>'
+        . '<ul class="urdfs-combo-list" id="urdfs-edt-list" role="listbox" hidden>' . $items . '</ul>'
+        . '<input type="hidden" name="courseid" value="' . ($courseid ?: '') . '">'
+        . '</div>'
         . '</div>' . ($urlparams['semaine'] ?? '' ? '<input type="hidden" name="semaine" value="' . s($urlparams['semaine']) . '">' : '')
         . '</form>';
 
@@ -383,7 +396,7 @@ if ($planner) {
                         . '<button class="btn btn-sm btn-link text-danger">' . get_string('delete') . '</button></form></div>'];
             }
             $diff = emploi::diffusion($courseid);
-            $diffnote = '<p class="urdfs-edt-diff"><i class="fa-solid fa-' . ($diff ? 'envelope-circle-check' : 'envelope') . '" aria-hidden="true"></i> '
+            $diffnote = '<p class="urdfs-edt-diff">' . \theme_urdfs\output\lucide::svg($diff ? 'mail-check' : 'mail', 'urdfs-edt-diff-ico') . ' '
                 . ($diff ? theme_urdfs_str('edt_diff_on', s($diff)) : theme_urdfs_str('edt_diff_off')) . '</p>';
             $out .= '<section class="urdfs-edt-card"><h3>' . theme_urdfs_str('edt_creneaux') . '</h3>' . $diffnote . $editform . $plan
                 . ($rows ? $table([theme_urdfs_str('hours_date'), theme_urdfs_str('edt_horaire'), theme_urdfs_str('edt_duree'),
@@ -413,24 +426,50 @@ document.querySelectorAll('[data-urdfs-lieu]').forEach(function (box) {
 });
 JS);
 
-    // Filtre du choix de cours : masque les options qui ne correspondent pas.
+    // Choix du cours : on tape pour filtrer la liste, on clique (ou Entrée) pour ouvrir le cours.
     $PAGE->requires->js_init_code(<<<'JS'
 (function () {
-    var q = document.getElementById('urdfs-edt-q'), c = document.getElementById('urdfs-edt-c');
-    if (!q || !c) { return; }
+    var box = document.getElementById('urdfs-edt-combo');
+    if (!box) { return; }
+    var q = box.querySelector('input[type=search]'), list = box.querySelector('ul'), id = box.querySelector('input[name=courseid]');
+    var opts = Array.prototype.slice.call(list.querySelectorAll('.urdfs-combo-opt'));
+    var groups = list.querySelectorAll('.urdfs-combo-group'), none = list.querySelector('.urdfs-combo-none');
+    var start = q.value, active = -1;
     var norm = function (t) { return t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); };
-    q.addEventListener('input', function () {
-        var t = norm(q.value.trim());
-        c.querySelectorAll('optgroup').forEach(function (g) {
-            var any = false;
-            g.querySelectorAll('option').forEach(function (o) {
-                var ok = t === '' || norm(o.textContent + ' ' + g.label).indexOf(t) !== -1;
-                o.hidden = !ok;
-                if (ok) { any = true; }
-            });
+    function visible() { return opts.filter(function (o) { return !o.hidden; }); }
+    function mark(i) {
+        var v = visible();
+        opts.forEach(function (o) { o.classList.remove('is-active'); });
+        active = Math.max(-1, Math.min(i, v.length - 1));
+        if (active >= 0) { v[active].classList.add('is-active'); v[active].scrollIntoView({block: 'nearest'}); }
+    }
+    function filter() {
+        var t = q.value === start ? '' : norm(q.value.trim());
+        opts.forEach(function (o) { o.hidden = t !== '' && norm(o.textContent + ' ' + o.dataset.g).indexOf(t) === -1; });
+        groups.forEach(function (g) {
+            var n = g.nextElementSibling, any = false;
+            while (n && n.classList.contains('urdfs-combo-opt')) { if (!n.hidden) { any = true; } n = n.nextElementSibling; }
             g.hidden = !any;
         });
+        none.hidden = visible().length > 0;
+        mark(-1);
+    }
+    function open() { list.hidden = false; q.setAttribute('aria-expanded', 'true'); filter(); }
+    function close() { list.hidden = true; q.setAttribute('aria-expanded', 'false'); }
+    function choose(o) { id.value = o.dataset.id; q.value = o.textContent; close(); q.form.submit(); }
+    q.addEventListener('focus', function () { if (q.value === start) { q.select(); } open(); });
+    q.addEventListener('input', open);
+    q.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowDown') { e.preventDefault(); if (list.hidden) { open(); } mark(active + 1); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); mark(active - 1); }
+        else if (e.key === 'Enter') { e.preventDefault(); var v = visible(); if (v.length) { choose(v[Math.max(active, 0)]); } }
+        else if (e.key === 'Escape') { close(); q.value = start; }
     });
+    list.addEventListener('mousedown', function (e) {
+        var o = e.target.closest('.urdfs-combo-opt');
+        if (o) { e.preventDefault(); choose(o); }
+    });
+    document.addEventListener('click', function (e) { if (!box.contains(e.target)) { close(); if (!q.value) { q.value = start; } } });
 })();
 JS
     );

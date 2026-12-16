@@ -48,3 +48,6 @@ $THEME->layouts = (function (): array {
 $THEME->layouts['login'] = ['file' => 'login.php', 'regions' => []];
 
 $THEME->csspostprocess = 'theme_urdfs_process_css';
+
+// Sélecteurs d'heure et de date aux couleurs de la charte (toutes les pages).
+$THEME->javascripts_footer = ['pickers'];

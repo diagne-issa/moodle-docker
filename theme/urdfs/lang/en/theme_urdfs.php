@@ -742,3 +742,5 @@ $string['tdash_chip_week_one'] = '1 deadline this week';
 $string['tdash_chip_noweek'] = 'No deadline this week';
 $string['tdash_chip_next'] = 'Next session: {$a}';
 $string['tdash_chip_nonext'] = 'No session scheduled';
+$string['edt_searchpick'] = 'Search and choose a course (code or title)…';
+$string['edt_nomatch'] = 'No matching course.';

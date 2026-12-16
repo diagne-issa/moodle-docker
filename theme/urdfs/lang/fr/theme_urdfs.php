@@ -742,3 +742,5 @@ $string['tdash_chip_week_one'] = '1 échéance cette semaine';
 $string['tdash_chip_noweek'] = 'Aucune échéance cette semaine';
 $string['tdash_chip_next'] = 'Prochaine séance : {$a}';
 $string['tdash_chip_nonext'] = 'Aucune séance planifiée';
+$string['edt_searchpick'] = 'Rechercher et choisir un cours (code ou intitulé)…';
+$string['edt_nomatch'] = 'Aucun cours ne correspond.';

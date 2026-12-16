@@ -9025,7 +9025,7 @@ html.urdfs-dark #region-main {
     .urdfs-cls-filters { display: flex; flex-wrap: wrap; gap: .6rem; min-width: 0; }
     .urdfs-cls-search {
         position: relative; flex: 1 1 260px; margin: 0;
-        i { position: absolute; left: .85rem; top: 50%; color: $urdfs-muted-fg; font-size: .85rem; }
+        i { position: absolute; left: .85rem; top: 50%; transform: translateY(-50%); line-height: 1; color: $urdfs-muted-fg; font-size: .85rem; pointer-events: none; }
         input { width: 100%; padding: .55rem .85rem .55rem 2.3rem; }
     }
     // Nom long coupé par « … », flèche dessinée par le thème toujours visible.
@@ -9545,9 +9545,9 @@ html.urdfs-dark .urdfs-edt {
 
     .urdfs-tt-empty {
         display: flex; align-items: center; justify-content: center; gap: .5rem;
-        margin: .75rem 0 0; color: $urdfs-muted-fg; font-size: .85rem;
+        margin: 1rem 0 .25rem; color: $urdfs-muted-fg; font-size: .85rem;
     }
-    .urdfs-tt-grid + .urdfs-tt-agenda + .urdfs-tt-empty { margin-top: -.25rem; }
+    .urdfs-tt-grid + .urdfs-tt-agenda + .urdfs-tt-empty { margin-top: 1rem; }
 }
 .urdfs-edt .urdfs-edt-class { flex: 1 1 360px; }
 
@@ -9825,7 +9825,8 @@ html.urdfs-dark .urdfs-edt-gcal {
 // Emploi du temps : lieu d'un créneau (modalité, salle, visio) et diffusion.
 .urdfs-edt-lieu { display: contents; [hidden] { display: none !important; } }
 .urdfs-edt-diff { margin: -.25rem 0 1rem; color: $urdfs-muted-fg; font-size: .85rem;
-    i { color: $urdfs-success; margin-right: .2rem; } strong { color: $urdfs-foreground; } }
+    i { color: $urdfs-success; margin-right: .2rem; } strong { color: $urdfs-foreground; }
+    .urdfs-edt-diff-ico { width: 1.05rem; height: 1.05rem; vertical-align: -.2em; margin-right: .2rem; color: $urdfs-success; } }
 .urdfs-edt-lieutxt { white-space: nowrap; font-size: .85rem;
     &.is-enligne { color: #7c3aed; } &.is-hybride { color: #0e7490; } }
 .urdfs-tt-place { display: block; font-size: .68rem; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -10588,3 +10589,71 @@ body.path-theme-urdfs:not(.urdfs-vitrine) #page-header, body.path-local-urdfs:no
 
 // Vitrine : bandeaux tout en bleu, sans liseré vert.
 .urdfs-vt .urdfs-vt-hero, .urdfs-vt .urdfs-vt-pagehead { border-bottom: 0 !important; }
+
+// Planification : choix du cours avec recherche (liste sous le champ, limitée à la classe).
+.urdfs-combo { position: relative; flex: 1 1 22rem; min-width: 0;
+    .urdfs-cls-search { width: 100%; }
+}
+.urdfs-combo-list {
+    position: absolute; z-index: 1050; top: calc(100% + .35rem); left: 0; right: 0; margin: 0; padding: .35rem;
+    list-style: none; max-height: 22rem; overflow-y: auto; background: #fff;
+    border: 1px solid $urdfs-border; border-radius: .5rem; box-shadow: 0 4px 12px rgba(15, 43, 92, .08);
+    .urdfs-combo-group { padding: .6rem .7rem .3rem; font-size: .72rem; font-weight: 700; letter-spacing: .05em;
+        text-transform: uppercase; color: $urdfs-muted-fg; }
+    .urdfs-combo-opt { padding: .5rem .7rem; border-radius: .375rem; cursor: pointer; color: $urdfs-foreground; font-size: .92rem;
+        strong { color: $urdfs-brand; font-weight: 700; margin-right: .35rem; }
+        &:hover, &.is-active { background: $urdfs-accent; }
+        position: relative;
+        &.is-selected { background: $urdfs-accent; }
+        &.is-selected::before { content: ""; position: absolute; left: 0; top: 15%; height: 70%; width: 3px; background: $urdfs-success; }
+    }
+    .urdfs-combo-none { padding: .75rem .7rem; color: $urdfs-muted-fg; }
+}
+html.urdfs-dark .urdfs-combo-list { background: #111A2C; border-color: #1E2A44; }
+
+// Heure et date : le champ du navigateur, la fenêtre de choix aux couleurs de la charte
+// (javascript/pickers.js remplace celle de Chrome, qui ignore les couleurs du site).
+.urdfs-pick-wrap { position: relative; display: block; }
+input.urdfs-pick-input { padding-right: 2.4rem !important;
+    &::-webkit-calendar-picker-indicator { display: none; }
+    &:focus { border-color: $urdfs-brand !important; box-shadow: 0 0 0 .2rem rgba($urdfs-brand, .15) !important; }
+}
+.urdfs-pick-btn { position: absolute; right: .35rem; top: 50%; transform: translateY(-50%); width: 1.9rem; height: 1.9rem;
+    display: grid; place-items: center; border: 0; background: none; color: $urdfs-muted-fg; border-radius: .25rem; cursor: pointer;
+    &:hover { color: $urdfs-brand; background: $urdfs-accent; }
+}
+.urdfs-pick {
+    position: fixed; z-index: 2000; background: #fff; border: 1px solid $urdfs-border; border-radius: .5rem;
+    box-shadow: 0 4px 12px rgba(15, 43, 92, .1); font-size: .9rem; color: $urdfs-foreground;
+    button { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; border-radius: .375rem; }
+}
+.urdfs-pick--time { display: flex; gap: .35rem; padding: .35rem;
+    .urdfs-pick-col { display: flex; flex-direction: column; gap: 2px; height: 15.5rem; overflow-y: auto; width: 3.6rem;
+        scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
+    // Trait qui sépare les heures des minutes, sans barres de défilement.
+    .urdfs-pick-col + .urdfs-pick-col { border-left: 1px solid $urdfs-border; padding-left: .35rem; }
+    .urdfs-pick-col button { flex: none; height: 2.2rem; font-variant-numeric: tabular-nums; font-weight: 500;
+        &:hover { background: $urdfs-accent; color: $urdfs-brand; }
+        &.is-on { background: $urdfs-brand; color: #fff; font-weight: 700; }
+    }
+}
+.urdfs-pick--date { padding: .6rem; width: 17.5rem;
+    .urdfs-pick-head { display: flex; align-items: center; gap: .25rem; margin-bottom: .4rem;
+        span { flex: 1; font-weight: 700; color: $urdfs-brand; text-transform: capitalize; padding-left: .25rem; }
+        button { width: 1.9rem; height: 1.9rem; font-size: 1.25rem; line-height: 1; color: $urdfs-brand;
+            &:hover { background: $urdfs-accent; } }
+    }
+    .urdfs-pick-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+    .urdfs-pick-dow { text-align: center; font-size: .7rem; font-weight: 600; color: $urdfs-muted-fg; padding: .2rem 0 .35rem; }
+    .urdfs-pick-grid button { height: 2.1rem; font-variant-numeric: tabular-nums;
+        &:hover { background: $urdfs-accent; color: $urdfs-brand; }
+        &.is-out { color: $urdfs-muted-fg; opacity: .55; }
+        &.is-today { box-shadow: inset 0 0 0 1px $urdfs-brand; color: $urdfs-brand; font-weight: 600; }
+        &.is-on { background: $urdfs-brand; color: #fff; font-weight: 700; box-shadow: none; opacity: 1; }
+    }
+    .urdfs-pick-foot { display: flex; justify-content: space-between; margin-top: .5rem; padding-top: .45rem; border-top: 1px solid $urdfs-border;
+        button { padding: .3rem .6rem; color: $urdfs-brand; font-weight: 600; font-size: .85rem; &:hover { background: $urdfs-accent; } }
+    }
+}
+html.urdfs-dark .urdfs-pick { background: #111A2C; border-color: #1E2A44; color: #E8EDF7;
+    .urdfs-pick-col + .urdfs-pick-col { border-left-color: #1E2A44; } }
