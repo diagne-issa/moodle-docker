@@ -560,25 +560,38 @@ function theme_urdfs_nav_tree_teacher(): array {
     $quotidien[] = ['label' => theme_urdfs_str('nav_messages'), 'icon' => 'comments', 'url' => '/message/index.php'];
     $tree = [['group' => theme_urdfs_str('nav_myspace'), 'items' => $quotidien]];
 
-    // Mes séances : ce qui se remplit après chaque cours et ce qui en découle.
-    $tree[] = ['group' => theme_urdfs_str('nav_myseances'), 'items' => array_merge($o('cahier'), $o('presences'),
+    // Sous-menu repliable : les entrées rares ou de consultation sont rangées sous
+    // un parent (qui ouvre la première) ; une seule entrée reste en accès direct.
+    $sous = function(string $label, string $icon, array $items): array {
+        if (count($items) < 2) {
+            return $items;
+        }
+        $children = array_map(fn($i) => ['label' => $i['label'], 'url' => $i['url']], $items);
+        return [['label' => $label, 'icon' => $icon, 'url' => $children[0]['url'], 'children' => $children]];
+    };
+
+    // Mes séances : « Ma séance » remplit le cahier et l'appel ; ici on les relit.
+    $tree[] = ['group' => theme_urdfs_str('nav_myseances'), 'items' => array_merge(
+        $sous(theme_urdfs_str('nav_seancehistory'), 'book-open', array_merge($o('cahier'), $o('presences'))),
         [['label' => theme_urdfs_str('nav_hoursheet'), 'icon' => 'file-signature', 'url' => '/theme/urdfs/heures.php']])];
 
-    // Évaluation : ce que l'enseignant(e) donne à faire et corrige.
-    if ($evaluation = array_merge($o('devoirs'), $o('quiz'), $o('notes'))) {
+    // Évaluation : ce que l'enseignant(e) donne à faire, et les notes.
+    if ($evaluation = array_merge($sous(theme_urdfs_str('nav_assignquiz'), 'file-pen', array_merge($o('devoirs'), $o('quiz'))),
+            $o('notes'))) {
         $tree[] = ['group' => theme_urdfs_str('nav_evaluation'), 'items' => $evaluation];
     }
 
-    // Mes étudiant(e)s : les suivre et les accompagner.
-    if ($etudiants = array_merge($o('etudiants'), $o('rendezvous'), $o('questionnaires'), $o('checklists'),
-            $o('badges'), $o('attestations'))) {
+    // Mes étudiant(e)s : la liste, leurs réclamations, les outils d'accompagnement, la reconnaissance.
+    if ($etudiants = array_merge($o('etudiants'),
+            [['label' => theme_urdfs_str('nav_reclamations'), 'icon' => 'flag', 'url' => '/theme/urdfs/reclamations.php']],
+            $sous(theme_urdfs_str('nav_tools'), 'list-check', array_merge($o('rendezvous'), $o('questionnaires'), $o('checklists'))),
+            $sous(theme_urdfs_str('nav_recognition'), 'award', array_merge($o('badges'), $o('attestations'))))) {
         $tree[] = ['group' => theme_urdfs_str('nav_mystudents'), 'items' => $etudiants];
     }
 
-    // Ressources : documents administratifs, réclamations, podcasts.
+    // Ressources : documents administratifs, podcasts.
     $tree[] = ['group' => theme_urdfs_str('nav_resources'), 'items' => [
         ['label' => theme_urdfs_str('nav_documents'), 'icon' => 'folder-open', 'url' => '/theme/urdfs/documents.php'],
-        ['label' => theme_urdfs_str('nav_reclamations'), 'icon' => 'flag', 'url' => '/theme/urdfs/reclamations.php'],
         ['label' => theme_urdfs_str('nav_podcasts'), 'icon' => 'podcast', 'url' => '/theme/urdfs/podcasts.php'],
     ]];
 

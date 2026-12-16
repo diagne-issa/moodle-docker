@@ -774,3 +774,7 @@ $string['nav_myseance_todo'] = 'à faire';
 $string['nav_myseances'] = 'Mes séances';
 $string['nav_evaluation'] = 'Évaluation';
 $string['nav_resources'] = 'Ressources';
+$string['nav_seancehistory'] = 'Historique des séances';
+$string['nav_assignquiz'] = 'Devoirs et quiz';
+$string['nav_tools'] = 'Outils';
+$string['nav_recognition'] = 'Reconnaissance';
