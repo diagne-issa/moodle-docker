@@ -1686,6 +1686,10 @@ JS
         }
         $itempath = parse_url($item['url'], PHP_URL_PATH) ?? '';
         $curpath  = parse_url($currentfull, PHP_URL_PATH) ?? '';
+        // La vue Semaine fait partie du calendrier.
+        if ($curpath === '/theme/urdfs/semaine.php') {
+            $curpath = '/calendar/view.php';
+        }
         // « /my/ » et « /my/index.php » désignent la même page.
         $norm = fn(string $p) => preg_replace('~/index\.php$~', '/', $p);
         if ($itempath === '' || $norm($itempath) !== $norm($curpath)) {

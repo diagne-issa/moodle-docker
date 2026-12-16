@@ -959,3 +959,30 @@ function theme_urdfs_is_planner(): bool {
     return is_siteadmin() || theme_urdfs_is_technopedagogue()
         || (theme_urdfs_is_responsable() && !empty(theme_urdfs_get_responsable_category_ids()));
 }
+
+/**
+ * Calendrier : boutons Mois | Semaine | Jour | Liste (page Semaine). Sur les
+ * pages du calendrier de Moodle, le même rendu vient du gabarit
+ * core_calendar/view_selector du thème.
+ *
+ * @param string $current month, week, day ou upcoming
+ * @param int $ts jour affiché
+ * @param int $courseid cours filtré (SITEID : tous)
+ * @return string HTML
+ */
+function theme_urdfs_cal_views(string $current, int $ts, int $courseid = SITEID): string {
+    $course = $courseid != SITEID ? ['course' => $courseid] : [];
+    $views = [
+        'month' => [theme_urdfs_str('cal_month'), new moodle_url('/calendar/view.php', ['view' => 'month', 'time' => $ts] + $course)],
+        'week' => [theme_urdfs_str('cal_week'), new moodle_url('/theme/urdfs/semaine.php', ['y' => userdate($ts, '%Y'),
+            'm' => (int) userdate($ts, '%m'), 'd' => (int) userdate($ts, '%d')] + $course)],
+        'day' => [get_string('day', 'calendar'), new moodle_url('/calendar/view.php', ['view' => 'day', 'time' => $ts] + $course)],
+        'upcoming' => [theme_urdfs_str('cal_list'), new moodle_url('/calendar/view.php', ['view' => 'upcoming'] + $course)],
+    ];
+    $html = '<div class="urdfs-calviews"><ul>';
+    foreach ($views as $key => [$label, $url]) {
+        $html .= '<li><a href="' . $url->out() . '"' . ($key === $current ? ' class="active" aria-current="page"' : '') . '>'
+            . s($label) . '</a></li>';
+    }
+    return $html . '</ul></div>';
+}

@@ -10657,3 +10657,44 @@ input.urdfs-pick-input { padding-right: 2.4rem !important;
 }
 html.urdfs-dark .urdfs-pick { background: #111A2C; border-color: #1E2A44; color: #E8EDF7;
     .urdfs-pick-col + .urdfs-pick-col { border-left-color: #1E2A44; } }
+
+// =============================================================
+// CALENDRIER : boutons Mois | Semaine | Jour | Liste, vue Semaine
+// =============================================================
+.urdfs-calviews {
+    display: inline-flex; margin: 0 .75rem .5rem 0; vertical-align: middle;
+    ul { display: inline-flex; gap: 2px; margin: 0; padding: 3px; list-style: none;
+        background: $urdfs-page; border: 1px solid $urdfs-border; border-radius: .5rem; }
+    a { display: block; padding: .38rem .95rem; border-radius: .375rem; color: $urdfs-muted-fg !important;
+        font-size: .88rem; font-weight: 600; text-decoration: none !important; white-space: nowrap;
+        &:hover { color: $urdfs-brand !important; background: #fff; }
+        &.active { background: $urdfs-brand; color: #fff !important; }
+    }
+}
+html.urdfs-dark .urdfs-calviews ul { background: #0B1220; border-color: #1E2A44; }
+html.urdfs-dark .urdfs-calviews a:hover:not(.active) { background: #16213A; }
+
+.urdfs-week {
+    background: #fff; border: 1px solid $urdfs-border; border-radius: .5rem; padding: 1rem 1.25rem 1.25rem;
+    .urdfs-week-bar { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1rem;
+        .urdfs-calviews { margin: 0; } }
+    .urdfs-week-nav { display: inline-flex; gap: .35rem; }
+    .urdfs-week-range { margin: 0; font-size: 1.15rem; font-weight: 700; color: $urdfs-brand; }
+    a.urdfs-tt-dayhead { text-decoration: none; &:hover strong { background: $urdfs-accent; } &.is-today:hover strong { background: $urdfs-brand; } }
+
+    // Échéances (devoirs, quiz…) : une ligne sous les jours.
+    .urdfs-tt-grid.has-allday { grid-template-rows: auto auto calc(var(--tt-h) * var(--tt-hours)); }
+    .urdfs-tt-alllabel { border-bottom: 1px solid $urdfs-border; padding: .4rem .45rem 0 0; text-align: right;
+        font-size: .62rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: $urdfs-subtle-fg; }
+    .urdfs-tt-allday { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 4px;
+        border-left: 1px solid $urdfs-border; border-bottom: 1px solid $urdfs-border; }
+    .urdfs-tt-due { display: block; padding: .2rem .45rem; border-radius: .25rem; border-left: 3px solid var(--c);
+        background: var(--c-bg); color: var(--c-fg) !important; font-size: .7rem; font-weight: 600; line-height: 1.3;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-decoration: none !important;
+        em { font-style: normal; font-weight: 700; margin-right: .3rem; opacity: .8; }
+        &:hover { background: var(--c-bg-hover); }
+    }
+}
+// Événements sans cours (site, personnels) : bleu de la charte.
+.urdfs-cc.is-site { --c: #{$urdfs-brand}; --c-bg: #{$urdfs-accent}; --c-bg-hover: #{darken($urdfs-accent, 4%)}; --c-fg: #{$urdfs-brand}; }
+html.urdfs-dark .urdfs-week { background: #111A2C; border-color: #1E2A44; }
