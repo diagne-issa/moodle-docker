@@ -145,6 +145,11 @@
         inp.parentNode.insertBefore(wrap, inp);
         wrap.appendChild(inp);
         wrap.appendChild(btn);
+        // Firefox affiche toujours son icône : notre bouton la recouvre, sur le fond du champ.
+        if (inp.type === 'date' && /Firefox\//.test(navigator.userAgent)) {
+            wrap.classList.add('urdfs-pick-ff');
+        }
+        btn.style.setProperty('--urdfs-pick-bg', getComputedStyle(inp).backgroundColor);
         var toggle = function (e) {
             e.preventDefault();
             var mine = openPop && openPop.urdfsFor === inp;

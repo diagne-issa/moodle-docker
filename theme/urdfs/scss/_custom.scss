@@ -10620,8 +10620,11 @@ input.urdfs-pick-input { padding-right: 2.4rem !important;
     &::-webkit-calendar-picker-indicator { display: none; }
     &:focus { border-color: $urdfs-brand !important; box-shadow: 0 0 0 .2rem rgba($urdfs-brand, .15) !important; }
 }
+// Firefox garde son icône de calendrier (impossible à masquer) : notre bouton se pose
+// dessus, sur le fond du champ (--urdfs-pick-bg, relevé par pickers.js).
+.urdfs-pick-ff input.urdfs-pick-input { padding-right: .75rem !important; }
 .urdfs-pick-btn { position: absolute; right: .35rem; top: 50%; transform: translateY(-50%); width: 1.9rem; height: 1.9rem;
-    display: grid; place-items: center; border: 0; background: none; color: $urdfs-muted-fg; border-radius: .25rem; cursor: pointer;
+    display: grid; place-items: center; border: 0; background: var(--urdfs-pick-bg, none); color: $urdfs-muted-fg; border-radius: .25rem; cursor: pointer;
     &:hover { color: $urdfs-brand; background: $urdfs-accent; }
 }
 .urdfs-pick {
@@ -10734,7 +10737,7 @@ html.urdfs-dark .urdfs-week { background: #111A2C; border-color: #1E2A44; }
         h3 { font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: $urdfs-success; margin: 1.25rem 0 .75rem; }
     }
     .urdfs-seance-f { display: flex; flex-direction: column; gap: .3rem; margin: 0 0 .9rem;
-        > span { font-weight: 600; font-size: .88rem; color: $urdfs-foreground; i { font-style: normal; color: #c0392b; } }
+        > span:first-child { font-weight: 600; font-size: .88rem; color: $urdfs-foreground; i { font-style: normal; color: #c0392b; } }
         textarea { resize: vertical; }
     }
     .urdfs-seance-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem;
