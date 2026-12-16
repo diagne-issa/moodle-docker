@@ -33,6 +33,9 @@ class google_agenda {
     /** @var string dernière erreur (pour l'affichage et la commande de test) */
     public static $erreur = '';
 
+    /** Lien Google Meet du dernier événement synchronisé ('' sans visio Meet). */
+    public static $meet = '';
+
     // -----------------------------------------------------------------
     // Réglages
     // -----------------------------------------------------------------
@@ -128,8 +131,11 @@ class google_agenda {
      */
     protected static function http(string $method, string $url, ?string $body, array $headers): array {
         $ch = curl_init($url);
+        // IPv4 forcé : Google répond d'abord en IPv6, que le réseau Docker ne route pas
+        // (la connexion attendait alors jusqu'au délai maximal).
         curl_setopt_array($ch, [CURLOPT_CUSTOMREQUEST => $method, CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_TIMEOUT => 20, CURLOPT_CONNECTTIMEOUT => 10, CURLOPT_HTTPHEADER => $headers]);
+            CURLOPT_TIMEOUT => 20, CURLOPT_CONNECTTIMEOUT => 10, CURLOPT_HTTPHEADER => $headers,
+            CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4]);
         if ($body !== null) {
             curl_setopt($ch, CURLOPT_POSTFIELDS, $body);
         }
@@ -179,6 +185,7 @@ class google_agenda {
      */
     public static function synchroniser(\stdClass $cr, array $c, bool $annuler = false): bool {
         self::$erreur = '';
+        self::$meet = '';
         $id = self::id_evenement((int) $cr->id);
         try {
             if ($annuler) {
@@ -220,15 +227,24 @@ class google_agenda {
                 'source' => ['title' => 'Moodle URDFS', 'url' => $c['url']],
                 'extendedProperties' => ['private' => ['urdfs_creneau' => (string) $cr->id]],
             ];
-            [$code, $data] = self::api('POST', '/calendars/primary/events', $body, ['sendUpdates' => 'all']);
+            $query = ['sendUpdates' => 'all'];
+            if (($cr->lien ?? '') === 'meet') {
+                // Google crée la réunion Meet avec l'événement. Sans conferenceDataVersion,
+                // une mise à jour garde la réunion déjà créée.
+                $body['conferenceData'] = ['createRequest' => ['requestId' => $id . '-' . time(),
+                    'conferenceSolutionKey' => ['type' => 'hangoutsMeet']]];
+                $query['conferenceDataVersion'] = 1;
+            }
+            [$code, $data] = self::api('POST', '/calendars/primary/events', $body, $query);
             if ($code === 409) {
                 // Déjà créé (modification, ou événement annulé puis rétabli) : mise à jour.
-                [$code, $data] = self::api('PUT', '/calendars/primary/events/' . $id, $body, ['sendUpdates' => 'all']);
+                [$code, $data] = self::api('PUT', '/calendars/primary/events/' . $id, $body, $query);
             }
             if ($code !== 200) {
                 self::$erreur = self::message($code, $data);
                 return false;
             }
+            self::$meet = (string) ($data['hangoutLink'] ?? '');
             return true;
         } catch (\Throwable $e) {
             self::$erreur = $e->getMessage();

@@ -490,7 +490,8 @@ class emploi {
         $mode = in_array($in['mode'] ?? '', self::MODES, true) ? $in['mode'] : 'presentiel';
         $salleid = (int) ($in['salleid'] ?? 0);
         if (array_key_exists('visio', $in)) {
-            $lien = $in['visio'] === 'bbb' ? 'bbb' : ($in['visio'] === 'url' ? trim((string) ($in['url'] ?? '')) : '');
+            $lien = in_array($in['visio'], ['bbb', 'meet'], true) ? $in['visio']
+                : ($in['visio'] === 'url' ? trim((string) ($in['url'] ?? '')) : '');
         } else {
             $lien = (string) ($in['lien'] ?? '');
         }
@@ -504,7 +505,9 @@ class emploi {
             $lien = '';
         } else if ($lien === '') {
             return get_string('edt_err_lien', 'theme_urdfs');
-        } else if ($lien !== 'bbb' && (clean_param($lien, PARAM_URL) !== $lien || !preg_match('#^https?://#i', $lien))) {
+        } else if ($lien === 'meet' && !google_agenda::actif()) {
+            return get_string('edt_err_lien', 'theme_urdfs');
+        } else if ($lien !== 'bbb' && $lien !== 'meet' && (clean_param($lien, PARAM_URL) !== $lien || !preg_match('#^https?://#i', $lien))) {
             return get_string('edt_err_url', 'theme_urdfs');
         }
         return ['mode' => $mode, 'salleid' => $salleid, 'lien' => $lien];
@@ -570,14 +573,40 @@ class emploi {
 
     /** Adresse du lien de visio d'un créneau (salle BigBlueButton ou lien externe), '' sans lien. */
     public static function url_visio(\stdClass $creneau): string {
-        if (empty($creneau->lien)) {
-            return '';
+        if (empty($creneau->lien) || $creneau->lien === 'meet') {
+            return ''; // Meet : lien connu une fois l'événement Google créé.
         }
         if ($creneau->lien === 'bbb') {
             $url = self::salle_bbb((int) $creneau->courseid);
             return $url ? $url->out(false) : '';
         }
         return $creneau->lien;
+    }
+
+    /**
+     * Enregistre le lien Meet créé par Google à la place de « meet » : la séance
+     * Présence et le calendrier Moodle affichent alors le lien.
+     */
+    protected static function lien_meet(\stdClass $cr, string $url): void {
+        global $CFG, $DB;
+        $DB->set_field('local_urdfs_creneau', 'lien', $url, ['id' => $cr->id]);
+        $cr->lien = $url;
+        self::maj_description($cr);
+    }
+
+    /** Recalcule la description de la séance Présence d'un créneau et son événement d'agenda. */
+    public static function maj_description(\stdClass $cr): void {
+        global $CFG, $DB;
+        if ($cr->sessionid && ($session = $DB->get_record('attendance_sessions', ['id' => $cr->sessionid]))) {
+            require_once($CFG->dirroot . '/mod/attendance/locallib.php');
+            require_once($CFG->dirroot . '/mod/attendance/classes/calendar_helpers.php');
+            $prof = $DB->get_record('user', ['id' => $cr->userid]);
+            $session->description = self::description($cr, $prof ? fullname($prof) : '');
+            $session->timemodified = time();
+            $DB->update_record('attendance_sessions', $session);
+            attendance_update_calendar_event($session);
+            self::nommer_evenement((int) $session->id, $cr->type);
+        }
     }
 
     /** Lieu en clair : « Salle B201 », « En ligne », « Salle B201 + en ligne ». */
@@ -596,7 +625,15 @@ class emploi {
 
     /** Description de la séance (Présence, calendrier) : type, intervenant(e), lieu, lien. */
     protected static function description(\stdClass $creneau, string $intervenant): string {
-        $txt = s(implode(' · ', array_filter([$creneau->type, $intervenant, self::lieu_texte($creneau)])));
+        // Une information par ligne : type, intervenant(e), lieu.
+        $lignes = [s($creneau->type)];
+        if ($intervenant !== '') {
+            $lignes[] = get_string('edt_intervenant_de', 'theme_urdfs', s($intervenant));
+        }
+        if (($lieu = self::lieu_texte($creneau)) !== '') {
+            $lignes[] = s($lieu);
+        }
+        $txt = implode('<br>', $lignes);
         if ($url = self::url_visio($creneau)) {
             $txt .= '<br><a href="' . s($url) . '">' . get_string('edt_joinlink', 'theme_urdfs') . '</a>';
         }
@@ -641,6 +678,9 @@ class emploi {
         // invités) remplace l'invitation par e-mail.
         if (google_agenda::actif()) {
             $ok = google_agenda::synchroniser($cr, self::contenu_invitation($cr), $annuler);
+            if ($ok && $cr->lien === 'meet' && google_agenda::$meet !== '') {
+                self::lien_meet($cr, google_agenda::$meet);
+            }
             if (!$ok) {
                 debugging('local_urdfs : Google Agenda (' . google_agenda::$erreur . ')', DEBUG_DEVELOPER);
                 \core\notification::warning(get_string('gcal_echec', 'local_urdfs', s(google_agenda::$erreur)));

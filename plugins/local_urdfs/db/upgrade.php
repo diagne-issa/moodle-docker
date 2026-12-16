@@ -74,5 +74,13 @@ function xmldb_local_urdfs_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026121300, 'local', 'urdfs');
     }
 
+    if ($oldversion < 2026121600) {
+        // Fiches de vacations signées par les intervenant(e)s.
+        if (!$dbman->table_exists('local_urdfs_fiche')) {
+            $dbman->install_one_table_from_xmldb_file(__DIR__ . '/install.xml', 'local_urdfs_fiche');
+        }
+        upgrade_plugin_savepoint(true, 2026121600, 'local', 'urdfs');
+    }
+
     return true;
 }

@@ -304,11 +304,15 @@ foreach ($seances as $seance) {
         . '<td style="text-align:center">' . $heures($seance->duree) . '</td>'
         . '<td>' . ($ue ? s($ue) . ' / ' : '') . s($ec) . ' (' . s($seance->type) . ')'
         . ($seance->delegue ? '<br><small>' . s(theme_urdfs_str('hours_bydelegate')) . '</small>' : '') . '</td>'
-        . '<td></td>'
+        . '<td>%SIG%</td>'
         . '</tr>';
 }
 
-if ($format === 'pdf') {
+// PDF de la fiche. Avec une signature (PNG), elle figure dans chaque émargement
+// et sous « L'intervenant.e » : c'est la fiche vérifiée et signée.
+$makepdf = function (string $signature = '', int $signedat = 0) use ($CFG, $teacher, $periode, $formation, $niveau, $annee,
+        $rows, $seances, $heures, $total): pdf {
+    $sigcell = $signature !== '' ? '<img src="@' . base64_encode($signature) . '" height="18">' : '';
     require_once($CFG->libdir . '/pdflib.php');
 
     $pdf = new pdf('P', 'mm', 'A4', true, 'UTF-8');
@@ -348,12 +352,14 @@ if ($format === 'pdf') {
         . '<tr style="' . $th . '"><td width="14%">Date</td><td width="18%">Heure de début / heure de fin</td>'
         . '<td width="12%" style="text-align:center">Nombre total d\'heures</td>'
         . '<td width="36%">Intitulé de l\'UE/EC</td><td width="20%">Émargements</td></tr>'
-        . ($rows ?: '<tr><td colspan="5">Aucune séance sur la période.</td></tr>')
+        . (str_replace('%SIG%', $sigcell, $rows) ?: '<tr><td colspan="5">Aucune séance sur la période.</td></tr>')
         . '<tr style="background-color:#eaf7ef;font-weight:bold"><td colspan="2">Total</td>'
         . '<td style="text-align:center">' . $heures($total) . '</td><td colspan="2">'
         . count($seances) . ' séance(s)</td></tr>'
         . '</table><br><br><br>'
-        . '<table cellpadding="6" style="' . $style . '"><tr><td width="50%"></td>'
+        . '<table cellpadding="6" style="' . $style . '"><tr><td width="50%" style="text-align:center">'
+        . ($signature !== '' ? '<b><u>L\'intervenant.e</u></b><br>Vérifié et signé le ' . userdate($signedat, '%d/%m/%Y à %H:%M')
+            . '<br><img src="@' . base64_encode($signature) . '" width="150"><br>' . s(fullname($teacher)) : '') . '</td>'
         . '<td width="50%" style="text-align:center"><b><u>Validation du coordonnateur de programme</u></b>'
         . '<br>Date, signature et cachet<br><br><br><br></td></tr></table>';
     $pdf->writeHTML($html, true, false, true, false, '');
@@ -364,11 +370,34 @@ if ($format === 'pdf') {
     $pdf->SetFont('freesans', '', 8);
     $pdf->SetTextColor(91, 103, 121);
     $pdf->Cell(0, 5, 'Université Rose Dieng France-Sénégal · Fiche générée le '
-        . userdate(time(), get_string('strftimedatetime')) . ' depuis les cahiers de texte Moodle', 0, 0, 'C');
+        . userdate(time(), get_string('strftimedatetime')) . ' depuis les cahiers de texte Moodle'
+        . ($signature !== '' ? ' · signée électroniquement' : ''), 0, 0, 'C');
+    return $pdf;
 
-    $filename = clean_filename('fiche-vacations-' . $teacher->lastname . '-' . $from . '-' . $to . '.pdf');
-    $pdf->Output($filename, 'D');
+};
+$pdfname = clean_filename('fiche-vacations-' . $teacher->lastname . '-' . $from . '-' . $to . '.pdf');
+
+if ($format === 'pdf') {
+    $makepdf()->Output($pdfname, 'D');
     exit;
+}
+
+// Vérifier et signer : l'intervenant(e) signe sa propre fiche ; elle est
+// enregistrée en PDF signé et rejoint la liste des fiches signées.
+$ownsheet = (int) $teacher->id === (int) $USER->id && $isteacher;
+if ($ownsheet && optional_param('action', '', PARAM_ALPHA) === 'signer' && confirm_sesskey()) {
+    $back = new moodle_url('/theme/urdfs/heures.php', ['from' => $from, 'to' => $to]);
+    $png = \local_urdfs\fiche::signature(optional_param('signature', '', PARAM_RAW));
+    if (!$seances) {
+        redirect($back, theme_urdfs_str('hours_signempty'), null, \core\output\notification::NOTIFY_ERROR);
+    }
+    if (!$png || !optional_param('atteste', 0, PARAM_BOOL)) {
+        redirect($back, theme_urdfs_str('hours_signerr'), null, \core\output\notification::NOTIFY_ERROR);
+    }
+    $now = time();
+    \local_urdfs\fiche::enregistrer((int) $teacher->id, $fromts, $tots, (float) $total, count($seances), $formation,
+        $makepdf($png, $now)->Output('', 'S'), str_replace('.pdf', '-signee.pdf', $pdfname));
+    redirect($back, theme_urdfs_str('hours_signed'), null, \core\output\notification::NOTIFY_SUCCESS);
 }
 
 $filterparams = array_filter(['formation' => $formationid, 'niveau' => $niveauid]);
@@ -471,13 +500,15 @@ foreach (theme_urdfs_cahiers_de_texte(array_values(enrol_get_users_courses($USER
     if ($cm && theme_urdfs_can_fill_cahier((int) $cm->course)
             && has_capability('mod/data:writeentry', context_module::instance($cm->id))) {
         $ajouts[] = html_writer::link(new moodle_url('/mod/data/edit.php', ['d' => $dataid]),
-            '<i class="fa-solid fa-plus me-1" aria-hidden="true"></i>' . $cahier['label'],
-            ['class' => 'btn btn-sm btn-success']);
+            '<i class="fa-solid fa-plus" aria-hidden="true"></i>' . $cahier['label'],
+            ['class' => 'btn btn-outline-primary']);
     }
 }
 if ($ajouts) {
-    echo html_writer::div(html_writer::span(theme_urdfs_str('hours_add'), 'urdfs-vac-label') . implode('', $ajouts),
-        'urdfs-vac-add');
+    // Les séances de l'emploi du temps arrivent seules ; ce bouton sert aux séances
+    // faites hors emploi du temps (rattrapage, séance déplacée).
+    echo html_writer::div(html_writer::span(theme_urdfs_str('hours_add_help'), 'urdfs-vac-addhelp')
+        . html_writer::span(implode('', $ajouts), 'urdfs-vac-addbtns'), 'urdfs-vac-add');
 }
 
 // Tableau des séances, ou un état vide qui explique d'où viennent les séances.
@@ -486,7 +517,7 @@ if ($rows) {
         . '<th>' . theme_urdfs_str('hours_time') . '</th><th class="text-center">'
         . theme_urdfs_str('hours_count') . '</th>'
         . '<th>' . theme_urdfs_str('hours_ue') . '</th><th>'
-        . theme_urdfs_str('hours_sign') . '</th></tr></thead><tbody>' . $rows
+        . theme_urdfs_str('hours_sign') . '</th></tr></thead><tbody>' . str_replace('%SIG%', '', $rows)
         . '<tr class="urdfs-vac-total"><td colspan="2">' . theme_urdfs_str('hours_totalrow') . '</td><td class="text-center">' . $heures($total) . '</td>'
         . '<td colspan="2">' . theme_urdfs_str('hours_nsessions', count($seances)) . '</td></tr></tbody></table>', 'urdfs-vac-tablewrap');
 } else {
@@ -496,5 +527,55 @@ if ($rows) {
         . html_writer::div(theme_urdfs_str('hours_empty_text'), 'urdfs-vac-muted'),
         'urdfs-vac-empty');
 }
+
+// Vérifier et signer (sa propre fiche, s'il y a des séances).
+if ($ownsheet && $seances) {
+    echo '<form method="post" class="urdfs-sign card" id="signer" data-urdfs-sign>'
+        . '<input type="hidden" name="sesskey" value="' . sesskey() . '">'
+        . '<input type="hidden" name="action" value="signer"><input type="hidden" name="from" value="' . s($from) . '">'
+        . '<input type="hidden" name="to" value="' . s($to) . '"><input type="hidden" name="signature" value="">'
+        . '<h3>' . theme_urdfs_str('hours_signtitle') . '</h3>'
+        . '<p class="urdfs-vac-muted">' . theme_urdfs_str('hours_signhelp', (object) ['n' => count($seances), 'h' => $heures($total)]) . '</p>'
+        . '<div class="urdfs-sign-pad"><canvas width="600" height="180" aria-label="' . s(theme_urdfs_str('hours_signpad')) . '"></canvas>'
+        . '<span class="urdfs-sign-hint">' . theme_urdfs_str('hours_signpad') . '</span>'
+        . '<button type="button" class="btn btn-link btn-sm" data-urdfs-clear>' . theme_urdfs_str('hours_signclear') . '</button></div>'
+        . '<label class="urdfs-sign-attest"><input type="checkbox" name="atteste" value="1"> ' . theme_urdfs_str('hours_signattest') . '</label>'
+        . '<div><button type="submit" class="btn btn-primary" disabled>' . theme_urdfs_str('hours_signsubmit') . '</button></div>'
+        . '</form>';
+    echo '<script>(function(){var f=document.querySelector("[data-urdfs-sign]");if(!f)return;'
+        . 'var c=f.querySelector("canvas"),x=c.getContext("2d"),b=f.querySelector("[type=submit]"),a=f.querySelector("[name=atteste]"),'
+        . 'h=f.querySelector(".urdfs-sign-hint"),drawn=false,down=false;'
+        . 'function reset(){x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.lineWidth=2.4;x.lineCap="round";x.lineJoin="round";'
+        . 'x.strokeStyle="#0f2b5c";drawn=false;h.hidden=false;upd();}'
+        . 'function upd(){b.disabled=!(drawn&&a.checked);}'
+        . 'function pt(e){var r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height];}'
+        . 'c.addEventListener("pointerdown",function(e){down=true;c.setPointerCapture(e.pointerId);var p=pt(e);x.beginPath();x.moveTo(p[0],p[1]);});'
+        . 'c.addEventListener("pointermove",function(e){if(!down)return;var p=pt(e);x.lineTo(p[0],p[1]);x.stroke();drawn=true;h.hidden=true;upd();});'
+        . 'c.addEventListener("pointerup",function(){down=false;});c.addEventListener("pointercancel",function(){down=false;});'
+        . 'f.querySelector("[data-urdfs-clear]").addEventListener("click",reset);a.addEventListener("change",upd);'
+        . 'f.addEventListener("submit",function(e){if(!drawn||!a.checked){e.preventDefault();return;}'
+        . 'f.querySelector("[name=signature]").value=c.toDataURL("image/png");});reset();})();</script>';
+}
+
+// Fiches signées : les siennes, ou toutes pour ceux qui consultent.
+$signees = \local_urdfs\fiche::liste($canviewall && !$ownsheet ? null : (int) $teacher->id);
+$lignes = '';
+foreach ($signees as $f) {
+    $lignes .= '<tr>' . ($canviewall ? '<td>' . s($f->nom) . '</td>' : '')
+        . '<td>' . userdate($f->datefrom, '%d/%m/%Y') . ' – ' . userdate($f->dateto, '%d/%m/%Y') . '</td>'
+        . '<td class="text-center">' . $heures((float) $f->heures) . '</td><td class="text-center">' . (int) $f->seances . '</td>'
+        . '<td>' . userdate($f->timecreated, '%d/%m/%Y %H:%M') . '</td><td class="urdfs-sign-links">'
+        . ($f->url ? '<a href="' . $f->url->out() . '" target="_blank" rel="noopener">' . theme_urdfs_str('hours_view') . '</a>'
+            . '<a href="' . (new moodle_url($f->url, ['forcedownload' => 1]))->out() . '">' . theme_urdfs_str('hours_download') . '</a>' : '')
+        . '</td></tr>';
+}
+echo '<section class="urdfs-signed"><h3>' . theme_urdfs_str('hours_signedlist') . '</h3>'
+    . ($lignes ? '<div class="urdfs-vac-tablewrap"><table class="urdfs-vac-table"><thead><tr>'
+        . ($canviewall ? '<th>' . theme_urdfs_str('hours_teacher') . '</th>' : '')
+        . '<th>' . theme_urdfs_str('hours_period') . '</th><th class="text-center">' . theme_urdfs_str('hours_count') . '</th>'
+        . '<th class="text-center">' . theme_urdfs_str('hours_sessions') . '</th><th>' . theme_urdfs_str('hours_signedon') . '</th>'
+        . '<th></th></tr></thead><tbody>' . $lignes . '</tbody></table></div>'
+        : '<p class="urdfs-vac-muted">' . theme_urdfs_str('hours_signednone') . '</p>')
+    . '</section>';
 
 echo $OUTPUT->footer();

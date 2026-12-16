@@ -1072,30 +1072,44 @@ JS
                                          WHERE cr.userid = ? AND cr.timestart + cr.duree * 60 > ?
                                       ORDER BY cr.timestart", [$USER->id, time()], 0, 1);
             $cr = reset($cr);
+            // Séance en cours ou terminée depuis moins de 24 h, sans appel ou sans cahier : elle passe avant.
+            $todo = \local_urdfs\seance::a_completer((int) $USER->id);
+            if ($todo) {
+                $todo = $DB->get_record_sql("SELECT cr.*, c.fullname, c.idnumber, c.shortname
+                                               FROM {local_urdfs_creneau} cr JOIN {course} c ON c.id = cr.courseid
+                                              WHERE cr.id = ?", [$todo->id]);
+                $cr = $todo ?: $cr;
+            }
         } catch (\Throwable $e) {
             return '';
         }
-        $h = '<aside class="urdfs-next card" id="urdfs-next"><span class="urdfs-next-k">' . theme_urdfs_str('tdash_next') . '</span>';
+        $finie = $cr && $cr->timestart + $cr->duree * 60 < time();
+        $h = '<aside class="urdfs-next card" id="urdfs-next"><span class="urdfs-next-k">'
+            . ($finie ? get_string('seance_acompleter', 'local_urdfs') : theme_urdfs_str('tdash_next')) . '</span>';
         if (!$cr) {
             return $h . '<p class="urdfs-next-empty">' . theme_urdfs_str('tdash_nonext') . '</p>'
                 . '<a class="urdfs-next-link" href="' . $CFG->wwwroot . '/calendar/view.php?view=month">'
                 . theme_urdfs_str('nav_timetable') . ' →</a></aside>';
         }
         $now = time();
-        $live = $cr->timestart <= $now;
+        $live = $cr->timestart <= $now && !$finie;
+        $ouverte = $cr->timestart - \local_urdfs\seance::AVANT <= $now;
         $lieu = '';
         try {
             $lieu = \local_urdfs\emploi::lieu_texte($cr);
         } catch (\Throwable $e) {
             $lieu = '';
         }
-        $h .= '<strong class="urdfs-next-when">' . ($live ? theme_urdfs_str('tdash_now')
+        $h .= '<strong class="urdfs-next-when">' . ($live && !$finie ? theme_urdfs_str('tdash_now')
                 : userdate($cr->timestart, '%A %d %B · %H:%M')) . '</strong>'
             . '<span class="urdfs-next-course">' . s($cr->idnumber ?: $cr->shortname) . ' – ' . format_string($cr->fullname) . '</span>'
             . '<span class="urdfs-next-meta">' . s(strtoupper((string) $cr->type)) . ' · ' . \local_urdfs\emploi::h($cr->duree / 60)
             . ($lieu !== '' ? ' · ' . s($lieu) : '') . '</span>';
-        $h .= '<a class="urdfs-next-link" href="' . $CFG->wwwroot . '/course/view.php?id=' . (int) $cr->courseid . '">'
-            . theme_urdfs_str('tdash_opencourse') . ' →</a>';
+        $h .= $ouverte
+            ? '<a class="urdfs-next-link" href="' . $CFG->wwwroot . '/theme/urdfs/seance.php?id=' . (int) $cr->id . '">'
+                . get_string('seance_faire', 'local_urdfs') . ' →</a>'
+            : '<a class="urdfs-next-link" href="' . $CFG->wwwroot . '/course/view.php?id=' . (int) $cr->courseid . '">'
+                . theme_urdfs_str('tdash_opencourse') . ' →</a>';
         return $h . '</aside>';
     }
 

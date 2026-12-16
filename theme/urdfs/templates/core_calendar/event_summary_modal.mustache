@@ -45,7 +45,8 @@
         {{/action.actionable}}
         {{^action.actionable}}
             {{#isactionevent}}
-            <a href="{{url}}">{{#str}} gotoactivity, core_calendar {{/str}}</a>
+            {{! URDFS : une séance de l'emploi du temps ouvre « Ma séance » pour son intervenant(e). }}
+            <a href="{{config.wwwroot}}/theme/urdfs/seance.php?event={{id}}">{{#str}} gotoactivity, core_calendar {{/str}}</a>
             {{/isactionevent}}
         {{/action.actionable}}
 

@@ -137,8 +137,11 @@ foreach ($days as &$list) {
 unset($list);
 
 $hm = fn(int $min) => sprintf('%02d:%02d', intdiv($min, 60), $min % 60);
-$evurl = fn($e) => (new moodle_url('/calendar/view.php', ['view' => 'day', 'time' => $e->timestart]
-    + ($courseid != SITEID ? ['course' => $courseid] : [])))->out(false);
+// Séance de l'emploi du temps : son intervenant(e) et les tuteur(rice)s ouvrent « Ma séance » (appel, cahier).
+$evurl = fn($e) => ($e->cr && (is_siteadmin() || \local_urdfs\seance::concerne($e->cr, (int) $USER->id)))
+    ? (new moodle_url('/theme/urdfs/seance.php', ['id' => $e->cr->id]))->out(false)
+    : (new moodle_url('/calendar/view.php', ['view' => 'day', 'time' => $e->timestart]
+        + ($courseid != SITEID ? ['course' => $courseid] : [])))->out(false);
 $colour = fn($e) => ($e->courseid && $e->courseid != SITEID)
     ? ' urdfs-cc" style="--cid:' . (int) $e->courseid . ';' : ' urdfs-cc is-site" style="';
 $title = function ($e): string {

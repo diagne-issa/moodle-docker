@@ -46,17 +46,8 @@ const URDFS_CDT_PRESET = 'Cahier de texte URDFS';
 
 // Champs du cahier de texte. Les noms (sans accent) servent de marqueurs dans
 // les gabarits ([[Date]]...) et a la fiche d'heures, qui les retrouve par nom.
-$fields = [
-    ['date', 'Date', 'Date de la séance', []],
-    ['text', 'Debut', 'Heure de début', []],
-    ['number', 'Duree', 'Durée en heures', []],
-    ['menu', 'Type', 'Type de séance', ['param1' => "CM\nTD\nTP\nExamen\nAutre"]],
-    ['text', 'Seance', 'Intitulé de la séance', []],
-    ['textarea', 'Contenu', 'Contenu traité', ['param2' => 60, 'param3' => 8, 'param4' => 1]],
-    ['textarea', 'Travail', 'Travail à faire', ['param2' => 60, 'param3' => 4, 'param4' => 1]],
-    ['date', 'Echeance', 'Travail à rendre pour le', []],
-    ['file', 'Documents', 'Supports de la séance', []],
-];
+// Champs du modèle de la DIC : une seule liste, dans local_urdfs\seance.
+$fields = \local_urdfs\seance::CHAMPS;
 $required = ['Date', 'Duree', 'Type', 'Seance'];
 
 $course = $DB->get_record('course', ['id' => $courseid], '*', MUST_EXIST);

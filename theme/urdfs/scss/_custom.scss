@@ -7452,8 +7452,10 @@ body.urdfs-role-guest {
 }
 
 .urdfs-vac-add {
-    display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: 1.25rem;
-    .urdfs-vac-label { margin-right: .25rem; }
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin-bottom: 1rem;
+    .urdfs-vac-addhelp { color: $urdfs-muted-fg; font-size: .9rem; }
+    .urdfs-vac-addbtns { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .btn { display: inline-flex; align-items: center; gap: .45rem; }
 }
 
 .urdfs-vac-tablewrap { overflow-x: auto; border: 1px solid $urdfs-border; border-radius: .375rem; background: $urdfs-background; }
@@ -10698,3 +10700,141 @@ html.urdfs-dark .urdfs-calviews a:hover:not(.active) { background: #16213A; }
 // Événements sans cours (site, personnels) : bleu de la charte.
 .urdfs-cc.is-site { --c: #{$urdfs-brand}; --c-bg: #{$urdfs-accent}; --c-bg-hover: #{darken($urdfs-accent, 4%)}; --c-fg: #{$urdfs-brand}; }
 html.urdfs-dark .urdfs-week { background: #111A2C; border-color: #1E2A44; }
+
+// ---------------------------------------------------------------------------
+// Ma séance (theme/urdfs/seance.php) : appel et cahier de texte d'un créneau.
+// ---------------------------------------------------------------------------
+.urdfs-seance {
+    max-width: 920px;
+    .card { border: 1px solid $urdfs-border; border-radius: .5rem; box-shadow: none; }
+    .urdfs-seance-head { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 1rem;
+        flex-wrap: wrap; text-align: left;
+        padding: 1rem 1.25rem; margin-bottom: 1rem;
+        h2 { font-size: 1.2rem; font-weight: 700; color: $urdfs-foreground; margin: .15rem 0 .5rem; }
+    }
+    .urdfs-seance-code { font-size: .78rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: $urdfs-success; }
+    .urdfs-seance-facts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .3rem;
+        li { display: flex; align-items: center; gap: .5rem; color: $urdfs-muted-fg; font-size: .92rem; }
+        li:first-child { color: $urdfs-brand; font-weight: 600; span::first-letter { text-transform: uppercase; } }
+    }
+    .urdfs-seance-ico { width: 16px; height: 16px; flex-shrink: 0; }
+    .urdfs-seance-help, .urdfs-seance-count { color: $urdfs-muted-fg; font-size: .9rem; margin: 0 0 1rem; }
+    .urdfs-seance-note { margin: 0 0 1rem; padding: .6rem .9rem; border-left: 3px solid $urdfs-warning; background: $urdfs-page; }
+    // Étapes : trois onglets reliés par un trait, l'étape courante soulignée en vert.
+    .urdfs-steps { display: grid; grid-template-columns: repeat(3, 1fr); margin-bottom: 1rem; border-bottom: 1px solid $urdfs-border;
+        a { display: flex; align-items: flex-start; gap: .5rem; padding: .6rem .25rem .7rem; color: $urdfs-muted-fg; text-decoration: none;
+            border-bottom: 3px solid transparent; margin-bottom: -1px; }
+        strong { display: block; font-size: .95rem; font-weight: 600; }
+        small { display: block; font-size: .78rem; }
+        a:hover { color: $urdfs-foreground; }
+        a.is-active { color: $urdfs-brand; border-bottom-color: $urdfs-success; strong { font-weight: 700; } }
+        a.is-done .urdfs-seance-ico { color: $urdfs-success; }
+    }
+    .urdfs-seance-panel { padding: 1.25rem 1.5rem; margin-bottom: 2rem;
+        h3 { font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: $urdfs-success; margin: 1.25rem 0 .75rem; }
+    }
+    .urdfs-seance-f { display: flex; flex-direction: column; gap: .3rem; margin: 0 0 .9rem;
+        > span { font-weight: 600; font-size: .88rem; color: $urdfs-foreground; i { font-style: normal; color: #c0392b; } }
+        textarea { resize: vertical; }
+    }
+    .urdfs-seance-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem;
+        &--ech { grid-template-columns: 1fr 200px; } }
+    .urdfs-seance-actions { display: flex; justify-content: flex-end; gap: .5rem; flex-wrap: wrap; margin-top: .5rem; }
+    .urdfs-seance-bar { display: flex; align-items: baseline; gap: .5rem 1rem; flex-wrap: wrap;
+        .urdfs-seance-help { flex: 1 1 auto; }
+        .urdfs-seance-count { font-weight: 600; color: $urdfs-foreground; }
+        .btn-link { padding: 0; font-weight: 600; }
+    }
+    .urdfs-seance-donetitle { font-size: 1.1rem !important; letter-spacing: 0 !important; text-transform: none !important;
+        color: $urdfs-foreground !important; margin: 0 0 1rem !important; }
+    .urdfs-seance-recap { list-style: none; margin: 0 0 1.25rem; padding: 0;
+        li { display: flex; align-items: center; gap: .75rem; padding: .7rem 0; border-top: 1px solid $urdfs-border; }
+        li > span { flex: 1; min-width: 0; }
+        strong, small { display: block; }
+        small { color: $urdfs-muted-fg; font-size: .85rem; }
+        .urdfs-seance-ico { width: 20px; height: 20px; }
+        .is-ok .urdfs-seance-ico { color: $urdfs-success; }
+        .is-todo .urdfs-seance-ico { color: $urdfs-warning; }
+        a { font-weight: 600; font-size: .88rem; }
+    }
+    .urdfs-seance-sign { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; padding: 1rem 1.25rem; background: $urdfs-page;
+        border-radius: .5rem;
+        > div:first-child { flex: 1 1 320px; }
+        p { margin: .2rem 0 0; color: $urdfs-muted-fg; font-size: .9rem; }
+        .urdfs-seance-actions { margin: 0; }
+    }
+}
+.urdfs-appel { list-style: none; margin: 0; padding: 0;
+    li { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .45rem 0;
+        border-top: 1px solid $urdfs-border; }
+    .urdfs-appel-who { display: flex; align-items: center; gap: .6rem; min-width: 0; font-weight: 500;
+        span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        img { border-radius: 50%; } }
+    .urdfs-appel-st { display: inline-flex; flex-shrink: 0; border: 1px solid $urdfs-border; border-radius: .375rem; overflow: hidden;
+        label { margin: 0; cursor: pointer; }
+        label + label { border-left: 1px solid $urdfs-border; }
+        input { position: absolute; opacity: 0; pointer-events: none; }
+        span { display: block; padding: .3rem .7rem; font-size: .82rem; font-weight: 600; color: $urdfs-muted-fg; }
+        label:hover span { color: $urdfs-foreground; }
+        input:focus-visible + span { outline: 2px solid $urdfs-brand; outline-offset: -2px; }
+        .is-p input:checked + span { background: $urdfs-success; color: #fff; }
+        .is-a input:checked + span { background: #c0392b; color: #fff; }
+        .is-r input:checked + span { background: #d68910; color: #fff; }
+        .is-e input:checked + span { background: $urdfs-brand; color: #fff; }
+        input:disabled + span { cursor: default; }
+    }
+}
+@media (max-width: 575.98px) {
+    .urdfs-seance .urdfs-seance-grid, .urdfs-seance .urdfs-seance-grid--ech { grid-template-columns: 1fr; }
+    .urdfs-seance .urdfs-steps small { display: none; }
+    .urdfs-appel li { flex-direction: column; align-items: flex-start; }
+}
+html.urdfs-dark .urdfs-seance .card { background: #0F172A; border-color: #1E2A44; }
+html.urdfs-dark .urdfs-seance .urdfs-seance-sign, html.urdfs-dark .urdfs-seance .urdfs-seance-note { background: #0B1220; }
+html.urdfs-dark .urdfs-appel li, html.urdfs-dark .urdfs-appel .urdfs-appel-st, html.urdfs-dark .urdfs-appel label + label { border-color: #1E2A44; }
+
+// Fiche de vacations : signature dessinée et fiches signées.
+.urdfs-sign { margin: 1.5rem 0 1rem; padding: 1rem 1.25rem; border: 1px solid $urdfs-border; border-radius: .5rem; box-shadow: none;
+    h3 { font-size: 1.05rem; font-weight: 700; margin: 0 0 .25rem; }
+    .urdfs-sign-pad { position: relative; max-width: 600px; margin: .75rem 0;
+        canvas { display: block; width: 100%; height: auto; aspect-ratio: 600 / 180; background: #fff; border: 1px dashed $urdfs-border;
+            border-radius: .375rem; touch-action: none; cursor: crosshair; }
+        .urdfs-sign-hint { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); color: $urdfs-muted-fg;
+            font-size: .88rem; pointer-events: none; }
+        .btn-link { position: absolute; right: .25rem; bottom: .25rem; padding: .1rem .4rem; }
+    }
+    .urdfs-sign-attest { display: flex; gap: .5rem; align-items: center; margin: 0 0 .75rem; font-weight: 500; }
+}
+.urdfs-signed { margin: 1rem 0 2rem;
+    h3 { font-size: 1.05rem; font-weight: 700; margin: 0 0 .5rem; }
+    .urdfs-sign-links a { margin-right: 1rem; font-weight: 600; }
+}
+html.urdfs-dark .urdfs-sign { background: #0F172A; border-color: #1E2A44; }
+
+// Cahier de texte : formulaire « Nouvelle fiche » (gabarit urdfs-cdt-v2).
+.urdfs-cdt-form {
+    max-width: 960px;
+    .urdfs-cdt-sec { background: #fff; border: 1px solid $urdfs-border; border-radius: .5rem; padding: 1rem 1.25rem; margin-bottom: 1rem;
+        h3 { font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: $urdfs-success; margin: 0 0 .75rem; } }
+    .urdfs-cdt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem;
+        &--4 { grid-template-columns: 2fr 1fr 1fr 1fr; } }
+    .urdfs-cdt-f { margin-bottom: .85rem; min-width: 0;
+        > .d-inline-flex, > div[title]:not(.d-flex) { display: block !important; width: 100%; }
+        > div[title] > label { position: absolute; margin: 0; }
+        input[type=text], textarea, select:not([id$=_content1]) { width: 100% !important; max-width: none; }
+        // Date : jour, mois, année sur une ligne.
+        > div.d-flex { flex-wrap: nowrap !important; gap: .4rem;
+            select { width: auto !important; flex: 1 1 0; min-width: 0; margin: 0 !important; } }
+        small { display: block; color: $urdfs-muted-fg; font-size: .78rem; margin-top: .2rem; }
+    }
+    .urdfs-cdt-l { display: block; font-weight: 600; font-size: .88rem; margin-bottom: .3rem; color: $urdfs-foreground;
+        i { font-style: normal; color: #c0392b; } }
+    // Sans le superflu : icône « requis » (l'astérisque du libellé suffit), choix du format, barre de menus de l'éditeur.
+    .inline-req, select[id$=_content1], label[for$=_content1] { display: none !important; }
+    .tox .tox-menubar, .tox .tox-statusbar { display: none !important; }
+    .tox-tinymce { border-radius: .375rem !important; border-color: $urdfs-border !important; }
+}
+@media (max-width: 767.98px) {
+    .urdfs-cdt-form .urdfs-cdt-grid, .urdfs-cdt-form .urdfs-cdt-grid--4 { grid-template-columns: 1fr; }
+}
+html.urdfs-dark .urdfs-cdt-form .urdfs-cdt-sec { background: #0F172A; border-color: #1E2A44; }

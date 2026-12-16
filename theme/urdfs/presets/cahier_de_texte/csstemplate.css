@@ -1,26 +1,23 @@
-/* Cahier de texte URDFS : couleurs de la charte (bleu #143876, vert #06843c). */
+/* Cahier de texte URDFS (urdfs-cdt-v2) : couleurs de la charte (bleu #143876, vert #06843c). */
 .urdfs-cdt-intro { color: #5b6779; margin-bottom: 1rem; }
 .urdfs-cdt-entry {
     display: flex; gap: 1.25rem; align-items: flex-start;
     padding: 1rem 1.25rem; margin-bottom: .75rem;
-    background: #fff; border: 1px solid #e7ebf1; border-left: 4px solid #143876;
-    border-radius: 0 12px 12px 0;
+    background: #fff; border: 1px solid #e7ebf1; border-radius: .5rem; position: relative;
 }
+.urdfs-cdt-entry::before { content: ""; position: absolute; left: 0; top: 15%; height: 70%; width: 3px; background: #06843c; }
 .urdfs-cdt-when { min-width: 9rem; }
 .urdfs-cdt-date { font-weight: 700; color: #143876; }
 .urdfs-cdt-time, .urdfs-cdt-meta, .urdfs-cdt-due { color: #5b6779; font-size: .9rem; }
 .urdfs-cdt-body { flex: 1; min-width: 0; }
-.urdfs-cdt-title { display: flex; gap: .5rem; align-items: center; font-weight: 600; margin-bottom: .35rem; }
+.urdfs-cdt-title { font-weight: 600; margin-bottom: .35rem; }
 .urdfs-cdt-title a { color: #143876; }
-.urdfs-cdt-type {
-    display: inline-block; padding: .1rem .55rem; border-radius: 999px;
-    background: #eaf7ef; color: #06843c; font-size: .8rem; font-weight: 700;
-}
+.urdfs-cdt-type { font-size: .78rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #06843c; }
 .urdfs-cdt-work { margin-bottom: .25rem; }
 .urdfs-cdt-actions { margin-left: auto; }
-.urdfs-cdt-single { background: #fff; border: 1px solid #e7ebf1; border-top: 4px solid #143876; border-radius: 12px; padding: 1.5rem; }
-.urdfs-cdt-single-head { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
-.urdfs-cdt-single-title { color: #143876; margin: .4rem 0 .2rem; }
-.urdfs-cdt-single h4 { color: #143876; font-size: 1rem; margin-top: 1.25rem; }
-.urdfs-cdt-row { display: flex; flex-wrap: wrap; gap: 0 2rem; }
-@media (max-width: 700px) { .urdfs-cdt-entry { flex-direction: column; gap: .5rem; } }
+.urdfs-cdt-single { background: #fff; border: 1px solid #e7ebf1; border-radius: .5rem; padding: 1.5rem; }
+.urdfs-cdt-single-head { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: .5rem; }
+.urdfs-cdt-single-title { color: #143876; margin: .3rem 0 .2rem; }
+.urdfs-cdt-single h4 { color: #143876; font-size: .95rem; font-weight: 700; margin-top: 1.25rem; }
+.urdfs-cdt-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2rem; }
+@media (max-width: 700px) { .urdfs-cdt-entry { flex-direction: column; gap: .5rem; } .urdfs-cdt-cols { grid-template-columns: 1fr; } }

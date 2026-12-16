@@ -49,3 +49,80 @@ $string['gcal_echec'] = 'The slot is saved, but Google Calendar could not be upd
 $string['gcal_err_cle'] = 'Service account key missing or unreadable ({$a}).';
 $string['gcal_err_jeton'] = 'Google refused access: {$a}. Check domain-wide delegation (client ID, scopes) and the organiser account.';
 $string['gcal_err_reseau'] = 'Google Calendar unreachable: {$a}';
+
+// My session: roll call and class log of a timetable slot.
+$string['seance_titre'] = 'My session';
+$string['seance_refus'] = 'This session is reserved for its teacher and the course tutors.';
+$string['seance_rejoindre'] = 'Join the video call';
+$string['seance_tot'] = 'Entry opens on {$a}, 15 minutes before the session starts.';
+$string['seance_ferme'] = 'The entry period (24 h after the session) is over. Contact the administration for a correction.';
+$string['seance_jusqua'] = 'Can be edited until {$a}.';
+$string['seance_appel'] = 'Roll call';
+$string['seance_touspresents'] = 'All present';
+$string['seance_aide_appel'] = 'Everyone is present by default: only tap the absent and late students.';
+$string['seance_appelfait'] = 'Roll call already saved: you can correct it.';
+$string['seance_sanspresence'] = 'This slot has no attendance session.';
+$string['seance_sansetudiant'] = 'No student enrolled in this course.';
+$string['seance_cahier'] = 'Class log';
+$string['seance_aide_cahier'] = 'Session of {$a}, taken from the timetable. Only write what was done; only the title is required.';
+$string['seance_aide_cahier_fait'] = 'Entry already saved: you can complete it.';
+$string['seance_intitule'] = 'Session title';
+$string['seance_intitule_ph'] = 'E.g. Chapter 2: arrays';
+$string['seance_contenu'] = 'Content covered';
+$string['seance_travail'] = 'Homework';
+$string['seance_echeance'] = 'Due on';
+$string['seance_vacation'] = 'Teaching hours sheet';
+$string['seance_vacation_txt'] = 'Nothing to fill in: once the class log is saved, this session counts for {$a->h} on your sheet ({$a->attr} assigned in this course). You check and sign it from your hours sheet.';
+$string['seance_voirfiche'] = 'View the sheet';
+$string['seance_valider'] = 'Save the session';
+$string['seance_ok'] = 'Session saved.';
+$string['seance_err_intitule'] = 'Enter the session title to save the class log.';
+$string['seance_cahierintro'] = 'The course sessions: content covered and homework. Filled in after each session, from “My session”.';
+$string['seance_faire'] = 'Take the roll call and log';
+$string['seance_acompleter'] = 'Session to complete';
+
+$string['seance_cahier_ok'] = 'Class log saved.';
+$string['seance_appel_ok'] = 'Roll call saved.';
+$string['seance_etape_cahier'] = 'Class log';
+$string['seance_etape_appel'] = 'Roll call';
+$string['seance_etape_fin'] = 'Hours sheet';
+$string['seance_etat_fait'] = 'Done';
+$string['seance_etat_afaire'] = 'To do';
+$string['seance_etat_pret'] = 'To sign';
+$string['seance_deroulement'] = 'Course of the session';
+$string['seance_evaluation'] = 'Assessment';
+$string['seance_r_objectifs'] = 'Session objectives';
+$string['seance_r_competences'] = 'Target skills';
+$string['seance_r_contenu'] = 'Content covered';
+$string['seance_r_supports'] = 'Materials and tools used';
+$string['seance_r_methodes'] = 'Teaching methods';
+$string['seance_r_travail'] = 'Homework and assignments';
+$string['seance_ph_objectifs'] = 'What students should be able to do by the end of the session';
+$string['seance_ph_competences'] = 'E.g. C1 - Transport goods';
+$string['seance_ph_contenu'] = 'Topics covered, exercises done';
+$string['seance_ph_supports'] = 'Slides, handout, software, video…';
+$string['seance_ph_methodes'] = 'Lecture, case study, group work…';
+$string['seance_ph_travail'] = 'Exercises, reading, assignment due…';
+$string['seance_suivant_appel'] = 'Save and go to roll call';
+$string['seance_suivant_fin'] = 'Save roll call and finish';
+$string['seance_suivant_cahier'] = 'Save roll call and fill in the log';
+$string['seance_enregistrer'] = 'Save';
+$string['seance_precedent'] = 'Back to the log';
+$string['seance_fin_titre'] = 'Session saved';
+$string['seance_fin_incomplet'] = 'The session still needs to be completed';
+$string['seance_fin_fiche'] = 'This session counts for {$a} on your hours sheet. Check and sign it now, or later from “Hours sheet”.';
+$string['seance_modifier'] = 'Edit';
+$string['seance_completer'] = 'Complete';
+$string['seance_plustard'] = 'Later';
+$string['seance_signer'] = 'Check and sign my sheet';
+$string['rappel_fin_sujet'] = '{$a->cours}: {$a->reste} before {$a->fin}';
+$string['rappel_fin_tout'] = 'roll call and class log to do';
+$string['rappel_fin_appel'] = 'roll call to do';
+$string['rappel_fin_cahier'] = 'class log to fill in';
+$string['rappel_fin_texte'] = 'Hello,
+
+Your {$a->cours} session ends at {$a->fin}: {$a->reste}.
+It takes a minute, and the session will count on your hours sheet: {$a->url}
+
+Université Rose Dieng France-Sénégal';
+$string['rappel_fin_html'] = '<p>Hello,</p><p>Your <strong>{$a->cours}</strong> session ends at <strong>{$a->fin}</strong>: {$a->reste}.<br>It takes a minute, and the session will count on your hours sheet.</p><p><a href="{$a->url}">Open my session</a></p><p>Université Rose Dieng France-Sénégal</p>';

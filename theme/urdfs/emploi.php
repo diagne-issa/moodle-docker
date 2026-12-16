@@ -319,7 +319,8 @@ if ($planner) {
             $lieufields = function (?stdClass $cr = null): string {
                 $mode = $cr->mode ?? 'presentiel';
                 $lien = (string) ($cr->lien ?? '');
-                $visio = $lien === '' ? 'bbb' : ($lien === 'bbb' ? 'bbb' : 'url');
+                $visio = in_array($lien, ['', 'bbb'], true) ? 'bbb' : ($lien === 'meet' ? 'meet' : 'url');
+                $gmeet = \local_urdfs\google_agenda::actif();
                 $modes = '';
                 foreach (emploi::MODES as $m) {
                     $modes .= '<option value="' . $m . '"' . ($m === $mode ? ' selected' : '') . '>'
@@ -336,6 +337,8 @@ if ($planner) {
                         . $salles . '</select></label>'
                     . '<label data-lieu-visio>' . theme_urdfs_str('edt_visio') . '<select name="visio" class="form-select">'
                         . '<option value="bbb"' . ($visio === 'bbb' ? ' selected' : '') . '>' . theme_urdfs_str('edt_visio_bbb') . '</option>'
+                        . ($gmeet || $visio === 'meet' ? '<option value="meet"' . ($visio === 'meet' ? ' selected' : '') . '>'
+                            . theme_urdfs_str('edt_visio_meet') . '</option>' : '')
                         . '<option value="url"' . ($visio === 'url' ? ' selected' : '') . '>' . theme_urdfs_str('edt_visio_url') . '</option>'
                         . '</select></label>'
                     . '<label data-lieu-url>' . theme_urdfs_str('edt_url') . '<input type="url" name="url" class="form-control"'

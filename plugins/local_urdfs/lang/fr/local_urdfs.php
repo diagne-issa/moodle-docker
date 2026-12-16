@@ -49,3 +49,80 @@ $string['gcal_echec'] = 'Le créneau est enregistré, mais Google Agenda n’a p
 $string['gcal_err_cle'] = 'Clé du compte de service introuvable ou illisible ({$a}).';
 $string['gcal_err_jeton'] = 'Google a refusé l’accès : {$a}. Vérifiez la délégation au niveau du domaine (ID client, champs d’application) et le compte organisateur.';
 $string['gcal_err_reseau'] = 'Google Agenda injoignable : {$a}';
+
+// Ma séance : appel et cahier de texte d'un créneau.
+$string['seance_titre'] = 'Ma séance';
+$string['seance_refus'] = 'Cette séance est réservée à son intervenant(e) et aux tuteur(rice)s du cours.';
+$string['seance_rejoindre'] = 'Rejoindre la visio';
+$string['seance_tot'] = 'La saisie ouvre le {$a}, 15 minutes avant le début de la séance.';
+$string['seance_ferme'] = 'Le délai de saisie (24 h après la séance) est passé. Pour une correction, contactez l’administration.';
+$string['seance_jusqua'] = 'Modifiable jusqu’au {$a}.';
+$string['seance_appel'] = 'Appel';
+$string['seance_touspresents'] = 'Tous présents';
+$string['seance_aide_appel'] = 'Tout le monde est présent par défaut : touchez seulement les absent(e)s et les retards.';
+$string['seance_appelfait'] = 'Appel déjà enregistré : vous pouvez le corriger.';
+$string['seance_sanspresence'] = 'Ce créneau n’a pas de séance de présence.';
+$string['seance_sansetudiant'] = 'Aucun(e) étudiant(e) inscrit(e) dans ce cours.';
+$string['seance_cahier'] = 'Cahier de texte';
+$string['seance_aide_cahier'] = 'Séance du {$a}, reprise de l’emploi du temps. Écrivez seulement ce qui a été fait ; seul l’intitulé est obligatoire.';
+$string['seance_aide_cahier_fait'] = 'Fiche déjà enregistrée : vous pouvez la compléter.';
+$string['seance_intitule'] = 'Intitulé de la séance';
+$string['seance_intitule_ph'] = 'Ex. Chapitre 2 : les tableaux';
+$string['seance_contenu'] = 'Contenu traité';
+$string['seance_travail'] = 'Travail à faire';
+$string['seance_echeance'] = 'À rendre pour le';
+$string['seance_vacation'] = 'Fiche de vacations';
+$string['seance_vacation_txt'] = 'Rien à remplir : une fois le cahier de texte enregistré, cette séance compte pour {$a->h} sur votre fiche ({$a->attr} attribuées dans ce cours). Vous la vérifiez et la signez depuis votre fiche de vacations.';
+$string['seance_voirfiche'] = 'Voir la fiche';
+$string['seance_valider'] = 'Valider la séance';
+$string['seance_ok'] = 'Séance enregistrée.';
+$string['seance_err_intitule'] = 'Indiquez l’intitulé de la séance pour enregistrer le cahier de texte.';
+$string['seance_cahierintro'] = 'Les séances du cours : contenu traité et travail à faire. Rempli après chaque séance, depuis « Ma séance ».';
+$string['seance_faire'] = 'Faire l’appel et le cahier';
+$string['seance_acompleter'] = 'Séance à compléter';
+
+$string['seance_cahier_ok'] = 'Cahier de texte enregistré.';
+$string['seance_appel_ok'] = 'Appel enregistré.';
+$string['seance_etape_cahier'] = 'Cahier de texte';
+$string['seance_etape_appel'] = 'Appel';
+$string['seance_etape_fin'] = 'Fiche de vacations';
+$string['seance_etat_fait'] = 'Fait';
+$string['seance_etat_afaire'] = 'À faire';
+$string['seance_etat_pret'] = 'À signer';
+$string['seance_deroulement'] = 'Déroulement';
+$string['seance_evaluation'] = 'Évaluation';
+$string['seance_r_objectifs'] = 'Objectifs de la séance';
+$string['seance_r_competences'] = 'Compétences visées';
+$string['seance_r_contenu'] = 'Contenu traité';
+$string['seance_r_supports'] = 'Supports et outils utilisés';
+$string['seance_r_methodes'] = 'Méthodes pédagogiques';
+$string['seance_r_travail'] = 'Devoirs et travaux demandés';
+$string['seance_ph_objectifs'] = 'Ce que les étudiant(e)s doivent savoir faire à la fin de la séance';
+$string['seance_ph_competences'] = 'Ex. C1 - Transporter des marchandises';
+$string['seance_ph_contenu'] = 'Notions abordées, exercices faits';
+$string['seance_ph_supports'] = 'Diaporama, polycopié, logiciel, vidéo…';
+$string['seance_ph_methodes'] = 'Cours magistral, étude de cas, travail en groupe…';
+$string['seance_ph_travail'] = 'Exercices, lectures, devoir à rendre…';
+$string['seance_suivant_appel'] = 'Enregistrer et passer à l’appel';
+$string['seance_suivant_fin'] = 'Enregistrer l’appel et terminer';
+$string['seance_suivant_cahier'] = 'Enregistrer l’appel et remplir le cahier';
+$string['seance_enregistrer'] = 'Enregistrer';
+$string['seance_precedent'] = 'Retour au cahier';
+$string['seance_fin_titre'] = 'Séance enregistrée';
+$string['seance_fin_incomplet'] = 'Il reste à compléter la séance';
+$string['seance_fin_fiche'] = 'Cette séance compte pour {$a} sur votre fiche de vacations. Vérifiez-la et signez-la maintenant, ou plus tard depuis « Fiche de vacations ».';
+$string['seance_modifier'] = 'Modifier';
+$string['seance_completer'] = 'Compléter';
+$string['seance_plustard'] = 'Plus tard';
+$string['seance_signer'] = 'Vérifier et signer ma fiche';
+$string['rappel_fin_sujet'] = '{$a->cours} : {$a->reste} avant {$a->fin}';
+$string['rappel_fin_tout'] = 'appel et cahier de texte à faire';
+$string['rappel_fin_appel'] = 'appel à faire';
+$string['rappel_fin_cahier'] = 'cahier de texte à remplir';
+$string['rappel_fin_texte'] = 'Bonjour,
+
+Votre séance de {$a->cours} se termine à {$a->fin} : {$a->reste}.
+Cela prend une minute, et la séance comptera sur votre fiche de vacations : {$a->url}
+
+Université Rose Dieng France-Sénégal';
+$string['rappel_fin_html'] = '<p>Bonjour,</p><p>Votre séance de <strong>{$a->cours}</strong> se termine à <strong>{$a->fin}</strong> : {$a->reste}.<br>Cela prend une minute, et la séance comptera sur votre fiche de vacations.</p><p><a href="{$a->url}">Ouvrir ma séance</a></p><p>Université Rose Dieng France-Sénégal</p>';

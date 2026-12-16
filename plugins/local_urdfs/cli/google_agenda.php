@@ -6,7 +6,8 @@
  *   php local/urdfs/cli/google_agenda.php --essai      # + événement d'essai créé puis supprimé
  *   php local/urdfs/cli/google_agenda.php --sujet=x@urdfs.edu.sn   # règle le compte organisateur
  *
- * L'essai ne crée qu'un événement sans invité dans l'agenda de l'organisateur.
+ * L'essai crée un événement avec une réunion Google Meet dans l'agenda de l'organisateur
+ * (en mode test, seule l'adresse de test est invitée), puis le supprime.
  * Le contenu de la clé n'est jamais affiché.
  *
  * @package    local_urdfs
@@ -67,12 +68,13 @@ foreach ($DB->get_records('local_urdfs_salle', ['actif' => 1], 'nom') as $s) {
 }
 
 if ($options['essai']) {
-    echo "\n# Événement d'essai (sans invité)\n";
+    echo "\n# Événement d'essai avec Google Meet\n";
     $cr = (object) ['id' => 0, 'timestart' => usergetmidnight(time() + DAYSECS, core_date::get_server_timezone()) + 7 * HOURSECS,
-        'duree' => 15];
+        'duree' => 15, 'lien' => 'meet'];
     $contenu = ['titre' => 'Essai de connexion Moodle', 'lieu' => '', 'description' => 'Créé puis supprimé par la commande de vérification.',
         'url' => $CFG->wwwroot, 'groupe' => '', 'salle' => ''];
     echo '  Création     : ' . (google_agenda::synchroniser($cr, $contenu) ? 'OK' : 'ÉCHEC ' . google_agenda::$erreur) . "\n";
+    echo '  Google Meet  : ' . (google_agenda::$meet !== '' ? 'lien créé (' . google_agenda::$meet . ')' : 'NON créé') . "\n";
     $ev = google_agenda::lire(0);
     echo '  Relecture    : ' . ($ev ? ($ev['summary'] ?? '') . ' — ' . ($ev['start']['dateTime'] ?? '') . ' — organisateur '
         . ($ev['organizer']['email'] ?? '') : 'introuvable') . "\n";

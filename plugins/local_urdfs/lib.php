@@ -12,11 +12,23 @@ defined('MOODLE_INTERNAL') || die();
  */
 function local_urdfs_pluginfile($course, $cm, $context, $filearea, $args, $forcedownload, array $options = []) {
     global $DB;
-    if ($context->contextlevel != CONTEXT_SYSTEM || !in_array($filearea, ['reclamation', 'podcast'], true)) {
+    if ($context->contextlevel != CONTEXT_SYSTEM || !in_array($filearea, ['reclamation', 'podcast', 'fiche'], true)) {
         return false;
     }
     require_login(null, false);
     $itemid = (int) array_shift($args);
+    if ($filearea === 'fiche') {
+        // Fiche de vacations signée : son intervenant(e) et ceux qui consultent les fiches.
+        $f = $DB->get_record('local_urdfs_fiche', ['id' => $itemid]);
+        if (!$f || !\local_urdfs\fiche::peut_voir($f)) {
+            return false;
+        }
+        $file = get_file_storage()->get_file($context->id, 'local_urdfs', 'fiche', $itemid, '/', array_pop($args));
+        if (!$file || $file->is_directory()) {
+            return false;
+        }
+        send_stored_file($file, 0, 0, $forcedownload, $options);
+    }
     if ($filearea === 'podcast') {
         // Épisode de podcast : écoute en continu (avec reprise de lecture) ou téléchargement.
         $p = $DB->get_record('local_urdfs_podcast', ['id' => $itemid]);
