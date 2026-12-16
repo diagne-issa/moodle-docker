@@ -78,7 +78,7 @@ $string['seance_valider'] = 'Save the session';
 $string['seance_ok'] = 'Session saved.';
 $string['seance_err_intitule'] = 'Enter the session title to save the class log.';
 $string['seance_cahierintro'] = 'The course sessions: content covered and homework. Filled in after each session, from “My session”.';
-$string['seance_faire'] = 'Take the roll call and log';
+$string['seance_faire'] = 'Fill in the log and take the roll call';
 $string['seance_acompleter'] = 'Session to complete';
 
 $string['seance_cahier_ok'] = 'Class log saved.';
@@ -126,3 +126,4 @@ It takes a minute, and the session will count on your hours sheet: {$a->url}
 
 Université Rose Dieng France-Sénégal';
 $string['rappel_fin_html'] = '<p>Hello,</p><p>Your <strong>{$a->cours}</strong> session ends at <strong>{$a->fin}</strong>: {$a->reste}.<br>It takes a minute, and the session will count on your hours sheet.</p><p><a href="{$a->url}">Open my session</a></p><p>Université Rose Dieng France-Sénégal</p>';
+$string['seance_rien'] = 'No session is waiting for roll call or the class log. Here is your week.';

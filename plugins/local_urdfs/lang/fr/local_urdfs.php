@@ -78,7 +78,7 @@ $string['seance_valider'] = 'Valider la séance';
 $string['seance_ok'] = 'Séance enregistrée.';
 $string['seance_err_intitule'] = 'Indiquez l’intitulé de la séance pour enregistrer le cahier de texte.';
 $string['seance_cahierintro'] = 'Les séances du cours : contenu traité et travail à faire. Rempli après chaque séance, depuis « Ma séance ».';
-$string['seance_faire'] = 'Faire l’appel et le cahier';
+$string['seance_faire'] = 'Remplir le cahier et faire l’appel';
 $string['seance_acompleter'] = 'Séance à compléter';
 
 $string['seance_cahier_ok'] = 'Cahier de texte enregistré.';
@@ -126,3 +126,4 @@ Cela prend une minute, et la séance comptera sur votre fiche de vacations : {$a
 
 Université Rose Dieng France-Sénégal';
 $string['rappel_fin_html'] = '<p>Bonjour,</p><p>Votre séance de <strong>{$a->cours}</strong> se termine à <strong>{$a->fin}</strong> : {$a->reste}.<br>Cela prend une minute, et la séance comptera sur votre fiche de vacations.</p><p><a href="{$a->url}">Ouvrir ma séance</a></p><p>Université Rose Dieng France-Sénégal</p>';
+$string['seance_rien'] = 'Aucune séance n’attend l’appel ou le cahier de texte. Voici votre semaine.';

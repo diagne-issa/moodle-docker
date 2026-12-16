@@ -523,7 +523,7 @@ function theme_urdfs_nav_tree(): array {
  * @return array
  */
 function theme_urdfs_nav_tree_teacher(): array {
-    global $CFG;
+    global $CFG, $USER;
 
     // Les cours ou l'utilisateur enseigne. Un outil par cours (étudiants,
     // devoirs...) mène à la page « Mes classes » qui les présente en catalogue
@@ -531,8 +531,20 @@ function theme_urdfs_nav_tree_teacher(): array {
     $courses = theme_urdfs_get_teacher_courses();
     $o = fn(string $key): array => theme_urdfs_outil_item($courses, $key);
 
-    $pilotage = [
+    // Menu rangé selon le travail de l'enseignant(e) : le quotidien en haut
+    // (Ma séance mise en avant quand une séance attend l'appel ou le cahier),
+    // puis les séances, l'évaluation, les étudiant(e)s et les ressources.
+    $afaire = null;
+    try {
+        $afaire = \local_urdfs\seance::a_completer((int) $USER->id);
+    } catch (Throwable $e) {
+        // Pas de mise en avant si la vérification échoue.
+    }
+    $quotidien = [
         ['label' => theme_urdfs_str('nav_dashboard'), 'icon' => 'gauge-high', 'url' => '/my/'],
+        ['label' => theme_urdfs_str('nav_myseance'), 'icon' => 'clipboard-user', 'url' => '/theme/urdfs/seance.php',
+            'note' => $afaire ? theme_urdfs_str('nav_myseance_todo') : ''],
+        ['label' => theme_urdfs_str('nav_mytimetable'), 'icon' => 'calendar-week', 'url' => '/calendar/view.php?view=month'],
         ['label' => theme_urdfs_str('nav_mycourses'), 'icon' => 'book', 'url' => '/my/courses.php'],
     ];
     // Création de cours sur demande : l'enseignant décrit le cours voulu, un
@@ -540,44 +552,33 @@ function theme_urdfs_nav_tree_teacher(): array {
     try {
         if (!empty($CFG->enablecourserequests)
                 && core_course_category::make_categories_list('moodle/course:request')) {
-            $pilotage[] = ['label' => theme_urdfs_str('nav_requestcourse'), 'icon' => 'circle-plus', 'url' => '/course/request.php'];
+            $quotidien[] = ['label' => theme_urdfs_str('nav_requestcourse'), 'icon' => 'circle-plus', 'url' => '/course/request.php'];
         }
     } catch (Throwable $e) {
         // Pas de lien si la vérification échoue.
     }
-    $tree = [
-        ['group' => theme_urdfs_str('nav_pilotage'), 'items' => $pilotage],
-    ];
+    $quotidien[] = ['label' => theme_urdfs_str('nav_messages'), 'icon' => 'comments', 'url' => '/message/index.php'];
+    $tree = [['group' => theme_urdfs_str('nav_myspace'), 'items' => $quotidien]];
 
-    // Le menu est découpé en petits groupes repliables (voir urdfs_sidebar) :
-    // seul le groupe utile est ouvert, le reste se déplie au besoin.
+    // Mes séances : ce qui se remplit après chaque cours et ce qui en découle.
+    $tree[] = ['group' => theme_urdfs_str('nav_myseances'), 'items' => array_merge($o('cahier'), $o('presences'),
+        [['label' => theme_urdfs_str('nav_hoursheet'), 'icon' => 'file-signature', 'url' => '/theme/urdfs/heures.php']])];
 
-    // Mes étudiants : qui ils sont, leurs notes, leur assiduité.
-    $etudiants = array_merge($o('etudiants'), $o('notes'), $o('presences'));
-    if ($etudiants) {
+    // Évaluation : ce que l'enseignant(e) donne à faire et corrige.
+    if ($evaluation = array_merge($o('devoirs'), $o('quiz'), $o('notes'))) {
+        $tree[] = ['group' => theme_urdfs_str('nav_evaluation'), 'items' => $evaluation];
+    }
+
+    // Mes étudiant(e)s : les suivre et les accompagner.
+    if ($etudiants = array_merge($o('etudiants'), $o('rendezvous'), $o('questionnaires'), $o('checklists'),
+            $o('badges'), $o('attestations'))) {
         $tree[] = ['group' => theme_urdfs_str('nav_mystudents'), 'items' => $etudiants];
     }
 
-    // Activités : ce que l'enseignant crée et corrige dans ses cours.
-    $activites = array_merge($o('devoirs'), $o('quiz'), $o('questionnaires'), $o('rendezvous'), $o('checklists'));
-    if ($activites) {
-        $tree[] = ['group' => theme_urdfs_str('nav_activities'), 'items' => $activites];
-    }
-
-    // Suivi : séances (cahier de texte, fiche de vacations calculée à partir
-    // des séances saisies) et reconnaissance (attestations, badges).
-    $suivi = array_merge(
-        $o('cahier'),
-        [['label' => theme_urdfs_str('nav_hoursheet'), 'icon' => 'file-signature', 'url' => '/theme/urdfs/heures.php'],
-         ['label' => theme_urdfs_str('nav_documents'), 'icon' => 'folder-open', 'url' => '/theme/urdfs/documents.php'],
-         ['label' => theme_urdfs_str('nav_reclamations'), 'icon' => 'flag', 'url' => '/theme/urdfs/reclamations.php']],
-        $o('attestations'),
-        $o('badges'));
-    $tree[] = ['group' => theme_urdfs_str('nav_monitoring'), 'items' => $suivi];
-
-    $tree[] = ['group' => theme_urdfs_str('nav_organisation'), 'items' => [
-        ['label' => theme_urdfs_str('nav_mytimetable'), 'icon' => 'calendar-week', 'url' => '/calendar/view.php?view=month'],
-        ['label' => theme_urdfs_str('nav_messages'), 'icon' => 'comments', 'url' => '/message/index.php'],
+    // Ressources : documents administratifs, réclamations, podcasts.
+    $tree[] = ['group' => theme_urdfs_str('nav_resources'), 'items' => [
+        ['label' => theme_urdfs_str('nav_documents'), 'icon' => 'folder-open', 'url' => '/theme/urdfs/documents.php'],
+        ['label' => theme_urdfs_str('nav_reclamations'), 'icon' => 'flag', 'url' => '/theme/urdfs/reclamations.php'],
         ['label' => theme_urdfs_str('nav_podcasts'), 'icon' => 'podcast', 'url' => '/theme/urdfs/podcasts.php'],
     ]];
 

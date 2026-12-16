@@ -745,11 +745,15 @@ JS
                     }
                     $html .= '</div></div>';
                 } else {
-                    // Élément simple : lien direct vers la page.
-                    $html .= '<a class="urdfs-link" href="' . $itemurl . '"'
+                    // Élément simple : lien direct vers la page ; « note » le met en avant (ex. « à faire »).
+                    $note = (string) ($item['note'] ?? '');
+                    $html .= '<a class="urdfs-link' . ($note !== '' ? ' urdfs-link--todo' : '') . '" href="' . $itemurl . '"'
                            . (!empty($item['external']) ? ' target="_blank" rel="noopener"' : '') . '>';
                     $html .= lucide::svg($item['icon']);
                     $html .= '<span class="urdfs-lbl">' . s($item['label']) . '</span>';
+                    if ($note !== '') {
+                        $html .= '<span class="urdfs-link-note">' . s($note) . '</span>';
+                    }
                     $html .= '</a>';
                 }
 

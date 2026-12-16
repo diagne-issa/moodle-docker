@@ -39,7 +39,17 @@ if ($eventid = optional_param('event', 0, PARAM_INT)) {
     redirect($cm ? new moodle_url('/mod/' . $event->modulename . '/view.php', ['id' => $cm->id])
         : new moodle_url('/calendar/view.php', ['view' => 'day', 'time' => $event->timestart]));
 }
-$id = required_param('id', PARAM_INT);
+// Sans créneau (menu « Ma séance ») : la séance qui attend l'appel ou le cahier,
+// sinon l'emploi du temps de la semaine.
+$id = optional_param('id', 0, PARAM_INT);
+if (!$id) {
+    require_login();
+    if ($afaire = seance::a_completer((int) $USER->id)) {
+        redirect(new moodle_url('/theme/urdfs/seance.php', ['id' => $afaire->id]));
+    }
+    redirect(new moodle_url('/theme/urdfs/semaine.php'), get_string('seance_rien', 'local_urdfs'), null,
+        \core\output\notification::NOTIFY_INFO);
+}
 $cr = $DB->get_record('local_urdfs_creneau', ['id' => $id], '*', MUST_EXIST);
 $course = get_course($cr->courseid);
 require_login($course, false);

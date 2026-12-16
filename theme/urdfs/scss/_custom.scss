@@ -1268,7 +1268,7 @@ $urdfs-navbar-h: 64px;
     .urdfs-group-label { text-align: center; padding: 0 0 0.35rem; font-size: 0; }
     .urdfs-group-label::after { content: "•"; font-size: 0.8rem; }
     .urdfs-link { justify-content: center; padding: 0; }
-    .urdfs-lbl, .urdfs-chev { display: none; }
+    .urdfs-lbl, .urdfs-chev, .urdfs-link-note { display: none; }
     .urdfs-subnav { display: none; }
     .urdfs-collapse { justify-content: center; padding: 0; }
     .urdfs-foot-text { display: none; }
@@ -10838,3 +10838,9 @@ html.urdfs-dark .urdfs-sign { background: #0F172A; border-color: #1E2A44; }
     .urdfs-cdt-form .urdfs-cdt-grid, .urdfs-cdt-form .urdfs-cdt-grid--4 { grid-template-columns: 1fr; }
 }
 html.urdfs-dark .urdfs-cdt-form .urdfs-cdt-sec { background: #0F172A; border-color: #1E2A44; }
+
+// Menu : élément mis en avant (« Ma séance » quand une séance attend l'appel ou le cahier).
+.urdfs-link--todo {
+    .urdfs-link-note { flex-shrink: 0; font-size: .72rem; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: #3ddc84; }
+    .urdfs-lbl { font-weight: 600; }
+}
