@@ -1,12 +1,12 @@
 # Plateforme d'apprentissage de l'Université Rose Dieng France-Sénégal
 
-Moodle 5.1.6 conteneurisé, entièrement re-habillé aux couleurs de l'URDFS, avec un espace de
+Moodle 5.1.10 conteneurisé, entièrement re-habillé aux couleurs de l'URDFS, avec un espace de
 travail par profil, une vitrine publique de l'offre de formation, une connexion unique par le Hub
 URDFS et un modèle de permissions à moindre privilège.
 
 | Repère | Valeur |
 |---|---|
-| Version de Moodle | **5.1.6**, figée |
+| Version de Moodle | **5.1.10**, figée |
 | Adresse de développement | `https://moodle.urdfs.dev` |
 | Emplacement | `urdfs-hub/integrations/moodle`, logiciel externe intégré au Hub |
 | Connexion | Hub URDFS (Keycloak), voir [Connexion unique](technique/sso.md) |
@@ -14,7 +14,7 @@ URDFS et un modèle de permissions à moindre privilège.
 
 ## De quoi s'agit-il
 
-Cette plateforme est une instance **Moodle 5.1.6** exécutée dans Docker et personnalisée pour
+Cette plateforme est une instance **Moodle 5.1.10** exécutée dans Docker et personnalisée pour
 l'Université Rose Dieng France-Sénégal. L'objectif du projet est double : offrir un LMS complet et
 fonctionnel, et le rendre visuellement méconnaissable d'un Moodle standard, avec une identité URDFS
 de bout en bout, du formulaire de connexion aux tableaux de notes.

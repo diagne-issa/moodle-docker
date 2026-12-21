@@ -1,7 +1,7 @@
 FROM moodlehq/moodle-php-apache:8.3-bookworm
 
 # Version Moodle FIGEE sur un tag git precis (pas une branche mouvante).
-ARG MOODLE_BRANCH=v5.1.6
+ARG MOODLE_BRANCH=v5.1.10
 
 ENV COMPOSER_ALLOW_SUPERUSER=1
 
@@ -70,8 +70,9 @@ RUN git clone --branch ${COMPLETION_PROGRESS_BRANCH} --depth 1 \
         /var/www/html/public/blocks/completion_progress \
     && rm -rf /var/www/html/public/blocks/completion_progress/.git
 
-# Questionnaire : enquêtes, évaluation des enseignements (Moodle 5.0 et plus).
-ARG QUESTIONNAIRE_BRANCH=MOODLE_500_STABLE
+# Questionnaire : enquêtes, évaluation des enseignements. Branche 5.3 : elle
+# exige Moodle 5.0 et annonce la prise en charge de 5.0 à 5.3.
+ARG QUESTIONNAIRE_BRANCH=MOODLE_503_STABLE
 
 RUN git clone --branch ${QUESTIONNAIRE_BRANCH} --depth 1 \
         https://github.com/PoetOS/moodle-mod_questionnaire.git \
@@ -199,9 +200,9 @@ RUN git clone --branch master --depth 1 \
 # places, liste d'attente), validee par l'enseignant (Moodle 4.1 a 5.3).
 # Pas de depot public : le zip vient du Moodle Marketplace (telechargement
 # avec un compte connecte) et est versionne dans plugins-zip/.
-COPY plugins-zip/enrol_gapply_2026093001.zip /tmp/enrol_gapply.zip
+COPY plugins-zip/enrol_gapply_2026121700.zip /tmp/enrol_gapply.zip
 RUN unzip -q /tmp/enrol_gapply.zip -d /tmp/enrol_gapply \
-    && mv /tmp/enrol_gapply/enrol_gapply-2.3 /var/www/html/public/enrol/gapply \
+    && mv /tmp/enrol_gapply/gapply /var/www/html/public/enrol/gapply \
     && rm -rf /tmp/enrol_gapply /tmp/enrol_gapply.zip
 
 RUN composer install --no-dev --classmap-authoritative --no-cache

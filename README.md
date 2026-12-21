@@ -52,7 +52,7 @@ docker compose exec -u www-data moodle php /var/www/html/admin/cli/purge_caches.
 
 | Dossier | Rôle |
 |---|---|
-| `Dockerfile`, `php.ini`, `config.php` | Image Moodle 5.1.6 et ses plugins (version figée) |
+| `Dockerfile`, `php.ini`, `config.php` | Image Moodle 5.1.10 et ses plugins (version figée) |
 | `docker-compose.yml` | Proxy HTTPS (Traefik + Let's Encrypt), Moodle, cron, PostgreSQL 17, Redis ; options Jobe, Ollama, ClamAV |
 | `theme/urdfs/` | Thème URDFS (interface FR/EN, espaces par profil, vitrine publique) |
 | `plugins/local_urdfs`, `plugins/auth_urdfs` | Outils URDFS ; connexion par le Hub (facultative) |

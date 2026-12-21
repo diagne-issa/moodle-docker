@@ -66,12 +66,12 @@ Le volume Moodle survit à `docker compose --env-file ../../.env --env-file .env
 
 ## Version figée
 
-Le `Dockerfile` reçoit `MOODLE_BRANCH` depuis `.env`. Cette variable pointe sur le **tag** `v5.1.6`,
+Le `Dockerfile` reçoit `MOODLE_BRANCH` depuis `.env`. Cette variable pointe sur le **tag** `v5.1.10`,
 pas sur une branche.
 
 ```bash
 # .env
-MOODLE_BRANCH=v5.1.6
+MOODLE_BRANCH=v5.1.10
 ```
 
 Auparavant elle suivait une branche mobile. Une simple reconstruction de l'image a fait passer le

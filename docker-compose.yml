@@ -89,8 +89,8 @@ services:
     build:
       context: .
       args:
-        MOODLE_BRANCH: ${MOODLE_BRANCH:-v5.1.6}
-    image: urdfs-moodle:${MOODLE_BRANCH:-v5.1.6}
+        MOODLE_BRANCH: ${MOODLE_BRANCH:-v5.1.10}
+    image: urdfs-moodle:${MOODLE_BRANCH:-v5.1.10}
     container_name: urdfs-moodle
     restart: unless-stopped
     environment: *moodle-env
@@ -117,7 +117,7 @@ services:
 
   # Tâches planifiées de Moodle (notifications, rappels, sauvegardes de cours…).
   cron:
-    image: urdfs-moodle:${MOODLE_BRANCH:-v5.1.6}
+    image: urdfs-moodle:${MOODLE_BRANCH:-v5.1.10}
     container_name: urdfs-moodle-cron
     restart: unless-stopped
     entrypoint: []

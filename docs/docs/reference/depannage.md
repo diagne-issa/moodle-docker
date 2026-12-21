@@ -49,7 +49,7 @@ diagnostiquées et résolues.
 |---|---|---|
 | `Class "theme_moove\util\settings" not found` | Le conteneur cron ne voyait pas les thèmes et régénérait une table de composants incomplète | Monter les thèmes dans `moodle-cron` aussi, puis purger les caches |
 | `config.php` disparaît après `down` | Le fichier vivait dans le système de fichiers éphémère du conteneur | Créer le fichier sur le disque et le monter dans les deux services |
-| Moodle s'est mis à jour tout seul | `MOODLE_BRANCH` pointait sur une branche mobile | Épingler le tag `v5.1.6` dans `.env` |
+| Moodle s'est mis à jour tout seul | `MOODLE_BRANCH` pointait sur une branche mobile | Épingler le tag `v5.1.10` dans `.env` |
 | Redirections en boucle | `MOODLE_BASE_URL` dans le `.env` racine ne correspond pas à l'adresse servie, ou `sslproxy` inactif derrière Traefik | Corriger `MOODLE_BASE_URL` dans le `.env` racine ; Compose le transmet à Moodle comme `MOODLE_WWWROOT`. `config.php` active `sslproxy` dès que l'adresse est en `https://` |
 | Les inscriptions par cohorte n'arrivent jamais | Le conteneur cron ne tourne pas | `docker compose --env-file ../../.env --env-file .env logs --tail 20 moodle-cron` ; redémarrer le service |
 
