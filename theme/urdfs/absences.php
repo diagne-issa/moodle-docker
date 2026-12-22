@@ -15,6 +15,7 @@
 require(__DIR__ . '/../../../config.php');
 require_once($CFG->dirroot . '/theme/urdfs/lib.php');
 
+use local_urdfs\assiduite;
 use local_urdfs\justificatif;
 
 require_login(null, false);
@@ -102,6 +103,16 @@ $pjs = function (int $jid): string {
     return $h;
 };
 
+// Onglets de l'équipe : justificatifs à traiter, traités, assiduité.
+$onglets = function (string $actif) use ($home): string {
+    $h = '';
+    foreach (['' => 'abs_a_traiter', 'traites' => 'abs_traites', 'suivi' => 'abs_suivi'] as $v => $k) {
+        $h .= '<a class="' . ($v === $actif ? 'is-on' : '') . '" href="' . (new moodle_url($home, $v ? ['vue' => $v] : []))->out()
+            . '">' . theme_urdfs_str($k) . '</a>';
+    }
+    return '<nav class="urdfs-abs-tabs urdfs-abs-tabs--top">' . $h . '</nav>';
+};
+
 echo $OUTPUT->header();
 $out = '<div class="urdfs-cls urdfs-stu urdfs-edt urdfs-recl urdfs-abs">';
 
@@ -185,7 +196,7 @@ if ($justifier) {
 } else {
     // --- Accueil : mes absences (étudiant(e)) et justificatifs à traiter (équipe) --
     $mes = justificatif::absences((int) $USER->id);
-    if ($mes || !$equipe) {
+    if (($mes || !$equipe) && $vue !== 'suivi') {
         $nb = ['A' => 0, 'R' => 0, 'E' => 0, 'attente' => 0];
         foreach ($mes as $r) {
             $nb[$r->acronym]++;
@@ -214,12 +225,79 @@ if ($justifier) {
             }
             $rows[] = [$seance($r), $cours($r), $presence($r->acronym), $etat];
         }
+        // Par cours : absences comptées face aux seuils.
+        $regles = assiduite::regles();
+        $niveau = fn(int $n) => '<span class="urdfs-recl-st is-niv' . $n . '">' . theme_urdfs_str('abs_niv' . $n) . '</span>';
+        $parcours = [];
+        foreach (assiduite::compteurs(null, (int) $USER->id) as $c) {
+            $course = $DB->get_record('course', ['id' => $c->courseid], 'fullname, idnumber, shortname');
+            if (!$course) {
+                continue;
+            }
+            $pct = min(100, round($c->points / $regles->alerte * 100));
+            $parcours[] = [$cours((object) ['code' => $course->idnumber ?: $course->shortname, 'cours' => $course->fullname]),
+                $c->absences, $c->retards, $c->excuses,
+                '<span class="urdfs-abs-jauge is-niv' . $c->niveau . '"><span style="width:' . $pct . '%"></span></span>'
+                . '<strong>' . $c->points . '</strong> <span class="urdfs-stu-muted">/ ' . $regles->alerte . '</span>',
+                $niveau($c->niveau)];
+        }
+        $regle = theme_urdfs_str('abs_regle', (object) ['avert' => $regles->avert, 'alerte' => $regles->alerte,
+            'retards' => $regles->retards ? theme_urdfs_str('abs_regle_retards', $regles->retards) : '']);
+        if ($parcours) {
+            $out .= '<section class="urdfs-edt-card"><h3>' . theme_urdfs_str('abs_parcours') . '</h3>'
+                . '<p class="urdfs-stu-muted">' . $regle . '</p>'
+                . $table([theme_urdfs_str('abs_cours'), theme_urdfs_str('abs_k_absences'), theme_urdfs_str('abs_k_retards'),
+                    theme_urdfs_str('abs_k_excusees'), theme_urdfs_str('abs_comptees'), ''], $parcours) . '</section>';
+        }
         $out .= '<section class="urdfs-edt-card"><h3>' . theme_urdfs_str('abs_mes') . '</h3>'
             . ($rows ? $table([theme_urdfs_str('abs_seance'), theme_urdfs_str('abs_cours'), theme_urdfs_str('abs_presence'),
                 theme_urdfs_str('abs_justificatif')], $rows)
                 : '<p class="urdfs-stu-muted mb-0">' . theme_urdfs_str('abs_aucune') . '</p>') . '</section>';
     }
-    if ($equipe) {
+    if ($equipe && $vue === 'suivi') {
+        // --- Assiduité : étudiant(e)s au-delà des seuils, appels non faits ----
+        $perimetre = assiduite::perimetre();
+        $regles = assiduite::regles();
+        $suivis = array_filter(assiduite::compteurs($perimetre), fn($c) => $c->niveau > 0);
+        usort($suivis, fn($a, $b) => [$b->niveau, $b->points] <=> [$a->niveau, $a->points]);
+        $manquants = assiduite::appels_manquants($perimetre);
+        $niveau = fn(int $n) => '<span class="urdfs-recl-st is-niv' . $n . '">' . theme_urdfs_str('abs_niv' . $n) . '</span>';
+        $courses = [];
+        $rows = [];
+        foreach ($suivis as $c) {
+            $courses[$c->courseid] ??= $DB->get_record('course', ['id' => $c->courseid], 'id, fullname, idnumber, shortname');
+            $u = core_user::get_user($c->userid);
+            if (!$u || !$courses[$c->courseid]) {
+                continue;
+            }
+            $co = $courses[$c->courseid];
+            $rows[] = ['<a href="' . (new moodle_url('/user/view.php', ['id' => $u->id, 'course' => $co->id]))->out() . '">'
+                . s(fullname($u)) . '</a>', $cours((object) ['code' => $co->idnumber ?: $co->shortname, 'cours' => $co->fullname]),
+                $c->absences, $c->retards, $c->excuses, '<strong>' . $c->points . '</strong>', $niveau($c->niveau)];
+        }
+        $mrows = [];
+        foreach ($manquants as $m) {
+            $mrows[] = [$seance($m), $cours($m), '<a class="btn btn-sm btn-outline-primary" href="'
+                . (new moodle_url('/mod/attendance/take.php', ['id' => $m->cmid, 'sessionid' => $m->sessionid, 'grouptype' => 0]))->out()
+                . '">' . theme_urdfs_str('abs_faire_appel') . '</a>'];
+        }
+        $nb2 = count(array_filter($suivis, fn($c) => $c->niveau === 2));
+        $kpi = fn(string $k, int $n, string $cls) => '<div class="urdfs-abs-kpi ' . $cls . '"><strong>' . $n . '</strong><span>'
+            . theme_urdfs_str($k) . '</span></div>';
+        $out .= $onglets('suivi')
+            . '<div class="urdfs-abs-kpis is-3">' . $kpi('abs_k_alertes', $nb2, 'is-a') . $kpi('abs_k_avert', count($suivis) - $nb2, 'is-r')
+            . $kpi('abs_k_manquants', count($manquants), 'is-w') . '</div>'
+            . '<section class="urdfs-edt-card"><h3>' . theme_urdfs_str('abs_suivi') . '</h3><p class="urdfs-stu-muted">'
+            . theme_urdfs_str('abs_suivi_desc') . ' ' . theme_urdfs_str('abs_regle', (object) ['avert' => $regles->avert,
+                'alerte' => $regles->alerte, 'retards' => $regles->retards ? theme_urdfs_str('abs_regle_retards', $regles->retards) : ''])
+            . '</p>' . ($rows ? $table([theme_urdfs_str('abs_etudiant'), theme_urdfs_str('abs_cours'), theme_urdfs_str('abs_k_absences'),
+                theme_urdfs_str('abs_k_retards'), theme_urdfs_str('abs_k_excusees'), theme_urdfs_str('abs_comptees'), ''], $rows)
+                : '<p class="urdfs-stu-muted mb-0">' . theme_urdfs_str('abs_suivi_aucun') . '</p>') . '</section>'
+            . '<section class="urdfs-edt-card"><h3>' . theme_urdfs_str('abs_manquants') . '</h3><p class="urdfs-stu-muted">'
+            . theme_urdfs_str('abs_manquants_desc') . '</p>'
+            . ($mrows ? $table([theme_urdfs_str('abs_seance'), theme_urdfs_str('abs_cours'), ''], $mrows)
+                : '<p class="urdfs-stu-muted mb-0">' . theme_urdfs_str('abs_manquants_aucun') . '</p>') . '</section>';
+    } else if ($equipe) {
         $traites = $vue === 'traites';
         $liste = justificatif::a_traiter($traites ? ['accepte', 'refuse'] : ['soumis'], 100);
         $rows = [];
@@ -229,10 +307,8 @@ if ($justifier) {
                 s(theme_urdfs_str('abs_motif_' . $j->motif)), '<span class="text-nowrap">' . $date((int) $j->timecreated) . '</span>',
                 $traites ? $badge($j->statut) : '<a class="btn btn-sm btn-primary" href="' . $voir . '">' . theme_urdfs_str('abs_examiner') . '</a>'];
         }
-        $onglet = fn(string $v, string $k) => '<a class="' . (($v === 'traites') === $traites ? 'is-on' : '') . '" href="'
-            . (new moodle_url($home, $v ? ['vue' => $v] : []))->out() . '">' . theme_urdfs_str($k) . '</a>';
-        $out .= '<section class="urdfs-edt-card"><div class="urdfs-recl-top"><h3 class="mb-0">' . theme_urdfs_str('abs_equipe')
-            . '</h3><nav class="urdfs-abs-tabs">' . $onglet('', 'abs_a_traiter') . $onglet('traites', 'abs_traites') . '</nav></div>'
+        $out .= $onglets($traites ? 'traites' : '')
+            . '<section class="urdfs-edt-card"><h3>' . theme_urdfs_str('abs_equipe') . '</h3>'
             . '<p class="urdfs-stu-muted">' . theme_urdfs_str('abs_equipe_desc') . '</p>'
             . ($rows ? $table([theme_urdfs_str('abs_etudiant'), theme_urdfs_str('abs_cours'), theme_urdfs_str('abs_seance'),
                 theme_urdfs_str('abs_presence'), theme_urdfs_str('abs_motif'), theme_urdfs_str('abs_depose_le'), ''], $rows)

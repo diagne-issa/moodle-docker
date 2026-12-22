@@ -90,5 +90,13 @@ function xmldb_local_urdfs_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026122200, 'local', 'urdfs');
     }
 
+    if ($oldversion < 2026122201) {
+        // Seuils d'absences : avertissements et alertes déjà envoyés.
+        if (!$dbman->table_exists('local_urdfs_abs_alerte')) {
+            $dbman->install_one_table_from_xmldb_file(__DIR__ . '/install.xml', 'local_urdfs_abs_alerte');
+        }
+        upgrade_plugin_savepoint(true, 2026122201, 'local', 'urdfs');
+    }
+
     return true;
 }

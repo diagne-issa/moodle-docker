@@ -10898,3 +10898,20 @@ body.urdfs-cahier #region-main {
     .urdfs-cdt-actions:not(:has(.dropdown-menu a + a)) { display: none; }
     #sticky-footer:not(:has(button, input, a.btn)) { display: none !important; }
 }
+// Assiduité : niveaux, jauge, onglets en tête.
+.urdfs-recl-st {
+    &.is-niv0 { background: $urdfs-secondary; color: $urdfs-muted-fg; }
+    &.is-niv1 { background: rgba($urdfs-warning, .16); color: #92400e; }
+    &.is-niv2 { background: rgba($urdfs-destructive, .1); color: #b91c1c; }
+}
+.urdfs-abs-kpis.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.urdfs-abs-kpi.is-w strong { color: $urdfs-muted-fg; }
+.urdfs-abs-jauge { display: inline-block; vertical-align: middle; width: 70px; height: 6px; margin-right: .5rem; border-radius: 3px;
+    background: $urdfs-secondary; overflow: hidden;
+    span { display: block; height: 100%; background: $urdfs-success; }
+    &.is-niv1 span { background: #d97706; }
+    &.is-niv2 span { background: #dc2626; }
+}
+.urdfs-abs-tabs--top { margin: 0 0 1rem; border-bottom: 1px solid $urdfs-border; gap: 1.5rem;
+    a { padding: .4rem 0 .55rem; margin-bottom: -1px; }
+}

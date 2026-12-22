@@ -214,5 +214,21 @@
         <INDEX NAME="statut" UNIQUE="false" FIELDS="statut, courseid"/>
       </INDEXES>
     </TABLE>
+    <TABLE NAME="local_urdfs_abs_alerte" COMMENT="Avertissements et alertes d'absences déjà envoyés (un par niveau, étudiant(e) et cours)">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="niveau" TYPE="int" LENGTH="2" NOTNULL="true" SEQUENCE="false" COMMENT="1 avertissement, 2 alerte"/>
+        <FIELD NAME="points" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Absences comptées à l'envoi"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="user_course_niveau" UNIQUE="true" FIELDS="userid, courseid, niveau"/>
+      </INDEXES>
+    </TABLE>
   </TABLES>
 </XMLDB>
