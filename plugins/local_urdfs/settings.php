@@ -17,6 +17,8 @@ if ($hassiteconfig) {
     $settings->add(new admin_setting_configtextarea('local_urdfs/releve_adresse',
         get_string('releve_adresse', 'local_urdfs'), get_string('releve_adresse_desc', 'local_urdfs'),
         "7, rue Jean Mermoz x Maréchal Foch - Dakar, Sénégal\nTél. : 33 920 20 40 - www.urdfs.sn", PARAM_TEXT));
+    $settings->add(new admin_setting_configtext('local_urdfs/justif_delai',
+        get_string('justif_delai', 'local_urdfs'), get_string('justif_delai_desc', 'local_urdfs'), 48, PARAM_INT));
 
     // Google Agenda : voir classes/google_agenda.php et cli/google_agenda.php.
     $settings->add(new admin_setting_heading('local_urdfs/gcal', get_string('gcal_titre', 'local_urdfs'),

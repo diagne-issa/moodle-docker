@@ -12,7 +12,7 @@ defined('MOODLE_INTERNAL') || die();
  */
 function local_urdfs_pluginfile($course, $cm, $context, $filearea, $args, $forcedownload, array $options = []) {
     global $DB;
-    if ($context->contextlevel != CONTEXT_SYSTEM || !in_array($filearea, ['reclamation', 'podcast', 'fiche'], true)) {
+    if ($context->contextlevel != CONTEXT_SYSTEM || !in_array($filearea, ['reclamation', 'podcast', 'fiche', 'justif'], true)) {
         return false;
     }
     require_login(null, false);
@@ -24,6 +24,18 @@ function local_urdfs_pluginfile($course, $cm, $context, $filearea, $args, $force
             return false;
         }
         $file = get_file_storage()->get_file($context->id, 'local_urdfs', 'fiche', $itemid, '/', array_pop($args));
+        if (!$file || $file->is_directory()) {
+            return false;
+        }
+        send_stored_file($file, 0, 0, $forcedownload, $options);
+    }
+    if ($filearea === 'justif') {
+        // Preuve jointe à un justificatif d'absence : son auteur(e) et qui le traite.
+        $j = $DB->get_record('local_urdfs_justif', ['id' => $itemid]);
+        if (!$j || !\local_urdfs\justificatif::peut_voir($j)) {
+            return false;
+        }
+        $file = get_file_storage()->get_file($context->id, 'local_urdfs', 'justif', $itemid, '/', array_pop($args));
         if (!$file || $file->is_directory()) {
             return false;
         }

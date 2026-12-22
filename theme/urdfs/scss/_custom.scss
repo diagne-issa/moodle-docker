@@ -10847,3 +10847,28 @@ html.urdfs-dark .urdfs-cdt-form .urdfs-cdt-sec { background: #0F172A; border-col
     .urdfs-link-note { flex-shrink: 0; font-size: .72rem; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: #3ddc84; }
     .urdfs-lbl { font-weight: 600; }
 }
+
+// Absences et justificatifs (theme/urdfs/absences.php).
+.urdfs-recl-st {
+    &.is-abs-a { background: rgba($urdfs-destructive, .1); color: #b91c1c; }
+    &.is-abs-r { background: rgba($urdfs-warning, .16); color: #92400e; }
+    &.is-abs-e { background: rgba($urdfs-info, .12); color: #1d4ed8; }
+    &.is-j-soumis { background: rgba($urdfs-warning, .16); color: #92400e; }
+    &.is-j-accepte { background: rgba($urdfs-success, .12); color: $urdfs-success; }
+    &.is-j-refuse { background: rgba($urdfs-destructive, .1); color: #b91c1c; }
+}
+.urdfs-abs-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; margin-bottom: 1rem;
+    @media (max-width: 767.98px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.urdfs-abs-kpi { background: $urdfs-background; border: 1px solid $urdfs-border; border-radius: .5rem; padding: .85rem 1rem;
+    strong { display: block; font-size: 1.6rem; line-height: 1.1; color: $urdfs-foreground; }
+    span { font-size: .82rem; color: $urdfs-muted-fg; }
+    &.is-a strong { color: #b91c1c; }
+    &.is-r strong { color: #92400e; }
+    &.is-e strong { color: $urdfs-brand; }
+}
+.urdfs-abs-tabs { display: flex; gap: 1rem;
+    a { color: $urdfs-muted-fg; font-weight: 600; font-size: .9rem; padding-bottom: .2rem; border-bottom: 2px solid transparent; text-decoration: none; }
+    a.is-on { color: $urdfs-brand; border-bottom-color: $urdfs-success; }
+}
+html.urdfs-dark .urdfs-abs-kpi { background: #111A2C; border-color: #1E2A44; strong { color: #E8EDF7; } }

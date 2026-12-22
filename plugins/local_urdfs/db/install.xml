@@ -189,5 +189,30 @@
         <INDEX NAME="user_time" UNIQUE="false" FIELDS="userid, timecreated"/>
       </INDEXES>
     </TABLE>
+    <TABLE NAME="local_urdfs_justif" COMMENT="Justificatifs d'absence ou de retard déposés par les étudiant(e)s : les preuves sont dans les fichiers (zone justif)">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Étudiant(e)"/>
+        <FIELD NAME="sessionid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Séance (attendance_sessions)"/>
+        <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="statutinitial" TYPE="char" LENGTH="4" NOTNULL="true" DEFAULT="A" SEQUENCE="false" COMMENT="A (absence) ou R (retard) au moment du dépôt"/>
+        <FIELD NAME="motif" TYPE="char" LENGTH="20" NOTNULL="true" SEQUENCE="false" COMMENT="sante, famille, transport, administratif, autre"/>
+        <FIELD NAME="commentaire" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="statut" TYPE="char" LENGTH="10" NOTNULL="true" DEFAULT="soumis" SEQUENCE="false" COMMENT="soumis, accepte, refuse"/>
+        <FIELD NAME="reponse" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="traitepar" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timetraite" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="userid" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="user_session" UNIQUE="true" FIELDS="userid, sessionid"/>
+        <INDEX NAME="statut" UNIQUE="false" FIELDS="statut, courseid"/>
+      </INDEXES>
+    </TABLE>
   </TABLES>
 </XMLDB>

@@ -127,3 +127,6 @@ Cela prend une minute, et la séance comptera sur votre fiche de vacations : {$a
 Université Rose Dieng France-Sénégal';
 $string['rappel_fin_html'] = '<p>Bonjour,</p><p>Votre séance de <strong>{$a->cours}</strong> se termine à <strong>{$a->fin}</strong> : {$a->reste}.<br>Cela prend une minute, et la séance comptera sur votre fiche de vacations.</p><p><a href="{$a->url}">Ouvrir ma séance</a></p><p>Université Rose Dieng France-Sénégal</p>';
 $string['seance_rien'] = 'Aucune séance n’attend l’appel ou le cahier de texte. Voici votre semaine.';
+$string['messageprovider:justificatif'] = 'Justificatifs d’absence (dépôt et décision)';
+$string['justif_delai'] = 'Délai des justificatifs d’absence (heures)';
+$string['justif_delai_desc'] = 'Nombre d’heures après la fin d’une séance pendant lesquelles l’étudiant(e) peut déposer ou modifier un justificatif d’absence ou de retard. Par défaut 48.';

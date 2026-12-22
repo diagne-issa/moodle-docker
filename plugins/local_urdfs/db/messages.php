@@ -25,6 +25,14 @@ $messageproviders = [
             'airnotifier' => MESSAGE_PERMITTED + MESSAGE_DEFAULT_ENABLED,
         ],
     ],
+    // Justificatifs d'absence : nouveau justificatif (équipe) et décision (étudiant(e)).
+    'justificatif' => [
+        'defaults' => [
+            'popup' => MESSAGE_PERMITTED + MESSAGE_DEFAULT_ENABLED,
+            'email' => MESSAGE_PERMITTED + MESSAGE_DEFAULT_ENABLED,
+            'airnotifier' => MESSAGE_PERMITTED + MESSAGE_DEFAULT_ENABLED,
+        ],
+    ],
     // Podcasts : nouvel épisode publié pour un cours ou une formation.
     'podcast' => [
         'defaults' => [

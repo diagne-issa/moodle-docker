@@ -127,3 +127,6 @@ It takes a minute, and the session will count on your hours sheet: {$a->url}
 Université Rose Dieng France-Sénégal';
 $string['rappel_fin_html'] = '<p>Hello,</p><p>Your <strong>{$a->cours}</strong> session ends at <strong>{$a->fin}</strong>: {$a->reste}.<br>It takes a minute, and the session will count on your hours sheet.</p><p><a href="{$a->url}">Open my session</a></p><p>Université Rose Dieng France-Sénégal</p>';
 $string['seance_rien'] = 'No session is waiting for roll call or the class log. Here is your week.';
+$string['messageprovider:justificatif'] = 'Absence excuses (submission and decision)';
+$string['justif_delai'] = 'Absence excuse deadline (hours)';
+$string['justif_delai_desc'] = 'Number of hours after the end of a session during which students can submit or edit an excuse for an absence or late arrival. Default 48.';

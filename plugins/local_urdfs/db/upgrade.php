@@ -82,5 +82,13 @@ function xmldb_local_urdfs_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026121600, 'local', 'urdfs');
     }
 
+    if ($oldversion < 2026122200) {
+        // Justificatifs d'absence ou de retard des étudiant(e)s.
+        if (!$dbman->table_exists('local_urdfs_justif')) {
+            $dbman->install_one_table_from_xmldb_file(__DIR__ . '/install.xml', 'local_urdfs_justif');
+        }
+        upgrade_plugin_savepoint(true, 2026122200, 'local', 'urdfs');
+    }
+
     return true;
 }

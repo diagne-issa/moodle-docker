@@ -370,6 +370,7 @@ function theme_urdfs_nav_tree_responsable(): array {
             ['label' => theme_urdfs_str('nav_hoursheets'), 'icon' => 'file-signature', 'url' => '/theme/urdfs/heures.php'],
             ['label' => theme_urdfs_str('nav_documents_admin'), 'icon' => 'folder-open', 'url' => '/theme/urdfs/documents.php'],
             ['label' => theme_urdfs_str('nav_reclamations'), 'icon' => 'flag', 'url' => '/theme/urdfs/reclamations.php'],
+            ['label' => theme_urdfs_str('nav_justifs'), 'icon' => 'file-lines', 'url' => '/theme/urdfs/absences.php'],
         ]],
 
         ['group' => theme_urdfs_str('nav_organisation'), 'items' => [
@@ -497,6 +498,7 @@ function theme_urdfs_nav_tree(): array {
             ['label' => theme_urdfs_str('nav_hoursheets'), 'icon' => 'file-signature', 'url' => '/theme/urdfs/heures.php'],
             ['label' => theme_urdfs_str('nav_documents_admin'), 'icon' => 'folder-open', 'url' => '/theme/urdfs/documents.php'],
             ['label' => theme_urdfs_str('nav_reclamations'), 'icon' => 'flag', 'url' => '/theme/urdfs/reclamations.php'],
+            ['label' => theme_urdfs_str('nav_justifs'), 'icon' => 'file-lines', 'url' => '/theme/urdfs/absences.php'],
             ['label' => theme_urdfs_str('nav_podcasts'), 'icon' => 'podcast', 'url' => '/theme/urdfs/podcasts.php'],
             ['label' => theme_urdfs_str('nav_reports'), 'icon' => 'chart-column',
              'url' => '/report/log/index.php', 'children' => [
@@ -583,7 +585,10 @@ function theme_urdfs_nav_tree_teacher(): array {
 
     // Mes étudiant(e)s : la liste, leurs réclamations, les outils d'accompagnement, la reconnaissance.
     if ($etudiants = array_merge($o('etudiants'),
-            [['label' => theme_urdfs_str('nav_reclamations'), 'icon' => 'flag', 'url' => '/theme/urdfs/reclamations.php']],
+            [['label' => theme_urdfs_str('nav_reclamations'), 'icon' => 'flag', 'url' => '/theme/urdfs/reclamations.php'],
+             // Justificatifs d'absence : le nombre en attente est signalé.
+             ['label' => theme_urdfs_str('nav_justifs'), 'icon' => 'file-lines', 'url' => '/theme/urdfs/absences.php',
+              'note' => ($n = count(theme_urdfs_safe(fn() => \local_urdfs\justificatif::a_traiter(['soumis'], 20), []))) ? (string) $n : '']],
             $sous(theme_urdfs_str('nav_tools'), 'list-check', array_merge($o('rendezvous'), $o('questionnaires'), $o('checklists'))),
             $sous(theme_urdfs_str('nav_recognition'), 'award', array_merge($o('badges'), $o('attestations'))))) {
         $tree[] = ['group' => theme_urdfs_str('nav_mystudents'), 'items' => $etudiants];
@@ -839,6 +844,7 @@ function theme_urdfs_nav_tree_student(): array {
             ...theme_urdfs_cahier_item($courses),
             ['label' => theme_urdfs_str('nav_mytimetable'), 'icon' => 'calendar-week', 'url' => '/calendar/view.php?view=month'],
             ['label' => theme_urdfs_str('nav_mygrades'), 'icon' => 'chart-line', 'url' => '/grade/report/overview/index.php'],
+            ['label' => theme_urdfs_str('nav_myabsences'), 'icon' => 'clipboard-user', 'url' => '/theme/urdfs/absences.php'],
             ['label' => theme_urdfs_str('nav_transcript'), 'icon' => 'file-lines', 'url' => '/local/urdfs/releve.php'],
             ['label' => theme_urdfs_str('nav_documents'), 'icon' => 'folder-open', 'url' => '/theme/urdfs/documents.php'],
             ['label' => theme_urdfs_str('nav_mybadges'), 'icon' => 'award', 'url' => '/badges/mybadges.php'],
@@ -999,4 +1005,19 @@ function theme_urdfs_cal_views(string $current, int $ts, int $courseid = SITEID)
             . s($label) . '</a></li>';
     }
     return $html . '</ul></div>';
+}
+
+/**
+ * Exécute $fn et renvoie $defaut en cas d'erreur (le menu ne doit jamais casser une page).
+ *
+ * @param callable $fn
+ * @param mixed $defaut
+ * @return mixed
+ */
+function theme_urdfs_safe(callable $fn, $defaut) {
+    try {
+        return $fn();
+    } catch (Throwable $e) {
+        return $defaut;
+    }
 }
