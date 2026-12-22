@@ -138,3 +138,4 @@ $string['abs_seuil_alerte'] = 'Alert threshold (absences)';
 $string['abs_seuil_alerte_desc'] = 'Number of unexcused absences in a course from which the student, the course teachers and the programme manager are alerted. Default 5.';
 $string['abs_retards'] = 'Late arrivals counting as one absence';
 $string['abs_retards_desc'] = 'Number of late arrivals counted as one absence for the thresholds (default 3). 0: late arrivals do not count.';
+$string['messageprovider:fiche'] = 'Timesheets (validation and payment)';

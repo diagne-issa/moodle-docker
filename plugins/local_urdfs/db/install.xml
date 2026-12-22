@@ -180,6 +180,14 @@
         <FIELD NAME="seances" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
         <FIELD NAME="formation" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
         <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Date de la signature"/>
+        <FIELD NAME="categories" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false" COMMENT="Catégories des cours de la fiche (périmètre du responsable)"/>
+        <FIELD NAME="statut" TYPE="char" LENGTH="10" NOTNULL="true" DEFAULT="signee" SEQUENCE="false" COMMENT="signee, corriger, validee, payee"/>
+        <FIELD NAME="motif" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Motif de la demande de correction"/>
+        <FIELD NAME="validepar" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timevalide" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="payepar" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timepaye" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="refpaiement" TYPE="char" LENGTH="100" NOTNULL="false" SEQUENCE="false" COMMENT="Référence du paiement (bordereau, virement)"/>
       </FIELDS>
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>

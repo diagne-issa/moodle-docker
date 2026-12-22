@@ -10915,3 +10915,20 @@ body.urdfs-cahier #region-main {
 .urdfs-abs-tabs--top { margin: 0 0 1rem; border-bottom: 1px solid $urdfs-border; gap: 1.5rem;
     a { padding: .4rem 0 .55rem; margin-bottom: -1px; }
 }
+// Fiches de vacations : statut dans le circuit et actions.
+.urdfs-recl-st {
+    &.is-fiche-signee { background: rgba($urdfs-warning, .16); color: #92400e; }
+    &.is-fiche-corriger { background: rgba($urdfs-destructive, .1); color: #b91c1c; }
+    &.is-fiche-validee { background: rgba($urdfs-info, .12); color: #1d4ed8; }
+    &.is-fiche-payee { background: rgba($urdfs-success, .12); color: $urdfs-success; }
+}
+.urdfs-signed {
+    td small { display: block; color: $urdfs-muted-fg; margin-top: .2rem; }
+    .urdfs-fiche-motif { color: #b91c1c !important; }
+    .urdfs-fiche-acts { display: flex; flex-wrap: wrap; gap: .4rem; align-items: flex-start; margin-top: .4rem; }
+    .urdfs-fiche-act { display: flex; flex-direction: column; gap: .35rem; margin: 0; }
+    .urdfs-fiche-more { > summary { list-style: none; &::-webkit-details-marker { display: none; } }
+        &[open] > summary { display: none; }
+        .form-control { min-width: 220px; font-size: .85rem; }
+    }
+}

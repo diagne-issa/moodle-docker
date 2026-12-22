@@ -98,5 +98,26 @@ function xmldb_local_urdfs_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026122201, 'local', 'urdfs');
     }
 
+    if ($oldversion < 2026122202) {
+        // Fiches de vacations : circuit de validation et de paiement.
+        $table = new xmldb_table('local_urdfs_fiche');
+        $fields = [
+            new xmldb_field('categories', XMLDB_TYPE_CHAR, '255', null, null, null, null, 'timecreated'),
+            new xmldb_field('statut', XMLDB_TYPE_CHAR, '10', null, XMLDB_NOTNULL, null, 'signee', 'categories'),
+            new xmldb_field('motif', XMLDB_TYPE_TEXT, null, null, null, null, null, 'statut'),
+            new xmldb_field('validepar', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0', 'motif'),
+            new xmldb_field('timevalide', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0', 'validepar'),
+            new xmldb_field('payepar', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0', 'timevalide'),
+            new xmldb_field('timepaye', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0', 'payepar'),
+            new xmldb_field('refpaiement', XMLDB_TYPE_CHAR, '100', null, null, null, null, 'timepaye'),
+        ];
+        foreach ($fields as $field) {
+            if (!$dbman->field_exists($table, $field)) {
+                $dbman->add_field($table, $field);
+            }
+        }
+        upgrade_plugin_savepoint(true, 2026122202, 'local', 'urdfs');
+    }
+
     return true;
 }

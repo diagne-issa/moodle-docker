@@ -396,8 +396,23 @@ if ($ownsheet && optional_param('action', '', PARAM_ALPHA) === 'signer' && confi
     }
     $now = time();
     \local_urdfs\fiche::enregistrer((int) $teacher->id, $fromts, $tots, (float) $total, count($seances), $formation,
-        $makepdf($png, $now)->Output('', 'S'), str_replace('.pdf', '-signee.pdf', $pdfname));
+        $makepdf($png, $now)->Output('', 'S'), str_replace('.pdf', '-signee.pdf', $pdfname),
+        array_map(fn($x) => (int) $x->category, $seances));
     redirect($back, theme_urdfs_str('hours_signed'), null, \core\output\notification::NOTIFY_SUCCESS);
+}
+
+// Circuit des fiches signées : valider ou demander une correction (responsable
+// de la formation, administration), puis mettre en paiement (administration).
+$statutvue = optional_param('statut', '', PARAM_ALPHA);
+$ficheaction = optional_param('ficheaction', '', PARAM_ALPHA);
+if ($ficheaction !== '' && confirm_sesskey()) {
+    $f = $DB->get_record('local_urdfs_fiche', ['id' => required_param('fid', PARAM_INT)], '*', MUST_EXIST);
+    $err = \local_urdfs\fiche::decider($f, $ficheaction, optional_param('texte', '', PARAM_TEXT));
+    $back = new moodle_url('/theme/urdfs/heures.php', array_filter(['statut' => $statutvue, 'userid' => $userid ?: null,
+        'from' => $from, 'to' => $to]));
+    $back->set_anchor('fiches');
+    redirect($back, theme_urdfs_str($err ?? 'fiche_ok_' . $ficheaction), null,
+        $err ? \core\output\notification::NOTIFY_ERROR : \core\output\notification::NOTIFY_SUCCESS);
 }
 
 $filterparams = array_filter(['formation' => $formationid, 'niveau' => $niveauid]);
@@ -557,25 +572,74 @@ if ($ownsheet && $seances) {
         . 'f.querySelector("[name=signature]").value=c.toDataURL("image/png");});reset();})();</script>';
 }
 
-// Fiches signées : les siennes, ou toutes pour ceux qui consultent.
-$signees = \local_urdfs\fiche::liste($canviewall && !$ownsheet ? null : (int) $teacher->id);
+// Fiches signées : les siennes, ou celles qu'on peut voir pour ceux qui
+// consultent, avec leur statut dans le circuit et les actions possibles.
+$consult = $canviewall;
+if ($consult && $statutvue === '') {
+    $statutvue = 'signee';
+}
+$statutvue = in_array($statutvue, \local_urdfs\fiche::STATUTS, true) || $statutvue === 'toutes' ? $statutvue : '';
+$signees = \local_urdfs\fiche::liste($consult ? null : (int) $teacher->id, 100, $statutvue === 'toutes' ? '' : $statutvue);
+$sk = '<input type="hidden" name="sesskey" value="' . sesskey() . '"><input type="hidden" name="statut" value="' . s($statutvue) . '">'
+    . ($userid ? '<input type="hidden" name="userid" value="' . (int) $userid . '">' : '')
+    . '<input type="hidden" name="from" value="' . s($from) . '"><input type="hidden" name="to" value="' . s($to) . '">';
+$acte = fn(stdClass $f, string $action, string $cls, string $champ = '') => '<form method="post" action="'
+    . (new moodle_url('/theme/urdfs/heures.php'))->out() . '" class="urdfs-fiche-act">' . $sk
+    . '<input type="hidden" name="fid" value="' . (int) $f->id . '"><input type="hidden" name="ficheaction" value="' . $action . '">'
+    . $champ . '<button class="btn btn-sm ' . $cls . '">' . theme_urdfs_str('fiche_' . $action) . '</button></form>';
 $lignes = '';
 foreach ($signees as $f) {
-    $lignes .= '<tr>' . ($canviewall ? '<td>' . s($f->nom) . '</td>' : '')
+    $statut = $f->statut ?? 'signee';
+    $detail = '';
+    if ($statut === 'corriger' && $f->motif) {
+        $detail = '<small class="urdfs-fiche-motif">' . s($f->motif) . '</small>';
+    } else if ($statut === 'validee' && $f->validepar) {
+        $detail = '<small>' . theme_urdfs_str('fiche_par', (object) ['qui' => s(fullname(core_user::get_user($f->validepar))),
+            'quand' => userdate($f->timevalide, '%d/%m/%Y')]) . '</small>';
+    } else if ($statut === 'payee') {
+        $detail = '<small>' . userdate($f->timepaye, '%d/%m/%Y') . ($f->refpaiement ? ' · ' . s($f->refpaiement) : '') . '</small>';
+    }
+    $actions = '';
+    if (\local_urdfs\fiche::peut_valider($f)) {
+        $actions .= $acte($f, 'valider', 'btn-primary')
+            . '<details class="urdfs-fiche-more"><summary class="btn btn-sm btn-outline-secondary">' . theme_urdfs_str('fiche_corriger')
+            . '</summary>' . $acte($f, 'corriger', 'btn-outline-danger', '<textarea name="texte" rows="2" class="form-control" required'
+                . ' placeholder="' . s(theme_urdfs_str('fiche_motif_ph')) . '"></textarea>') . '</details>';
+    }
+    if (\local_urdfs\fiche::peut_payer($f)) {
+        $actions .= '<details class="urdfs-fiche-more"><summary class="btn btn-sm btn-primary">' . theme_urdfs_str('fiche_payer')
+            . '</summary>' . $acte($f, 'payer', 'btn-primary', '<input name="texte" class="form-control" maxlength="100" placeholder="'
+                . s(theme_urdfs_str('fiche_ref_ph')) . '">') . '</details>';
+    }
+    $lignes .= '<tr>' . ($consult ? '<td>' . s($f->nom) . '</td>' : '')
         . '<td>' . userdate($f->datefrom, '%d/%m/%Y') . ' – ' . userdate($f->dateto, '%d/%m/%Y') . '</td>'
         . '<td class="text-center">' . $heures((float) $f->heures) . '</td><td class="text-center">' . (int) $f->seances . '</td>'
-        . '<td>' . userdate($f->timecreated, '%d/%m/%Y %H:%M') . '</td><td class="urdfs-sign-links">'
+        . '<td>' . userdate($f->timecreated, '%d/%m/%Y %H:%M') . '</td>'
+        . '<td><span class="urdfs-recl-st is-fiche-' . $statut . '">' . theme_urdfs_str('fiche_st_' . $statut) . '</span>' . $detail . '</td>'
+        . '<td class="urdfs-sign-links">'
         . ($f->url ? '<a href="' . $f->url->out() . '" target="_blank" rel="noopener">' . theme_urdfs_str('hours_view') . '</a>'
             . '<a href="' . (new moodle_url($f->url, ['forcedownload' => 1]))->out() . '">' . theme_urdfs_str('hours_download') . '</a>' : '')
+        . ($actions ? '<div class="urdfs-fiche-acts">' . $actions . '</div>' : '')
         . '</td></tr>';
 }
-echo '<section class="urdfs-signed"><h3>' . theme_urdfs_str('hours_signedlist') . '</h3>'
+$tabs = '';
+if ($consult) {
+    foreach (['signee', 'corriger', 'validee', 'payee', 'toutes'] as $st) {
+        $u = new moodle_url('/theme/urdfs/heures.php', array_filter(['statut' => $st, 'userid' => $userid ?: null,
+            'from' => $from, 'to' => $to]));
+        $u->set_anchor('fiches');
+        $tabs .= '<a class="' . ($st === $statutvue ? 'is-on' : '') . '" href="' . $u->out() . '">' . theme_urdfs_str('fiche_tab_' . $st) . '</a>';
+    }
+    $tabs = '<nav class="urdfs-abs-tabs urdfs-abs-tabs--top">' . $tabs . '</nav>';
+}
+echo '<section class="urdfs-signed" id="fiches"><h3>' . theme_urdfs_str('hours_signedlist') . '</h3>'
+    . ($consult ? '' : '<p class="urdfs-vac-muted">' . theme_urdfs_str('fiche_circuit') . '</p>') . $tabs
     . ($lignes ? '<div class="urdfs-vac-tablewrap"><table class="urdfs-vac-table"><thead><tr>'
-        . ($canviewall ? '<th>' . theme_urdfs_str('hours_teacher') . '</th>' : '')
+        . ($consult ? '<th>' . theme_urdfs_str('hours_teacher') . '</th>' : '')
         . '<th>' . theme_urdfs_str('hours_period') . '</th><th class="text-center">' . theme_urdfs_str('hours_count') . '</th>'
         . '<th class="text-center">' . theme_urdfs_str('hours_sessions') . '</th><th>' . theme_urdfs_str('hours_signedon') . '</th>'
-        . '<th></th></tr></thead><tbody>' . $lignes . '</tbody></table></div>'
-        : '<p class="urdfs-vac-muted">' . theme_urdfs_str('hours_signednone') . '</p>')
+        . '<th>' . theme_urdfs_str('fiche_statut') . '</th><th></th></tr></thead><tbody>' . $lignes . '</tbody></table></div>'
+        : '<p class="urdfs-vac-muted">' . theme_urdfs_str($consult ? 'fiche_aucune' : 'hours_signednone') . '</p>')
     . '</section>';
 
 echo $OUTPUT->footer();

@@ -138,3 +138,4 @@ $string['abs_seuil_alerte'] = 'Seuil d’alerte (absences)';
 $string['abs_seuil_alerte_desc'] = 'Nombre d’absences non justifiées dans un cours à partir duquel l’étudiant(e), les enseignant(e)s du cours et le responsable pédagogique sont alertés (convocation possible). Par défaut 5.';
 $string['abs_retards'] = 'Retards valant une absence';
 $string['abs_retards_desc'] = 'Nombre de retards comptés comme une absence pour les seuils (3 par défaut). 0 : les retards ne comptent pas.';
+$string['messageprovider:fiche'] = 'Fiches de vacations (validation et paiement)';
