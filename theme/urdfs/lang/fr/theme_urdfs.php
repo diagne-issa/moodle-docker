@@ -852,3 +852,7 @@ $string['abs_msg_accepte_sujet'] = 'Justificatif accepté : {$a->cours}';
 $string['abs_msg_accepte'] = 'Votre justificatif pour la séance de {$a->cours} du {$a->date} est accepté : la séance est comptée comme absence excusée.';
 $string['abs_msg_refuse_sujet'] = 'Justificatif refusé : {$a->cours}';
 $string['abs_msg_refuse'] = 'Votre justificatif pour la séance de {$a->cours} du {$a->date} est refusé. Consultez la réponse sur la plateforme.';
+$string['cahier_search_ph'] = 'Rechercher une séance…';
+$string['cahier_order_desc'] = 'Plus récentes d’abord';
+$string['cahier_order_asc'] = 'Plus anciennes d’abord';
+$string['cahier_search_go'] = 'Rechercher';

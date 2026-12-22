@@ -852,3 +852,7 @@ $string['abs_msg_accepte_sujet'] = 'Excuse accepted: {$a->cours}';
 $string['abs_msg_accepte'] = 'Your excuse for the {$a->cours} session of {$a->date} is accepted: the session counts as an excused absence.';
 $string['abs_msg_refuse_sujet'] = 'Excuse refused: {$a->cours}';
 $string['abs_msg_refuse'] = 'Your excuse for the {$a->cours} session of {$a->date} is refused. See the reply on the platform.';
+$string['cahier_search_ph'] = 'Search a session…';
+$string['cahier_order_desc'] = 'Most recent first';
+$string['cahier_order_asc'] = 'Oldest first';
+$string['cahier_search_go'] = 'Search';

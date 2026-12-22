@@ -476,17 +476,51 @@ JS
         return $html;
     }
 
+    /**
+     * Cahier de texte : page allégée (classe urdfs-cahier) et barre de recherche
+     * réduite à « Rechercher une séance » + ordre (plus récentes / plus anciennes),
+     * appliquée dès qu'on change l'ordre ou qu'on valide la recherche.
+     */
+    protected function urdfs_cahier_toolbar(): void {
+        $page = $this->page;
+        $page->add_body_class('urdfs-cahier');
+        $s = json_encode([
+            'search' => theme_urdfs_str('cahier_search_ph'),
+            'desc' => theme_urdfs_str('cahier_order_desc'),
+            'asc' => theme_urdfs_str('cahier_order_asc'),
+            'go' => theme_urdfs_str('cahier_search_go'),
+        ]);
+        $page->requires->js_amd_inline("(function(L){
+            var f = document.getElementById('options');
+            if (!f) { return; }
+            var q = f.querySelector('#pref_search');
+            if (q) { q.placeholder = L.search; q.setAttribute('aria-label', L.search); }
+            var o = f.querySelector('#pref_order');
+            if (o) {
+                Array.prototype.forEach.call(o.options, function(x) { x.textContent = x.value === 'ASC' ? L.asc : L.desc; });
+                o.addEventListener('change', function() { f.submit(); });
+            }
+            var b = f.querySelector('#advsearch-save-sec input[type=submit]');
+            if (b) { b.value = L.go; }
+            f.classList.add('urdfs-cdt-tools');
+        })($s);");
+    }
+
     /** Voir header(). */
     protected function urdfs_cahier_readonly_guard(): void {
         global $CFG;
         $page = $this->page;
-        if (strpos((string) $page->pagetype, 'mod-data-') !== 0 || empty($page->cm)
+        if (strpos((string) $page->pagetype, 'mod-data-') !== 0 || !$page->cm
                 || $page->cm->modname !== 'data') {
             return;
         }
         require_once($CFG->dirroot . '/theme/urdfs/lib.php');
         $dataid = (int) $page->cm->instance;
-        if (!theme_urdfs_is_cahier($dataid) || theme_urdfs_can_fill_cahier((int) $page->course->id)) {
+        if (!theme_urdfs_is_cahier($dataid)) {
+            return;
+        }
+        $this->urdfs_cahier_toolbar();
+        if (theme_urdfs_can_fill_cahier((int) $page->course->id)) {
             return;
         }
         if (in_array($page->pagetype, ['mod-data-edit', 'mod-data-import'], true)) {

@@ -57,7 +57,7 @@ class seance {
     const RUBRIQUES = ['Objectifs', 'Competences', 'Contenu', 'Supports', 'Methodes', 'Travail'];
 
     /** Marqueur de version des gabarits du cahier (rafraîchis quand il manque). */
-    const GABARITS = 'urdfs-cdt-v2';
+    const GABARITS = 'urdfs-cdt-v3';
 
     /** Début et fin de la période de saisie d'un créneau. */
     public static function fenetre(\stdClass $cr): array {

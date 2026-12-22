@@ -1,4 +1,4 @@
-/* Cahier de texte URDFS (urdfs-cdt-v2) : couleurs de la charte (bleu #143876, vert #06843c). */
+/* Cahier de texte URDFS (urdfs-cdt-v3) : couleurs de la charte (bleu #143876, vert #06843c). */
 .urdfs-cdt-intro { color: #5b6779; margin-bottom: 1rem; }
 .urdfs-cdt-entry {
     display: flex; gap: 1.25rem; align-items: flex-start;
@@ -13,7 +13,13 @@
 .urdfs-cdt-title { font-weight: 600; margin-bottom: .35rem; }
 .urdfs-cdt-title a { color: #143876; }
 .urdfs-cdt-type { font-size: .78rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #06843c; }
-.urdfs-cdt-work { margin-bottom: .25rem; }
+.urdfs-cdt-work { display: flex; flex-wrap: wrap; gap: .15rem .5rem; align-items: baseline; margin-bottom: .25rem; font-size: .92rem; }
+.urdfs-cdt-k { font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #06843c; }
+.urdfs-cdt-work:has(.urdfs-cdt-travail:empty) { display: none; }
+.urdfs-cdt-due:has(.urdfs-cdt-echeance:empty) { display: none; }
+.urdfs-cdt-open { align-self: center; color: #9aa5b5; text-decoration: none; }
+.urdfs-cdt-entry:hover { border-color: #c9d3e3; }
+.urdfs-cdt-entry:hover .urdfs-cdt-open { color: #143876; }
 .urdfs-cdt-actions { margin-left: auto; }
 .urdfs-cdt-single { background: #fff; border: 1px solid #e7ebf1; border-radius: .5rem; padding: 1.5rem; }
 .urdfs-cdt-single-head { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: .5rem; }
