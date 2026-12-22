@@ -119,5 +119,15 @@ function xmldb_local_urdfs_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026122202, 'local', 'urdfs');
     }
 
+    if ($oldversion < 2026122203) {
+        // Évaluation des enseignements : campagnes, participations, réponses anonymes.
+        foreach (['local_urdfs_eval_campagne', 'local_urdfs_eval_particip', 'local_urdfs_eval_reponse'] as $t) {
+            if (!$dbman->table_exists($t)) {
+                $dbman->install_one_table_from_xmldb_file(__DIR__ . '/install.xml', $t);
+            }
+        }
+        upgrade_plugin_savepoint(true, 2026122203, 'local', 'urdfs');
+    }
+
     return true;
 }

@@ -371,6 +371,7 @@ function theme_urdfs_nav_tree_responsable(): array {
             ['label' => theme_urdfs_str('nav_documents_admin'), 'icon' => 'folder-open', 'url' => '/theme/urdfs/documents.php'],
             ['label' => theme_urdfs_str('nav_reclamations'), 'icon' => 'flag', 'url' => '/theme/urdfs/reclamations.php'],
             ['label' => theme_urdfs_str('nav_justifs'), 'icon' => 'file-lines', 'url' => '/theme/urdfs/absences.php'],
+            ['label' => theme_urdfs_str('nav_evaluations'), 'icon' => 'star', 'url' => '/theme/urdfs/evaluations.php'],
         ]],
 
         ['group' => theme_urdfs_str('nav_organisation'), 'items' => [
@@ -447,6 +448,7 @@ function theme_urdfs_nav_tree_technopedagogue(): array {
             ['label' => theme_urdfs_str('nav_hoursheets'), 'icon' => 'file-signature', 'url' => '/theme/urdfs/heures.php'],
             ['label' => theme_urdfs_str('nav_documents_admin'), 'icon' => 'folder-open', 'url' => '/theme/urdfs/documents.php'],
             ['label' => theme_urdfs_str('nav_reclamations'), 'icon' => 'flag', 'url' => '/theme/urdfs/reclamations.php'],
+            ['label' => theme_urdfs_str('nav_evaluations'), 'icon' => 'star', 'url' => '/theme/urdfs/evaluations.php'],
             ['label' => theme_urdfs_str('nav_reports'), 'icon' => 'chart-column',
              'url' => '/report/log/index.php', 'children' => [
                 ['label' => theme_urdfs_str('nav_logs'), 'url' => '/report/log/index.php'],
@@ -499,6 +501,7 @@ function theme_urdfs_nav_tree(): array {
             ['label' => theme_urdfs_str('nav_documents_admin'), 'icon' => 'folder-open', 'url' => '/theme/urdfs/documents.php'],
             ['label' => theme_urdfs_str('nav_reclamations'), 'icon' => 'flag', 'url' => '/theme/urdfs/reclamations.php'],
             ['label' => theme_urdfs_str('nav_justifs'), 'icon' => 'file-lines', 'url' => '/theme/urdfs/absences.php'],
+            ['label' => theme_urdfs_str('nav_evaluations'), 'icon' => 'star', 'url' => '/theme/urdfs/evaluations.php'],
             ['label' => theme_urdfs_str('nav_podcasts'), 'icon' => 'podcast', 'url' => '/theme/urdfs/podcasts.php'],
             ['label' => theme_urdfs_str('nav_reports'), 'icon' => 'chart-column',
              'url' => '/report/log/index.php', 'children' => [
@@ -588,7 +591,8 @@ function theme_urdfs_nav_tree_teacher(): array {
             [['label' => theme_urdfs_str('nav_reclamations'), 'icon' => 'flag', 'url' => '/theme/urdfs/reclamations.php'],
              // Justificatifs d'absence : le nombre en attente est signalé.
              ['label' => theme_urdfs_str('nav_justifs'), 'icon' => 'file-lines', 'url' => '/theme/urdfs/absences.php',
-              'note' => ($n = count(theme_urdfs_safe(fn() => \local_urdfs\justificatif::a_traiter(['soumis'], 20), []))) ? (string) $n : '']],
+              'note' => ($n = count(theme_urdfs_safe(fn() => \local_urdfs\justificatif::a_traiter(['soumis'], 20), []))) ? (string) $n : ''],
+             ['label' => theme_urdfs_str('nav_evalretours'), 'icon' => 'star', 'url' => '/theme/urdfs/evaluations.php']],
             $sous(theme_urdfs_str('nav_tools'), 'list-check', array_merge($o('rendezvous'), $o('questionnaires'), $o('checklists'))),
             $sous(theme_urdfs_str('nav_recognition'), 'award', array_merge($o('badges'), $o('attestations'))))) {
         $tree[] = ['group' => theme_urdfs_str('nav_mystudents'), 'items' => $etudiants];
@@ -845,6 +849,9 @@ function theme_urdfs_nav_tree_student(): array {
             ['label' => theme_urdfs_str('nav_mytimetable'), 'icon' => 'calendar-week', 'url' => '/calendar/view.php?view=month'],
             ['label' => theme_urdfs_str('nav_mygrades'), 'icon' => 'chart-line', 'url' => '/grade/report/overview/index.php'],
             ['label' => theme_urdfs_str('nav_myabsences'), 'icon' => 'clipboard-user', 'url' => '/theme/urdfs/absences.php'],
+            // Évaluation des enseignements : le nombre de cours à évaluer est signalé.
+            ['label' => theme_urdfs_str('nav_evaluer'), 'icon' => 'star', 'url' => '/theme/urdfs/evaluations.php',
+             'note' => ($n = theme_urdfs_safe(fn() => \local_urdfs\evaluation::nb_a_faire((int) $USER->id), 0)) ? (string) $n : ''],
             ['label' => theme_urdfs_str('nav_transcript'), 'icon' => 'file-lines', 'url' => '/local/urdfs/releve.php'],
             ['label' => theme_urdfs_str('nav_documents'), 'icon' => 'folder-open', 'url' => '/theme/urdfs/documents.php'],
             ['label' => theme_urdfs_str('nav_mybadges'), 'icon' => 'award', 'url' => '/badges/mybadges.php'],

@@ -10932,3 +10932,44 @@ body.urdfs-cahier #region-main {
         .form-control { min-width: 220px; font-size: .85rem; }
     }
 }
+
+// Évaluation des enseignements (theme/urdfs/evaluations.php).
+.urdfs-eval {
+    .urdfs-eval-card { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .85rem 1rem;
+        border: 1px solid $urdfs-border; border-left: 3px solid $urdfs-success; border-radius: .375rem; margin-bottom: .6rem; background: #fff;
+        &.is-done { border-left-color: $urdfs-border; opacity: .8; }
+    }
+    .urdfs-eval-anon { margin: .75rem 0 1rem; font-size: .88rem; color: $urdfs-muted-fg; }
+    .urdfs-eval-q { border: 0; box-shadow: inset 0 1px 0 $urdfs-border; padding: .9rem 0; margin: 0; min-width: 0;
+        legend { font-size: .95rem; font-weight: 600; color: $urdfs-foreground; margin: 0 0 .55rem; padding: 0; float: left; width: 100%;
+            line-height: 1.4; }
+        legend + * { clear: both; }
+    }
+    .urdfs-eval-n { display: inline-block; min-width: 1.6rem; color: $urdfs-success; font-weight: 700; }
+    .urdfs-eval-choix { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem; padding-left: 1.6rem;
+        @media (max-width: 767.98px) { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-left: 0; }
+    }
+    .urdfs-eval-c { margin: 0; cursor: pointer;
+        input { position: absolute; opacity: 0; pointer-events: none; }
+        span { display: block; text-align: center; padding: .5rem .4rem; border: 1px solid $urdfs-border; border-radius: .375rem;
+            font-size: .84rem; color: $urdfs-muted-fg; background: #fff; }
+        input:checked + span { border-color: $urdfs-brand; background: $urdfs-brand; color: #fff; font-weight: 600; }
+        input:focus-visible + span { outline: 2px solid $urdfs-success; outline-offset: 1px; }
+    }
+    .urdfs-abs-kpi strong small { font-size: .9rem; font-weight: 500; color: $urdfs-muted-fg; }
+    .urdfs-eval-rs { margin: .5rem 0 1rem; }
+    .urdfs-eval-r { display: grid; grid-template-columns: minmax(0, 1fr) 180px 110px; gap: 1rem; align-items: center;
+        padding: .55rem 0; border-top: 1px solid $urdfs-border;
+        @media (max-width: 767.98px) { grid-template-columns: 1fr 90px; .urdfs-eval-rq { grid-column: 1 / -1; } }
+    }
+    .urdfs-eval-rq { font-size: .9rem; }
+    .urdfs-eval-bar { height: 8px; border-radius: 4px; background: $urdfs-secondary; overflow: hidden;
+        span { display: block; height: 100%; background: $urdfs-success; } }
+    .urdfs-eval-rv { font-size: .88rem; color: $urdfs-muted-fg; strong { color: $urdfs-foreground; font-size: 1rem; }
+        small { display: block; } }
+    .urdfs-eval-coms { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;
+        @media (max-width: 767.98px) { grid-template-columns: 1fr; } }
+    .urdfs-eval-com { list-style: none; padding: 0; margin: 0;
+        li { padding: .55rem .8rem; margin-bottom: .4rem; background: $urdfs-secondary; border-radius: .375rem; font-size: .9rem; } }
+}
+html.urdfs-dark .urdfs-eval { .urdfs-eval-card, .urdfs-eval-c span { background: #111A2C; border-color: #1E2A44; } }

@@ -139,3 +139,7 @@ $string['abs_seuil_alerte_desc'] = 'Nombre d’absences non justifiées dans un 
 $string['abs_retards'] = 'Retards valant une absence';
 $string['abs_retards_desc'] = 'Nombre de retards comptés comme une absence pour les seuils (3 par défaut). 0 : les retards ne comptent pas.';
 $string['messageprovider:fiche'] = 'Fiches de vacations (validation et paiement)';
+$string['task_annonces_evaluations'] = 'Annonce des campagnes d’évaluation des enseignements';
+$string['messageprovider:evaluation'] = 'Évaluation des enseignements (ouverture d’une campagne)';
+$string['eval_min'] = 'Évaluation des enseignements : réponses minimales';
+$string['eval_min_desc'] = 'En dessous de ce nombre de réponses pour un cours, les résultats ne sont pas affichés, pour préserver l’anonymat. Par défaut 5.';

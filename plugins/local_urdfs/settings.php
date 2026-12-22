@@ -23,6 +23,8 @@ if ($hassiteconfig) {
         get_string('abs_seuil_avert', 'local_urdfs'), get_string('abs_seuil_avert_desc', 'local_urdfs'), 3, PARAM_INT));
     $settings->add(new admin_setting_configtext('local_urdfs/abs_seuil_alerte',
         get_string('abs_seuil_alerte', 'local_urdfs'), get_string('abs_seuil_alerte_desc', 'local_urdfs'), 5, PARAM_INT));
+    $settings->add(new admin_setting_configtext('local_urdfs/eval_min',
+        get_string('eval_min', 'local_urdfs'), get_string('eval_min_desc', 'local_urdfs'), 5, PARAM_INT));
     $settings->add(new admin_setting_configtext('local_urdfs/abs_retards',
         get_string('abs_retards', 'local_urdfs'), get_string('abs_retards_desc', 'local_urdfs'), 3, PARAM_INT));
 

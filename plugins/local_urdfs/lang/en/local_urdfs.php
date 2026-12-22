@@ -139,3 +139,7 @@ $string['abs_seuil_alerte_desc'] = 'Number of unexcused absences in a course fro
 $string['abs_retards'] = 'Late arrivals counting as one absence';
 $string['abs_retards_desc'] = 'Number of late arrivals counted as one absence for the thresholds (default 3). 0: late arrivals do not count.';
 $string['messageprovider:fiche'] = 'Timesheets (validation and payment)';
+$string['task_annonces_evaluations'] = 'Course evaluation campaign announcements';
+$string['messageprovider:evaluation'] = 'Course evaluation (campaign opening)';
+$string['eval_min'] = 'Course evaluation: minimum responses';
+$string['eval_min_desc'] = 'Below this number of responses for a course, results are not shown, to protect anonymity. Default 5.';
