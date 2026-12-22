@@ -72,6 +72,11 @@ class reclamation {
         return implode(' › ', array_map(fn($i) => format_string($names[$i]->name ?? ''), $ids));
     }
 
+    /** Même libellé, en texte brut (messages, PDF). */
+    public static function libelle_texte(int $categoryid): string {
+        return html_entity_decode(self::libelle_categorie($categoryid), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    }
+
     /** La période est-elle ouverte en ce moment ? */
     public static function est_ouverte(\stdClass $campagne): bool {
         $now = time();

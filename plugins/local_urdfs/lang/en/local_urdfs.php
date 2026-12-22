@@ -143,3 +143,7 @@ $string['task_annonces_evaluations'] = 'Course evaluation campaign announcements
 $string['messageprovider:evaluation'] = 'Course evaluation (campaign opening)';
 $string['eval_min'] = 'Course evaluation: minimum responses';
 $string['eval_min_desc'] = 'Below this number of responses for a course, results are not shown, to protect anonymity. Default 5.';
+$string['messageprovider:examen'] = 'Exams (notices, exam changed or cancelled)';
+$string['messageprovider:jury'] = 'Exam board results and grade entry reminders';
+$string['jury_compensation'] = 'Exam board: compensation between units';
+$string['jury_compensation_desc'] = 'If ticked, a semester whose average (board points included) reaches 10/20 is passed by compensation, even with failed units.';

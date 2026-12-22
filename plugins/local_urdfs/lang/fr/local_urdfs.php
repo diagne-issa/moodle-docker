@@ -143,3 +143,7 @@ $string['task_annonces_evaluations'] = 'Annonce des campagnes d’évaluation de
 $string['messageprovider:evaluation'] = 'Évaluation des enseignements (ouverture d’une campagne)';
 $string['eval_min'] = 'Évaluation des enseignements : réponses minimales';
 $string['eval_min_desc'] = 'En dessous de ce nombre de réponses pour un cours, les résultats ne sont pas affichés, pour préserver l’anonymat. Par défaut 5.';
+$string['messageprovider:examen'] = 'Examens (convocations, épreuve modifiée ou annulée)';
+$string['messageprovider:jury'] = 'Résultats du jury et rappels de saisie des notes';
+$string['jury_compensation'] = 'Jury : compensation entre UE';
+$string['jury_compensation_desc'] = 'Si coché, un semestre dont la moyenne (points de jury compris) atteint 10/20 est validé par compensation, même avec des UE non validées.';

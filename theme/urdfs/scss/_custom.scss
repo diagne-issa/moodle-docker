@@ -10973,3 +10973,46 @@ body.urdfs-cahier #region-main {
         li { padding: .55rem .8rem; margin-bottom: .4rem; background: $urdfs-secondary; border-radius: .375rem; font-size: .9rem; } }
 }
 html.urdfs-dark .urdfs-eval { .urdfs-eval-card, .urdfs-eval-c span { background: #111A2C; border-color: #1E2A44; } }
+
+// ---------------------------------------------------------------------
+// Examens et jurys
+// ---------------------------------------------------------------------
+.urdfs-recl .urdfs-recl-form.urdfs-exam-form { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.urdfs-exam-form .urdfs-exam-span2 { grid-column: span 2; }
+@media (max-width: 767.98px) { .urdfs-recl .urdfs-recl-form.urdfs-exam-form { grid-template-columns: 1fr; } .urdfs-exam-form .urdfs-exam-span2 { grid-column: auto; } }
+.urdfs-exam-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.urdfs-exam-cours { max-width: 20rem; &, * { white-space: normal !important; } }
+.urdfs-exam-btns { display: flex; gap: .35rem; align-items: center; flex-wrap: nowrap; justify-content: flex-end;
+    form { margin: 0; } }
+.urdfs-exam-conflit { font-size: .8rem; color: #b45309; margin-top: .25rem; }
+.urdfs-exam-sess + .urdfs-exam-sess { margin-top: 1.5rem; }
+.urdfs-exam-sess .urdfs-recl-top { margin-bottom: .75rem; }
+.urdfs-recl-st {
+    &.is-dec-valide, &.is-dec-compense { background: rgba($urdfs-success, .12); color: $urdfs-success; }
+    &.is-dec-rattrapage { background: rgba($urdfs-warning, .16); color: #92400e; }
+    &.is-dec-ajourne { background: rgba($urdfs-destructive, .1); color: #b91c1c; }
+    &.is-dec-defaillant, &.is-dec-incomplet { background: $urdfs-secondary; color: $urdfs-muted-fg; }
+}
+.urdfs-abs-kpis.is-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 767.98px) { .urdfs-abs-kpis.is-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.urdfs-abs-kpi.is-a strong { color: #b45309; }
+.urdfs-tab-n { display: inline-block; min-width: 1.4rem; padding: 0 .35rem; margin-left: .3rem; border-radius: 999px;
+    background: $urdfs-secondary; color: $urdfs-muted-fg; font-size: .72rem; line-height: 1.3rem; text-align: center; }
+.urdfs-abs-tabs a.is-on .urdfs-tab-n { background: rgba($urdfs-success, .14); color: $urdfs-success; }
+.urdfs-jury-table {
+    font-size: .88rem;
+    th, td { white-space: nowrap; vertical-align: middle; padding: .55rem .6rem !important; }
+    td:last-child { white-space: normal; min-width: 10rem; }
+    .urdfs-jury-nom { white-space: nowrap; }
+    .form-select-sm { min-width: 11rem; }
+    input[type=text] { min-width: 10rem; }
+}
+.urdfs-jury-pts { width: 5rem; }
+.urdfs-jury-modif { font-size: .72rem; color: $urdfs-muted-fg; font-style: italic; }
+.urdfs-rel-jury { border-left: 3px solid $urdfs-success; background: rgba($urdfs-success, .06); padding: .65rem .9rem;
+    border-radius: 0 .375rem .375rem 0; margin-bottom: 1rem; font-size: .9rem;
+    &.is-dec-rattrapage { border-left-color: $urdfs-warning; background: rgba($urdfs-warning, .08); }
+    &.is-dec-ajourne { border-left-color: $urdfs-destructive; background: rgba($urdfs-destructive, .06); }
+    &.is-dec-defaillant, &.is-dec-incomplet { border-left-color: $urdfs-muted-fg; background: $urdfs-secondary; }
+}
+html.urdfs-dark .urdfs-rel-jury { background: #111A2C; }

@@ -210,6 +210,14 @@ class releve_pdf {
         $complete = $nues > 0 && ($nvalid + $nko) === $nues;
         $valide = $complete && $nko === 0;
         $ajourne = $complete && $nko > 0;
+        $defaillant = false;
+        // Décision publiée par le jury : elle remplace la proposition.
+        $jd = $s['jury'] ?? null;
+        if ($jd) {
+            $valide = in_array($jd->decision, jury::VALIDANTES, true);
+            $ajourne = in_array($jd->decision, ['ajourne', 'rattrapage'], true);
+            $defaillant = $jd->decision === 'defaillant';
+        }
         $pdf->SetDrawColor(...self::GREEN);
         $pdf->SetLineWidth(0.5);
         $pdf->Line(121, $y, 193, $y);
@@ -222,7 +230,9 @@ class releve_pdf {
         $pdf->Cell(68, 4, 'DÉCISION DU JURY', 0, 2, 'L');
         $pdf->SetFont('freesans', '', 8);
         $pdf->SetTextColor(51, 65, 85);
-        foreach ([[$valide, 'Semestre validé'], [$ajourne, 'Ajourné(e)'], [false, 'Abandon / Défaillance']] as [$on, $label]) {
+        $labelvalide = $jd && $jd->decision === 'compense' ? 'Semestre validé par compensation' : 'Semestre validé';
+        $labelko = $jd && $jd->decision === 'rattrapage' ? 'Admis(e) au rattrapage' : 'Ajourné(e)';
+        foreach ([[$valide, $labelvalide], [$ajourne, $labelko], [$defaillant, 'Abandon / Défaillance']] as [$on, $label]) {
             $this->checkbox($pdf->GetX(), $pdf->GetY() + 1, $on);
             $pdf->SetX($pdf->GetX() + 4.5);
             $pdf->Cell(63.5, 4.3, $label, 0, 2, 'L');
@@ -231,8 +241,9 @@ class releve_pdf {
         $pdf->SetDrawColor(...self::LINE);
         $pdf->Line(123, $y + 20, 191, $y + 20);
         $pdf->SetXY(123, $y + 21.5);
-        $pdf->Cell(68, 4.6, 'Date du jury : ……………………', 0, 2, 'L');
-        $mention = self::mention($s['moyenne'], $valide);
+        $pdf->Cell(68, 4.6, 'Date du jury : ' . ($jd ? userdate((int) $jd->timejury, '%d/%m/%Y') : '……………………'), 0, 2, 'L');
+        $mention = $jd ? ($jd->mention ? get_string('jury_mention_' . $jd->mention, 'theme_urdfs') : '–')
+            : self::mention($s['moyenne'], $valide);
         $pdf->Write(4.6, 'Mention éventuelle : ');
         $pdf->SetTextColor(...self::GREEN);
         $pdf->Write(4.6, $mention);
@@ -245,6 +256,14 @@ class releve_pdf {
         $pdf->SetFont('freesans', 'B', 8);
         $pdf->SetTextColor(...self::NAVY);
         $pdf->Cell(0, 4, 'OBSERVATIONS DU JURY', 0, 1, 'L');
+        if ($jd && ($jd->observation || (float) $jd->points > 0)) {
+            $pdf->SetXY(70, $y + 2.5);
+            $pdf->SetFont('freesans', '', 8);
+            $pdf->SetTextColor(51, 65, 85);
+            $obs = trim(((float) $jd->points > 0 ? 'Points de jury : +' . str_replace('.', ',', (string) (float) $jd->points) . '. ' : '')
+                . (string) $jd->observation);
+            $pdf->Cell(121, 4, \core_text::substr($obs, 0, 120), 0, 1, 'L');
+        }
 
         // --- Mentions de bas de page ---
         $y += 14;

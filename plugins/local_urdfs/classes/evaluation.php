@@ -269,7 +269,7 @@ class evaluation {
         }
         $url = new \moodle_url('/theme/urdfs/evaluations.php');
         $a = (object) ['fin' => userdate($c->timeend, get_string('strftimedatefullshort', 'langconfig')),
-            'formation' => reclamation::libelle_categorie((int) $c->categoryid)];
+            'formation' => reclamation::libelle_texte((int) $c->categoryid)];
         foreach ($dest as $to) {
             $m = new \core\message\message();
             $m->component = 'local_urdfs';

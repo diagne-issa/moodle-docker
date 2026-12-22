@@ -129,5 +129,15 @@ function xmldb_local_urdfs_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026122203, 'local', 'urdfs');
     }
 
+    if ($oldversion < 2026122204) {
+        // Examens (sessions, épreuves, convocations) et jurys de délibération.
+        foreach (['local_urdfs_exam_session', 'local_urdfs_exam_epreuve', 'local_urdfs_jury', 'local_urdfs_jury_decision'] as $t) {
+            if (!$dbman->table_exists($t)) {
+                $dbman->install_one_table_from_xmldb_file(__DIR__ . '/install.xml', $t);
+            }
+        }
+        upgrade_plugin_savepoint(true, 2026122204, 'local', 'urdfs');
+    }
+
     return true;
 }

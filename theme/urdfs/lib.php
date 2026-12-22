@@ -367,6 +367,8 @@ function theme_urdfs_nav_tree_responsable(): array {
             ['label' => theme_urdfs_str('nav_students'), 'icon' => 'users', 'url' => '/theme/urdfs/etudiants.php'],
             ['label' => theme_urdfs_str('nav_planning'), 'icon' => 'calendar-week', 'url' => '/theme/urdfs/emploi.php'],
             ['label' => theme_urdfs_str('nav_transcripts'), 'icon' => 'file-lines', 'url' => '/local/urdfs/releve.php'],
+            ['label' => theme_urdfs_str('nav_exams'), 'icon' => 'calendar-check', 'url' => '/theme/urdfs/examens.php'],
+            ['label' => theme_urdfs_str('nav_jury'), 'icon' => 'gavel', 'url' => '/theme/urdfs/jury.php'],
             ['label' => theme_urdfs_str('nav_hoursheets'), 'icon' => 'file-signature', 'url' => '/theme/urdfs/heures.php'],
             ['label' => theme_urdfs_str('nav_documents_admin'), 'icon' => 'folder-open', 'url' => '/theme/urdfs/documents.php'],
             ['label' => theme_urdfs_str('nav_reclamations'), 'icon' => 'flag', 'url' => '/theme/urdfs/reclamations.php'],
@@ -445,6 +447,8 @@ function theme_urdfs_nav_tree_technopedagogue(): array {
             ...theme_urdfs_cahier_consult_item(),
             ['label' => theme_urdfs_str('nav_planning'), 'icon' => 'calendar-week', 'url' => '/theme/urdfs/emploi.php'],
             ['label' => theme_urdfs_str('nav_transcripts'), 'icon' => 'file-lines', 'url' => '/local/urdfs/releve.php'],
+            ['label' => theme_urdfs_str('nav_exams'), 'icon' => 'calendar-check', 'url' => '/theme/urdfs/examens.php'],
+            ['label' => theme_urdfs_str('nav_jury'), 'icon' => 'gavel', 'url' => '/theme/urdfs/jury.php'],
             ['label' => theme_urdfs_str('nav_hoursheets'), 'icon' => 'file-signature', 'url' => '/theme/urdfs/heures.php'],
             ['label' => theme_urdfs_str('nav_documents_admin'), 'icon' => 'folder-open', 'url' => '/theme/urdfs/documents.php'],
             ['label' => theme_urdfs_str('nav_reclamations'), 'icon' => 'flag', 'url' => '/theme/urdfs/reclamations.php'],
@@ -497,6 +501,8 @@ function theme_urdfs_nav_tree(): array {
             ...theme_urdfs_cahier_consult_item(),
             ['label' => theme_urdfs_str('nav_planning'), 'icon' => 'calendar-week', 'url' => '/theme/urdfs/emploi.php'],
             ['label' => theme_urdfs_str('nav_transcripts'), 'icon' => 'file-lines', 'url' => '/local/urdfs/releve.php'],
+            ['label' => theme_urdfs_str('nav_exams'), 'icon' => 'calendar-check', 'url' => '/theme/urdfs/examens.php'],
+            ['label' => theme_urdfs_str('nav_jury'), 'icon' => 'gavel', 'url' => '/theme/urdfs/jury.php'],
             ['label' => theme_urdfs_str('nav_hoursheets'), 'icon' => 'file-signature', 'url' => '/theme/urdfs/heures.php'],
             ['label' => theme_urdfs_str('nav_documents_admin'), 'icon' => 'folder-open', 'url' => '/theme/urdfs/documents.php'],
             ['label' => theme_urdfs_str('nav_reclamations'), 'icon' => 'flag', 'url' => '/theme/urdfs/reclamations.php'],
@@ -582,7 +588,7 @@ function theme_urdfs_nav_tree_teacher(): array {
 
     // Évaluation : ce que l'enseignant(e) donne à faire, et les notes.
     if ($evaluation = array_merge($sous(theme_urdfs_str('nav_assignquiz'), 'file-pen', array_merge($o('devoirs'), $o('quiz'))),
-            $o('notes'))) {
+            $o('notes'), [['label' => theme_urdfs_str('nav_exams'), 'icon' => 'calendar-check', 'url' => '/theme/urdfs/examens.php']])) {
         $tree[] = ['group' => theme_urdfs_str('nav_evaluation'), 'items' => $evaluation];
     }
 
@@ -849,6 +855,10 @@ function theme_urdfs_nav_tree_student(): array {
             ['label' => theme_urdfs_str('nav_mytimetable'), 'icon' => 'calendar-week', 'url' => '/calendar/view.php?view=month'],
             ['label' => theme_urdfs_str('nav_mygrades'), 'icon' => 'chart-line', 'url' => '/grade/report/overview/index.php'],
             ['label' => theme_urdfs_str('nav_myabsences'), 'icon' => 'clipboard-user', 'url' => '/theme/urdfs/absences.php'],
+            // Examens : épreuves des 14 prochains jours signalées.
+            ['label' => theme_urdfs_str('nav_myexams'), 'icon' => 'calendar-check', 'url' => '/theme/urdfs/examens.php',
+             'note' => ($n = theme_urdfs_safe(fn() => count(array_filter(\local_urdfs\examen::mes_epreuves((int) $USER->id),
+                fn($e) => $e->timestart > time() && $e->timestart < time() + 14 * DAYSECS)), 0)) ? (string) $n : ''],
             // Évaluation des enseignements : le nombre de cours à évaluer est signalé.
             ['label' => theme_urdfs_str('nav_evaluer'), 'icon' => 'star', 'url' => '/theme/urdfs/evaluations.php',
              'note' => ($n = theme_urdfs_safe(fn() => \local_urdfs\evaluation::nb_a_faire((int) $USER->id), 0)) ? (string) $n : ''],

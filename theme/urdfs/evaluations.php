@@ -152,7 +152,7 @@ if ($campagne && $courseid && $repondre) {
     $out .= $back . '<section class="urdfs-edt-card"><h3>' . theme_urdfs_str('eval_resultats') . '</h3>'
         . '<div class="urdfs-recl-sujet"><span class="urdfs-recl-k">' . theme_urdfs_str('abs_cours') . '</span><span>' . $cours($course)
         . '</span><span class="urdfs-recl-k">' . theme_urdfs_str('eval_campagne') . '</span><span>'
-        . s(reclamation::libelle_categorie((int) $campagne->categoryid)) . ' · ' . $jour((int) $campagne->timestart) . ' – '
+        . reclamation::libelle_categorie((int) $campagne->categoryid) . ' · ' . $jour((int) $campagne->timestart) . ' – '
         . $jour((int) $campagne->timeend) . ' ' . $etatbadge($campagne) . '</span></div>';
     if (!evaluation::publiable($campagne, $res->n)) {
         $out .= '<p class="urdfs-stu-muted mb-0">' . theme_urdfs_str(evaluation::etat($campagne) !== 'terminee' ? 'eval_attente_fin'
@@ -199,7 +199,7 @@ if ($campagne && $courseid && $repondre) {
                     ? 'eval_en_cours' : 'eval_trop_peu_court') . '</span>'];
     }
     $out .= $back . '<section class="urdfs-edt-card"><div class="urdfs-recl-top"><h3 class="mb-0">'
-        . s(reclamation::libelle_categorie((int) $campagne->categoryid)) . '</h3>' . $etatbadge($campagne) . '</div>'
+        . reclamation::libelle_categorie((int) $campagne->categoryid) . '</h3>' . $etatbadge($campagne) . '</div>'
         . '<p class="urdfs-stu-muted">' . $jour((int) $campagne->timestart) . ' – ' . $jour((int) $campagne->timeend) . ' · '
         . theme_urdfs_str('eval_taux', (object) ['n' => $tot[0], 'total' => $tot[1],
             'pct' => $tot[1] ? round($tot[0] / $tot[1] * 100) : 0]) . '</p>'
@@ -259,7 +259,7 @@ if ($campagne && $courseid && $repondre) {
         $opts = '';
         foreach ($cats as $c) {
             if ($scope === null || in_array((int) $c->id, $scope, true)) {
-                $opts .= '<option value="' . $c->id . '">' . s(reclamation::libelle_categorie((int) $c->id)) . '</option>';
+                $opts .= '<option value="' . $c->id . '">' . reclamation::libelle_categorie((int) $c->id) . '</option>';
             }
         }
         $rows = [];
@@ -269,7 +269,7 @@ if ($campagne && $courseid && $repondre) {
             }
             $n = $DB->count_records('local_urdfs_eval_reponse', ['campagneid' => $c->id]);
             $rows[] = ['<a href="' . (new moodle_url($home, ['campagne' => $c->id]))->out() . '">'
-                . s(reclamation::libelle_categorie((int) $c->categoryid)) . '</a>', $jour((int) $c->timestart), $jour((int) $c->timeend),
+                . reclamation::libelle_categorie((int) $c->categoryid) . '</a>', $jour((int) $c->timestart), $jour((int) $c->timeend),
                 $etatbadge($c), $n, (evaluation::etat($c) !== 'terminee' && evaluation::peut_gerer((int) $c->categoryid)
                     ? '<form method="post" action="' . $home->out() . '">' . $sess . $hidden(['action' => 'fermer', 'cid' => $c->id])
                         . '<button class="btn btn-sm btn-link text-danger">' . theme_urdfs_str('recl_camp_fermer') . '</button></form>' : '')];

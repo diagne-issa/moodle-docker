@@ -99,6 +99,15 @@ if (optional_param('format', '', PARAM_ALPHA) === 'pdf' && $notes) {
         throw new required_capability_exception(context_system::instance(), 'moodle/grade:viewall', 'nopermissions', '');
     }
     $semestres = $notes;
+    // Décisions de jury publiées : reprises sur le relevé officiel.
+    $jurys = \local_urdfs\jury::publiees((int) $student->id);
+    foreach ($semestres as &$sj) {
+        $sj['jury'] = $jurys[\local_urdfs\jury::semestre_du_releve($sj)] ?? null;
+        if ($sj['jury'] && in_array($sj['jury']->decision, \local_urdfs\jury::VALIDANTES, true)) {
+            $sj['acquis'] = $sj['credits'];
+        }
+    }
+    unset($sj);
     // Moyenne et effectif de la promotion : étudiants inscrits aux cours de chaque
     // semestre, notes visibles des étudiants seulement (rien de masqué ne transparaît).
     $promo = [];
@@ -245,7 +254,13 @@ if ((int) $userid === (int) $USER->id) {
     }
 }
 
+$jurys = \local_urdfs\jury::publiees((int) $student->id);
 foreach (array_reverse($semestres) as $i => $s) {
+    // Décision du jury publiée pour ce semestre : crédits de toutes les UE acquis si validé.
+    $jd = $jurys[\local_urdfs\jury::semestre_du_releve($s)] ?? null;
+    if ($jd && in_array($jd->decision, \local_urdfs\jury::VALIDANTES, true)) {
+        $s['acquis'] = $s['credits'];
+    }
     $cells = [];
     foreach ($s['ues'] as $ue) {
         foreach ($ue['ecs'] as $ec) {
@@ -265,10 +280,26 @@ foreach (array_reverse($semestres) as $i => $s) {
         . html_writer::div(html_writer::span('Crédits acquis', 'urdfs-rel-k')
             . html_writer::span(rtrim(rtrim(number_format($s['acquis'], 2, ',', ''), '0'), ',') . ' / '
             . rtrim(rtrim(number_format($s['credits'], 2, ',', ''), '0'), ','), 'urdfs-rel-v'), 'urdfs-rel-stat')
+        . ($jd ? html_writer::div(html_writer::span(get_string('jury_decision', 'theme_urdfs'), 'urdfs-rel-k')
+            . html_writer::span(get_string('jury_dec_' . $jd->decision, 'theme_urdfs'), 'urdfs-recl-st is-dec-' . $jd->decision),
+            'urdfs-rel-stat') : '')
         . '<i class="fa-solid fa-chevron-down urdfs-rel-semchev" aria-hidden="true"></i>',
         'urdfs-rel-stats');
     echo html_writer::end_tag('summary');
     echo html_writer::start_div('urdfs-rel-sem-body');
+    if ($jd) {
+        echo html_writer::div('<i class="fa-solid fa-gavel me-2" aria-hidden="true"></i>'
+            . get_string('jury_releve', 'theme_urdfs', (object) [
+                'date' => userdate((int) $jd->timejury, get_string('strftimedatefullshort', 'langconfig')),
+                'session' => get_string('exam_type_' . $jd->session, 'theme_urdfs'),
+                'decision' => '<strong>' . get_string('jury_dec_' . $jd->decision, 'theme_urdfs') . '</strong>'])
+            . ($jd->mention ? ' · ' . get_string('jury_mention', 'theme_urdfs') . ' <strong>'
+                . get_string('jury_mention_' . $jd->mention, 'theme_urdfs') . '</strong>' : '')
+            . ((float) $jd->points > 0 ? ' · ' . get_string('jury_points_releve', 'theme_urdfs',
+                str_replace('.', ',', (string) (float) $jd->points)) : '')
+            . ($jd->observation ? '<div class="small mt-1">' . s($jd->observation) . '</div>' : ''),
+            'urdfs-rel-jury is-dec-' . $jd->decision);
+    }
 
     foreach ($s['ues'] as $ue) {
         $etat = $ue['moyenne'] === null ? 'En attente' : ($ue['validee'] ? 'Validée' : 'Non validée');

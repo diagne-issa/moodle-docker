@@ -27,6 +27,8 @@ if ($hassiteconfig) {
         get_string('eval_min', 'local_urdfs'), get_string('eval_min_desc', 'local_urdfs'), 5, PARAM_INT));
     $settings->add(new admin_setting_configtext('local_urdfs/abs_retards',
         get_string('abs_retards', 'local_urdfs'), get_string('abs_retards_desc', 'local_urdfs'), 3, PARAM_INT));
+    $settings->add(new admin_setting_configcheckbox('local_urdfs/jury_compensation',
+        get_string('jury_compensation', 'local_urdfs'), get_string('jury_compensation_desc', 'local_urdfs'), 1));
 
     // Google Agenda : voir classes/google_agenda.php et cli/google_agenda.php.
     $settings->add(new admin_setting_heading('local_urdfs/gcal', get_string('gcal_titre', 'local_urdfs'),
