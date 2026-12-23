@@ -11,8 +11,12 @@ concernés, étudiants inscrits, et un accès direct à chacune de ses formation
 | Groupe de menu | Contient |
 |---|---|
 | Pilotage | Tableau de bord |
-| Suivi pédagogique | Mes formations, Tous les cours |
-| Organisation | Calendrier, Messages |
+| Suivi pédagogique | Mes formations, Tous les cours, Étudiants |
+| Scolarité | **Emploi du temps** (emploi du temps, reports de séances, disponibilités), **Examens et notes** (examens, relevés, jury, réclamations), **Vie étudiante** (assiduité, signalements, contrats, stages, suivi des tuteurs), **Intervenant(e)s** (fiches de vacations, documents, évaluations des enseignements) |
+| Analyse | Bilan de semestre, Statistiques |
+| Organisation | Calendrier, Messages, Podcasts |
+
+Un chiffre à côté d'une entrée indique des éléments à traiter (reports, signalements).
 
 !!! note "Son périmètre est structurel, pas cosmétique"
 
@@ -67,7 +71,27 @@ Les indicateurs se consultent cours par cours, depuis le cours concerné.
     consulté depuis plusieurs jours, et le rapport d'**assiduité**, qui montre les absences répétées. Un
     étudiant présent dans les deux listes mérite une prise de contact avant l'évaluation.
 
+## Le travail courant de la scolarité
+
+| Tâche | Où | Ce qu'on fait |
+|---|---|---|
+| Construire l'emploi du temps | Emploi du temps | Choisir un cours : volume horaire, intervenant(e)s, créneaux ; les disponibilités des intervenant(e)s aident à placer les séances |
+| Reports et annulations | Reports de séances | Accepter (calendrier, appel et invitations suivent) ou refuser avec une réponse |
+| Assiduité | Vie étudiante › Assiduité | Justificatifs déposés ; étudiant(e)s au-delà des seuils ; séances sans appel des 30 derniers jours |
+| Contrats pédagogiques | Vie étudiante › Contrats | Valider un contrat inscrit l'étudiant(e) aux EC du semestre ; le renvoyer avec un motif sinon |
+| Stages et mémoires | Vie étudiante › Stages | Valider la déclaration, désigner l'encadrant(e), suivre convention et rapport, planifier la soutenance, saisir la note |
+| Signalements | Vie étudiante › Signalements | Prendre en charge puis résoudre, en répondant au responsable de classe |
+| Réclamations sur les notes | Examens et notes › Réclamations | Ouvrir une période de réclamation ; suivre les réclamations transmises aux enseignant(e)s |
+| Jury | Examens et notes › Jury | Créer le jury du semestre, ajuster les décisions, clore (notes verrouillées), éditer le procès-verbal, publier |
+
 ## Établir un bilan de formation
+
+**Analyse › Bilan de semestre** donne, par cours, les heures prévues par la maquette, attribuées,
+planifiées et faites, et la note de l'évaluation des enseignements. **Statistiques** donne, par niveau,
+les inscrits (femmes / hommes quand le champ *Sexe* est rempli), les décisions de jury et les
+étudiant(e)s inactifs depuis 60 jours.
+
+Pour aller plus loin, cours par cours :
 
 1. **Exporter les notes**
 

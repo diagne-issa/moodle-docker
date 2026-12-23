@@ -1,169 +1,136 @@
-# Guide de l'enseignant
+# Guide de l'enseignant(e)
 
-L'enseignant travaille dans ses cours. Sa navigation est construite dynamiquement à partir des cours
-où il enseigne réellement.
+L'enseignant(e) fait vivre ses cours : séances, cahier de texte et appel, devoirs et notes, examens,
+suivi des étudiant(e)s. Le menu est construit à partir des cours où il (elle) enseigne réellement.
 
-## Son tableau de bord
+## Son menu
 
-- Bandeau de bienvenue à liseré vert, et quatre statistiques de synthèse
-- **Travaux à corriger** : nombre de remises en attente, détaillé par devoir
-- Prochaines échéances de ses cours
+| Groupe | Contient |
+|---|---|
+| Mon espace | Tableau de bord, **Ma séance**, Mon emploi du temps, Mes cours, Demander un cours, Messages |
+| Mes séances | Historique des séances (cahier de texte, présences), Fiche de vacations, Report ou annulation, Mes disponibilités |
+| Évaluation | Devoirs et quiz, Carnet de notes, Examens |
+| Mes étudiant(e)s | Étudiants, Réclamations, Assiduité, Retours des étudiants, Stages et mémoires, Outils, Reconnaissance |
+| Ressources | Mes documents, Podcasts |
 
-!!! note "« Travaux à corriger » est calculé en direct"
+Le tableau de bord indique les **travaux à corriger** et les prochaines échéances.
 
-    Le chiffre vient de `count_submissions_need_grading()`, la même méthode que Moodle utilise en
-    interne. Il est donc toujours exact, y compris après une remise tardive.
+## Ma séance : cahier de texte et appel
 
-### Sa navigation
+**Ma séance** ouvre la séance en cours ou la dernière qui attend son cahier ou son appel (mise en avant
+« à faire » dans le menu). La saisie est ouverte peu avant le début de la séance et jusqu'au lendemain.
 
-- Tableau de bord
-- **Mes cours** : sous-menu dynamique, une entrée par cours enseigné
-- Mes étudiants, Devoirs à corriger
-- Calendrier, Messages
+1. **Cahier de texte**
 
-Moodle n'offre pas de page globale « tous mes devoirs » ou « tous mes étudiants » : ces vues sont
-reconstituées par cours dans le menu.
+    La date, l'heure, la durée et le type viennent de l'emploi du temps. Seul l'**intitulé** est
+    obligatoire ; le reste suit le modèle de la DIC : objectifs, compétences, contenu, supports,
+    méthodes, travail demandé et échéance.
 
-## Ajouter du contenu à un cours
+    **Documents de la séance** : jusqu'à **trois fichiers** (support, énoncé, corrigé, code…),
+    20 Mo chacun. Les étudiant(e)s les retrouvent dans le cahier de texte du cours. Cocher
+    **Retirer** pour en remplacer un.
 
-1. **Activer le mode édition**
+2. **Appel**
 
-    Interrupteur en haut à droite de la page du cours.
+    Tout le monde est présent par défaut : toucher seulement les absent(e)s et les retards.
 
-2. **Ajouter une activité ou une ressource**
+3. **Fin**
 
-    Dans la section voulue. Les plus utilisés : *Fichier*, *Page*, *Devoir*, *Test*, *Forum*,
-    *BigBlueButton*.
+    Récapitulatif de la séance. Les séances faites et émargées alimentent la **fiche de vacations**.
 
-3. **Régler les paramètres**
+!!! tip "Séance faite hors emploi du temps"
 
-    Pour un devoir : date de remise, type de remise (fichier ou texte en ligne), notation sur 20, et
-    éventuellement les conditions d'achèvement.
+    Un rattrapage ou une séance déplacée s'ajoute directement au cahier de texte du cours ; la fiche de
+    vacations la reprend.
 
-4. **Enregistrer et revenir au cours**
+## Organiser ses séances
 
-    L'activité apparaît dans la section, et l'échéance remonte automatiquement dans le calendrier des
-    étudiants.
+- **Report ou annulation** : choisir la séance, puis la nouvelle date. Le responsable pédagogique
+  décide ; une fois accepté, l'emploi du temps, l'appel et les invitations suivent, et les
+  étudiant(e)s sont prévenu(e)s.
+- **Mes disponibilités** : cocher les demi-journées où l'on peut enseigner (matin, après-midi, soir).
+  Elles servent à construire l'emploi du temps.
+- **Fiche de vacations** : séances faites, par période. La vérifier puis la **signer** dans le cadre :
+  elle est enregistrée en PDF signé.
 
-!!! tip "Déposer un fichier"
+## Contenu et devoirs
 
-    Le glisser-déposer fonctionne directement sur la page du cours en mode édition : le fichier devient
-    une ressource sans passer par le formulaire. Le gestionnaire de fichiers a été retravaillé pour que
-    la zone de dépôt ne chevauche plus le contenu qui la suit.
+1. Activer le **mode édition** (en haut à droite du cours).
+2. **Ajouter une activité ou une ressource** dans la section voulue : *Fichier*, *Page*, *Devoir*,
+   *Test*, *Forum*, *BigBlueButton*…
+3. Pour un devoir : date de remise, type de remise, notation sur 20. L'échéance remonte dans le
+   calendrier des étudiant(e)s.
 
-## Corriger un devoir
+### Corriger
 
-1. **Ouvrir le devoir**
+**Devoirs et quiz** liste les travaux par classe. Dans un devoir, **Voir tous les travaux remis**, puis
+**Note** sur la ligne de l'étudiant(e) ; **Enregistrer et afficher le suivant** enchaîne les copies.
 
-    Puis **Voir tous les travaux remis**.
+### Les notes
 
-2. **Repérer les remises**
+Chaque cours d'UE a la même structure, posée automatiquement :
 
-    La colonne *Statut* affiche « Remis pour évaluation » en vert pour les travaux en attente.
+| Élément | Poids | Contenu |
+|---|---|---|
+| Contrôle continu | **40 %** | Moyenne des devoirs, tests et autres activités notées du cours |
+| Examen | **60 %** | Note de l'épreuve, saisie sur 20 |
 
-3. **Noter**
+Toute nouvelle activité notée rejoint le contrôle continu. Le total du cours est sur 20.
 
-    Bouton **Note** sur la ligne de l'étudiant. Saisir la note et le feedback.
+## Examens
 
-4. **Enchaîner**
+**Examens** montre les épreuves planifiées pour ses cours :
 
-    **Enregistrer et afficher le suivant** pour passer à la copie suivante sans revenir à la liste.
+1. imprimer la **liste d'émargement** pour la salle ;
+2. après l'épreuve, **saisir les notes** avant la date limite ;
+3. la scolarité les verrouille ensuite ; une correction passe alors par elle.
 
-L'interface de correction a été retravaillée : panneaux latéraux décalés pour ne pas passer sous la
-barre de navigation, en-tête façon fil d'Ariane, formulaire forcé sur deux colonnes, et tableau de
-remises défilant dans son cadre avec en-tête figée.
+### Test en ligne sécurisé (Safe Exam Browser)
 
-!!! note "Notification à l'étudiant"
+Pour un examen sur ordinateur, dans les réglages du test : **Safe Exam Browser › Exiger l'utilisation
+de Safe Exam Browser › Oui – Utiliser un modèle existant**, puis le modèle **Examen URDFS** (plein
+écran, sortie seulement en fin de test, sans correcteur orthographique). Cocher **Afficher le bouton
+Quitter Safe Exam Browser**. Prévenir les étudiant(e)s d'installer SEB à l'avance.
 
-    Dans cet environnement de démonstration, les courriels sont désactivés (`noemailever`). L'étudiant
-    voit sa note en se connectant, mais ne reçoit pas de message. En production, avec un serveur SMTP
-    configuré, la notification part automatiquement.
+## Suivre ses étudiant(e)s
 
-## Lancer une visioconférence
+| Rubrique | Usage |
+|---|---|
+| **Étudiants** | Liste par classe, dernier accès, notes |
+| **Assiduité** | Justificatifs à accepter ou refuser ; étudiant(e)s qui ont atteint un seuil d'absences ; séances passées sans appel |
+| **Réclamations** | Réclamations sur les notes de ses cours, à prendre en charge puis à traiter |
+| **Retours des étudiants** | Résultats anonymes de l'évaluation de ses cours, après la clôture et à partir de 5 réponses |
+| **Stages et mémoires** | Stages et mémoires qu'il (elle) encadre : convention, rapport, soutenance, note |
+| **Outils** | Rendez-vous, questionnaires, checklists, par classe |
+| **Reconnaissance** | Badges et attestations des cours |
 
-1. **Ajouter l'activité**
+En tant que **tuteur(rice)**, on rédige un **compte rendu** après chaque échange avec un(e)
+étudiant(e) ; une difficulté signalée part au responsable pédagogique.
 
-    Mode édition → *Ajouter une activité* → **BigBlueButton**.
+## Documents
 
-2. **Régler la séance**
+**Mes documents** : pour chaque cours confié, le **cahier de texte** à remplir et, quand toutes les
+heures sont faites et émargées, l'**attestation de service fait**.
 
-    Nom, description, date et heure. Activer l'enregistrement si la séance doit être consultable après
-    coup.
+## Accessibilité de ses cours
 
-3. **Rejoindre**
+- **Vidéo** : l'insérer avec le bouton multimédia de l'éditeur et lui ajouter une piste de
+  **sous-titres** (fichier `.vtt`, onglet *Sous-titres* de la boîte multimédia). Une vidéo YouTube
+  ou Vimeo garde ses propres sous-titres.
+- **Image** : toujours remplir la **description** (texte alternatif), sauf image décorative.
+- Le **contrôle qualité** du technopédagogue signale les vidéos sans sous-titres et les images sans
+  description.
 
-    Le jour venu, ouvrir l'activité et cliquer sur **Rejoindre la session**. L'enseignant entre en
-    modérateur, les étudiants en participants.
+## Classes virtuelles et podcasts
 
-4. **Retrouver l'enregistrement**
-
-    Il apparaît sous l'activité quelques minutes après la fin de la séance, une fois le cron passé.
-
-## Suivre ses étudiants
-
-- **Participants** : la liste de sa classe, avec les rôles et le dernier accès
-- **Notes** : carnet de notes du cours, exportable
-- **Rapports → Achèvement d'activité** : qui a terminé quoi
-- **Rapports → Participation** : qui n'a rien consulté depuis N jours
-
-## Prendre les présences
-
-Le plugin **Présence** s'ajoute comme n'importe quelle activité, par *Ajouter une activité ou
-ressource → Présence*. Une seule activité suffit pour tout le cours.
-
-1. **Créer les séances**
-
-    Dans l'activité, onglet <i>Sessions</i>, puis <i>Ajouter une session</i>. Une séance récurrente
-    peut être générée pour tout le semestre en une fois.
-
-2. **Saisir les présences**
-
-    Cliquer sur la date de la séance. Chaque étudiant se coche en P, R, E ou A, pour présent, retard,
-    excusé ou absent, avec une remarque facultative.
-
-3. **Exporter**
-
-    Onglet <i>Rapport</i>, puis export en tableur pour la scolarité.
-
-## Délivrer une attestation
-
-L'activité **Certificat personnalisé** génère un PDF nominatif. Elle s'ajoute comme les autres,
-puis se compose par le bouton **Modifier le certificat** : nom de l'étudiant, intitulé du cours,
-date, logo de l'université.
-
-!!! warning "Toujours poser une condition de délivrance"
-
-    Par défaut, l'attestation est téléchargeable dès le premier jour, par n'importe quel étudiant
-    inscrit, même s'il n'a rien fait. Cela vide le document de sa valeur.
-
-    Dans les réglages de l'activité, section <i>Restreindre l'accès</i>, exigez une condition réelle :
-    l'<b>achèvement du cours</b>, une <b>note minimale</b>, ou une <b>date</b> de fin de session. Le
-    bouton de téléchargement n'apparaîtra alors qu'aux étudiants qui remplissent la condition.
-
-## Publier un podcast
-
-Menu **Organisation → Podcasts**, puis **Nouvel épisode** : un titre, un thème (cours, révisions,
-orientation…), le cours visé et le fichier audio (MP3 conseillé, 100 Mo au plus).
-
-- **Prévenir les étudiants** : les inscrits du cours reçoivent une notification à la publication.
-- **Brouillon** : décochez *Publier maintenant* pour préparer l'épisode sans qu'il soit visible.
-- Sous chaque épisode, le nombre d'étudiants qui l'ont écouté.
-
-!!! tip "Un fichier léger"
-
-    Pour de la voix, un MP3 mono à 64 kbit/s suffit : environ 0,5 Mo par minute. Un épisode de
-    20 minutes pèse alors 10 Mo, ce qui reste raisonnable sur un forfait mobile.
+- **BigBlueButton** : *Ajouter une activité › BigBlueButton*, date et heure, enregistrement si besoin.
+  Le jour venu, **Rejoindre la session** (on entre en modérateur).
+- **Podcasts** : **Nouvel épisode**, un titre, le cours visé et le fichier audio (MP3 à 64 kbit/s :
+  environ 0,5 Mo par minute). Décocher *Publier maintenant* pour garder un brouillon.
 
 ## Les limites du rôle
 
-!!! note "Ce que l'enseignant ne peut pas faire"
-
-    Créer un cours, supprimer un cours, gérer les catégories. Ces opérations passent par le
-    technopédagogue, qui a la vision d'ensemble du catalogue et évite les doublons ou les cours rangés
-    dans la mauvaise formation.
-
-    Attribuer des rôles, inscrire ou désinscrire des étudiants à la main, modifier les méthodes
-    d'inscription ou réinitialiser le cours. Pour se faire aider d'un accompagnateur qui corrige sans
-    modifier le cours, l'enseignant demande au technopédagogue de lui attribuer le rôle **Tuteur**.
-    Voir [Rôles & permissions](../technique/roles.md).
-
+Créer ou supprimer un cours, gérer les catégories, inscrire des étudiant(e)s à la main : ces
+opérations passent par le technopédagogue (**Demander un cours** pour un nouveau cours). Pour se faire
+aider d'une personne qui corrige sans modifier le cours, demander le rôle **Tuteur**. Voir
+[Rôles & permissions](../technique/roles.md).

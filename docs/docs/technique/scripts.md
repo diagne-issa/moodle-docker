@@ -18,6 +18,7 @@ et `theme/urdfs/cli/`, livrés avec le thème. Tous sont idempotents : les relan
 | `setup_reglages_site.php` | `scripts/` | Réglages globaux, mode concepteur de thème désactivé | Oui |
 | `setup_rgpd.php` | `scripts/` | Politique de confidentialité et conditions d'utilisation à accepter, registre des données, contact du délégué, journaux 1 an. Voir [Données personnelles](rgpd-registre.md) | Oui |
 | `setup_performance.php` | `scripts/` | Cache sur fichiers (Redis en option), cron relancé chaque minute, badges une fois par heure, 3 tâches ad hoc en parallèle | Oui |
+| `setup_examens_en_ligne.php` | `scripts/` | Safe Exam Browser : modèle « Examen URDFS » et réglages du module, pour les tests en ligne sécurisés | Oui |
 | `etat_plateforme.php` | `scripts/` | État interne de Moodle (cron, contrôles, tâches en échec, disque), appelé par `supervision.sh` | Lecture seule |
 | `supervision.sh` | `scripts/` | Supervision complète, alerte par mail (`URDFS_ALERTE_EMAIL`). À mettre dans le cron du serveur | Lecture seule |
 | `test_mail.php` | `scripts/` | Test du serveur SMTP : `--to=adresse` | Envoie un mail |

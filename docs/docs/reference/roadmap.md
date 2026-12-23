@@ -67,6 +67,15 @@ version suivante.
 - [x] Documents : certificat d'inscription, attestation de service fait, cahier de texte
 - [x] Réclamations de notes (périodes ouvertes par le responsable) et réclamations générales
 - [x] Podcasts : épisodes audio par cours, formation ou plateforme, écoute en ligne ou hors connexion
+- [x] Ma séance : cahier de texte (documents joints compris), appel, fiche de vacations signée
+- [x] Examens : sessions, convocations, saisie et verrouillage des notes, jury, diplômes avec QR code
+- [x] Notes : contrôle continu 40 % et examen 60 %, totaux sur 20
+- [x] Examens en ligne : modèle Safe Exam Browser « Examen URDFS »
+- [x] Données personnelles : politiques à accepter, registre des traitements, durées de conservation
+- [x] Supervision, cron, messagerie SMTP et e-mails aux couleurs de l'URDFS
+- [x] Signature du DIC sur le certificat d'inscription et l'attestation de service fait (à activer)
+- [x] Audit d'accessibilité et contrôle des vidéos sans sous-titres ([Accessibilité](../technique/accessibilite.md))
+- [x] Guides par profil et plan de formation des équipes
 - [x] Cette documentation
 
 ## Après la version 1
@@ -83,10 +92,11 @@ disponibilité, aucune confidentialité, durée de session limitée.
 
 <span class="badge no">Bloquant pour la production</span>
 ### Serveur SMTP
-Pour réactiver les notifications par courriel : remises, corrections, messages, réinitialisation de
-mot de passe. Retirer alors `noemailever`.
+Fait : relais Google Workspace (`smtp-relay.gmail.com`), testé. En production, vider
+`MOODLE_DIVERT_EMAILS` et `MOODLE_DIVERT_EXCEPT` (redirection des e-mails de développement) et retirer
+le réglage `urdfsmaillogo` : voir `DEPLOIEMENT.md`.
 
-<span class="badge no">Bloquant pour la production</span>
+<span class="badge wip">Au déploiement</span>
 ### Nom de domaine de production
 Le développement est déjà en HTTPS (`https://moodle.urdfs.dev`, certificat mkcert). Reste à
 définir l'adresse de production, servie par le Traefik de production du Hub avec un certificat
@@ -106,12 +116,39 @@ classe pilote en mode test, puis décocher le mode test. Reste aussi l'adresse d
 salle SC003, et le renommage de SCOO1/SCOO2 en SC001/SC002 dans la console Google.
 
 <span class="badge wip">Au déploiement</span>
-### Signature électronique des documents
-Signature dessinée par le signataire (le DIC, à confirmer) et posée sur l'attestation de service
-fait et le certificat d'inscription, avec historique et QR code de vérification. Aujourd'hui, les
-PDF ont un cadre vide pour signer à la main.
+### Signature du DIC
+En place : nom, image de la signature et du cachet dans les réglages du plugin URDFS, imprimés sur le
+certificat d'inscription et l'attestation de service fait quand **Signer les documents** est coché.
+Reste à recevoir la signature du DIC et son accord écrit.
+
+<span class="badge wip">Au déploiement</span>
+
+### Coefficients de la Licence Data & IA et du Master MRIS
+Les maquettes de ces deux formations n'ont pas de coefficients : le relevé affiche les EC sans
+coefficient. Reste à obtenir le tableau officiel et à le reporter dans
+`theme/urdfs/presets/maquettes/2026-2027.json`.
+
+<span class="badge no">Données à fournir</span>
+
+### Anti-plagiat
+Rien n'est installé. Moodle s'appuie sur un service externe payant (Compilatio, très utilisé dans
+les universités francophones, ou Turnitin), avec son plugin et un abonnement de l'université.
+
+<span class="badge neutral">Décision à prendre</span>
+
+### Application mobile Moodle
+Le service mobile n'est pas activé. Il faut activer les services web mobiles, tester la connexion
+unique dans l'application (lien de connexion par navigateur), puis les notifications, qui passent par
+le service de notifications de Moodle (inscription gratuite du site sur apps.moodle.com).
 
 <span class="badge neutral">Après la version 1</span>
+
+### Compétences et portfolio
+Les référentiels de compétences sont activés dans Moodle mais vides. Pour les BUT, importer le
+référentiel national (compétences et apprentissages critiques) par **Administration › Compétences ›
+Importer un référentiel** (CSV), puis relier les compétences aux cours.
+
+<span class="badge neutral">Si les BUT l'exigent</span>
 
 ## Ordre de priorité suggéré
 

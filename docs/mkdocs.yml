@@ -72,12 +72,15 @@ nav:
       - Inscriptions et relevé de notes: technique/inscriptions-hub.md
       - Volumes horaires et emploi du temps: technique/emploi-du-temps.md
       - Données personnelles (RGPD / CDP): technique/rgpd-registre.md
+      - Accessibilité: technique/accessibilite.md
 
   - Modes d'emploi:
-      - Technopédagogue: utiliser/technopedagogue.md
+      - Étudiant(e): utiliser/etudiant.md
+      - Enseignant(e): utiliser/enseignant.md
       - Responsable pédagogique: utiliser/responsable.md
-      - Enseignant: utiliser/enseignant.md
-      - Étudiant: utiliser/etudiant.md
+      - Technopédagogue: utiliser/technopedagogue.md
+      - Scolarité et administration: utiliser/administration.md
+      - Former les équipes: utiliser/formation.md
 
   - Référence:
       - Planning du projet: reference/planning.md
