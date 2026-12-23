@@ -132,6 +132,16 @@ Toujours faire une sauvegarde juste avant.
   `MOODLE_OIDC_CLIENT_ID`, `MOODLE_OIDC_CLIENT_SECRET`, puis
   `docker compose exec -u www-data moodle php /var/www/html/public/theme/urdfs/cli/setup_sso.php --apply`.
 
+## 7 bis. Application mobile
+
+`install.sh` lance `scripts/setup_mobile.php`. Il enregistre l'adresse de la feuille de style
+(`mobilecssurl`) d'après `wwwroot` : le relancer si l'adresse du site change. Ensuite :
+
+1. Sur un téléphone, installer l'application « Moodle », saisir l'adresse publique du site et se
+   connecter : la page de connexion URDFS s'ouvre dans le navigateur, puis revient à l'application.
+2. Notifications : **Administration du site › Généralités › Mobile › Notifications** inscrit le site
+   sur apps.moodle.com (compte gratuit, à créer par l'URDFS).
+
 ## 8. Google Agenda (facultatif)
 
 Chaque créneau de l'emploi du temps devient un événement Google Agenda : le groupe de la classe

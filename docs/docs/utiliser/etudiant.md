@@ -17,6 +17,12 @@ cet ordre.
     Le lien **Mot de passe oublié ?** de la page de connexion envoie un message à l'adresse
     universitaire. Sans accès à cette adresse, s'adresser à la scolarité.
 
+!!! tip "Sur téléphone"
+
+    L'application gratuite **Moodle** (Android, iOS) donne accès aux cours, aux devoirs, aux notes et
+    aux messages. Saisir l'adresse de la plateforme, puis se connecter comme sur ordinateur : la page
+    de connexion URDFS s'ouvre dans le navigateur et revient à l'application.
+
 ## Mes cours
 
 - **Tableau de bord** : cours en cours, prochaines échéances (devoirs, tests, séances).

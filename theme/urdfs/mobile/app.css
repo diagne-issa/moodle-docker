@@ -1,0 +1,47 @@
+/*
+ * URDFS - Feuille de style de l'application mobile Moodle.
+ *
+ * Chargée par l'application (réglage tool_mobile | mobilecssurl, voir
+ * scripts/setup_mobile.php). Elle ne change que les couleurs : bleu marine
+ * de la charte pour l'en-tête et les boutons, vert pour la progression.
+ */
+
+:root,
+html {
+    /* Couleur principale : bleu marine URDFS. */
+    --ion-color-primary: #143876;
+    --ion-color-primary-rgb: 20, 56, 118;
+    --ion-color-primary-contrast: #ffffff;
+    --ion-color-primary-contrast-rgb: 255, 255, 255;
+    --ion-color-primary-shade: #102c5d;
+    --ion-color-primary-tint: #1b4794;
+
+    /* Succès et progression : vert de charte. */
+    --ion-color-success: #06843c;
+    --ion-color-success-rgb: 6, 132, 60;
+    --ion-color-success-contrast: #ffffff;
+    --ion-color-success-contrast-rgb: 255, 255, 255;
+    --ion-color-success-shade: #057435;
+    --ion-color-success-tint: #1f9050;
+
+    /* En-tête de l'application. */
+    --core-header-toolbar-background: #143876;
+    --core-header-toolbar-border-color: #06843c;
+    --core-header-toolbar-color: #ffffff;
+
+    /* Barre d'onglets du bas. */
+    --core-bottom-tabs-color-selected: #143876;
+
+    /* Barres de progression des cours. */
+    --core-progressbar-color: #06843c;
+}
+
+/* Fine barre verte sous l'en-tête, comme sur la plateforme et les e-mails. */
+ion-header ion-toolbar {
+    border-bottom: 3px solid #06843c;
+}
+
+/* Le mode sombre de l'application garde ses propres couleurs, sauf l'en-tête. */
+html.dark {
+    --core-header-toolbar-background: #102c5d;
+}

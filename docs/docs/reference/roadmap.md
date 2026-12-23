@@ -137,11 +137,19 @@ les universités francophones, ou Turnitin), avec son plugin et un abonnement de
 <span class="badge neutral">Décision à prendre</span>
 
 ### Application mobile Moodle
-Le service mobile n'est pas activé. Il faut activer les services web mobiles, tester la connexion
-unique dans l'application (lien de connexion par navigateur), puis les notifications, qui passent par
-le service de notifications de Moodle (inscription gratuite du site sur apps.moodle.com).
+La plateforme est prête pour l'application officielle « Moodle » (`scripts/setup_mobile.php`) :
+service mobile activé, connexion par le navigateur du téléphone, couleurs URDFS
+(`theme/urdfs/mobile/app.css`). Reste à faire, une fois la plateforme en ligne :
 
-<span class="badge neutral">Après la version 1</span>
+- essayer l'application sur Android et iOS avec l'adresse publique (HTTPS) ;
+- inscrire le site sur apps.moodle.com pour les notifications sur téléphone (compte gratuit,
+  limites de l'offre gratuite à vérifier) ;
+- activer, si on le souhaite, la bannière « Ouvrir dans l'application » (`enablesmartappbanners`).
+
+Les pages propres à l'URDFS (Ma séance, Mes examens, Mes documents…) s'ouvrent dans le navigateur
+intégré à l'application.
+
+<span class="badge wip">Configuré, à tester en recette</span>
 
 ### Compétences et portfolio
 Les référentiels de compétences sont activés dans Moodle mais vides. Pour les BUT, importer le
