@@ -481,7 +481,8 @@ class examen {
     }
 
     /**
-     * Avancement de la saisie : étudiant(e)s ayant une note finale dans le cours.
+     * Avancement de la saisie : étudiant(e)s ayant une note d'examen (ou, si le
+     * cours n'est pas pondéré, une note finale).
      *
      * @return \stdClass notees, total, verrou (bool)
      */
@@ -498,8 +499,10 @@ class examen {
             return $res;
         }
         [$in, $params] = $DB->get_in_or_equal($etudiants, SQL_PARAMS_NAMED);
+        // Cours pondéré : la saisie porte sur la note d'examen, pas sur le contrôle continu.
+        $compte = ponderation::item_examen($courseid) ?: $item;
         $res->notees = $DB->count_records_select('grade_grades', "itemid = :it AND finalgrade IS NOT NULL AND userid $in",
-            $params + ['it' => $item->id]);
+            $params + ['it' => $compte->id]);
         $res->verrou = (bool) $item->is_locked();
         return $res;
     }

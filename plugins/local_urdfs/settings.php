@@ -29,6 +29,10 @@ if ($hassiteconfig) {
         get_string('abs_retards', 'local_urdfs'), get_string('abs_retards_desc', 'local_urdfs'), 3, PARAM_INT));
     $settings->add(new admin_setting_configtext('local_urdfs/conserv_ans',
         get_string('conserv_ans', 'local_urdfs'), get_string('conserv_ans_desc', 'local_urdfs'), 3, PARAM_INT));
+    $settings->add(new admin_setting_configtext('local_urdfs/poids_cc',
+        get_string('poids_cc', 'local_urdfs'), get_string('poids_desc', 'local_urdfs'), 40, PARAM_INT));
+    $settings->add(new admin_setting_configtext('local_urdfs/poids_examen',
+        get_string('poids_examen', 'local_urdfs'), get_string('poids_desc', 'local_urdfs'), 60, PARAM_INT));
     $settings->add(new admin_setting_configcheckbox('local_urdfs/jury_compensation',
         get_string('jury_compensation', 'local_urdfs'), get_string('jury_compensation_desc', 'local_urdfs'), 1));
 

@@ -54,4 +54,36 @@ class observer {
             return false;
         }
     }
+
+    /**
+     * Nouveau cours d'une UE : pondération contrôle continu / examen.
+     *
+     * @param \core\event\course_created $event
+     */
+    public static function cours_cree(\core\event\course_created $event): void {
+        try {
+            if (ponderation::concerne((int) $event->courseid)) {
+                ponderation::appliquer((int) $event->courseid);
+            }
+        } catch (\Throwable $e) {
+            debugging('local_urdfs : pondération non appliquée (' . $e->getMessage() . ')', DEBUG_DEVELOPER);
+        }
+    }
+
+    /**
+     * Nouvelle activité notée : rangée dans le contrôle continu du cours.
+     *
+     * @param \core\event\base $event course_module_created ou course_module_updated
+     */
+    public static function activite_creee(\core\event\base $event): void {
+        try {
+            if (ponderation::categorie_cc((int) $event->courseid)) {
+                if (ponderation::ranger((int) $event->courseid)) {
+                    grade_regrade_final_grades((int) $event->courseid);
+                }
+            }
+        } catch (\Throwable $e) {
+            debugging('local_urdfs : activité non rangée (' . $e->getMessage() . ')', DEBUG_DEVELOPER);
+        }
+    }
 }
