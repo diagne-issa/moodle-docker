@@ -49,7 +49,7 @@ class evaluation {
 
     /** Administration : tout le site. */
     public static function est_admin(): bool {
-        return is_siteadmin() || has_capability('moodle/site:viewreports', \context_system::instance());
+        return is_siteadmin() || has_capability('local/urdfs:administration', \context_system::instance());
     }
 
     /** Peut ouvrir ou fermer une campagne pour cette catégorie. */

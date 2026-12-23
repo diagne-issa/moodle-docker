@@ -18,7 +18,7 @@ class diplome {
 
     /** Délivre et gère les diplômes. */
     public static function gestionnaire(): bool {
-        return is_siteadmin() || has_capability('moodle/site:viewreports', \context_system::instance());
+        return evaluation::est_admin();
     }
 
     /** Formations (profondeur 3). */

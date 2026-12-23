@@ -102,7 +102,7 @@ class assiduite {
      */
     public static function perimetre(): ?array {
         global $DB, $USER;
-        if (is_siteadmin() || has_capability('moodle/site:viewreports', \context_system::instance())) {
+        if (evaluation::est_admin()) {
             return null;
         }
         $ids = [];

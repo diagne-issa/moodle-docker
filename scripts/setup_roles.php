@@ -266,6 +266,13 @@ foreach ($contenu as $cap) {
 }
 echo "Edition de cours et banque de questions autorisees.\n";
 
+// Pas d'acces aux ecrans d'administration / scolarite URDFS (diplomes, sujets
+// d'examen, demandes, fiches) : le role herite de l'archetype manager.
+if (get_capability_info('local/urdfs:administration')) {
+    unassign_capability('local/urdfs:administration', $roleid, $syscontext->id);
+    echo "Administration URDFS retiree au technopedagogue.\n";
+}
+
 // --- Matrice d'attribution : QUE enseignant / non-editeur / tuteur / etudiant
 // (empeche le technopedagogue d'attribuer Manager ou Admin => pas d'escalade)
 // tuteur : cree par theme/urdfs/cli/create_role_tuteur.php, ignore s'il n'existe pas.

@@ -46,7 +46,7 @@ class signalement {
 
     /** Traite ce signalement (responsable de la formation pour le pédagogique, administration pour tout). */
     public static function peut_traiter(\stdClass $s): bool {
-        if (is_siteadmin() || has_capability('moodle/site:viewreports', \context_system::instance())) {
+        if (evaluation::est_admin()) {
             return true;
         }
         return in_array($s->categorie, self::PEDAGOGIQUES, true)
@@ -55,7 +55,7 @@ class signalement {
 
     /** Traite des signalements. */
     public static function equipe(): bool {
-        return is_siteadmin() || has_capability('moodle/site:viewreports', \context_system::instance())
+        return evaluation::est_admin()
             || (bool) reclamation::perimetre_responsable();
     }
 

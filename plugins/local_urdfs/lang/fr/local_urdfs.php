@@ -322,3 +322,13 @@ $string['privacy:metadata:signalement:description'] = 'Titre et description du p
 $string['privacy:metadata:signalement:handledby'] = 'Personne qui a traité le signalement.';
 $string['privacy:path:suivi'] = 'Suivi par le tuteur';
 $string['privacy:path:signalement'] = 'Signalements de la classe';
+
+// Pondération contrôle continu / examen.
+$string['pond_cc'] = 'Contrôle continu';
+$string['pond_examen'] = 'Examen';
+$string['poids_cc'] = 'Poids du contrôle continu (%)';
+$string['poids_examen'] = 'Poids de l\'examen (%)';
+$string['poids_desc'] = 'Note de chaque cours d\'UE : moyenne pondérée du contrôle continu (devoirs, quiz…) et de l\'examen. Après un changement, lancer php local/urdfs/cli/ponderation.php pour mettre à jour les cours existants.';
+
+// Capacités.
+$string['urdfs:administration'] = 'Administration et scolarité URDFS (diplômes, demandes, fiches de vacations, sujets d\'examen, suivi)';

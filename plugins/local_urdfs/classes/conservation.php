@@ -112,4 +112,20 @@ class conservation {
         }
         return $rows;
     }
+
+    /**
+     * Cellule CSV sans formule : un texte qui commence par =, +, -, @ (ou une
+     * tabulation) est préfixé d'une apostrophe, pour qu'un tableur ne l'exécute pas.
+     *
+     * @param mixed $v
+     * @return mixed
+     */
+    public static function csv_cellule($v) {
+        return is_string($v) && !is_numeric($v) && preg_match('/^[=+\-@\t\r]/', $v) ? "'" . $v : $v;
+    }
+
+    /** Ligne CSV sans formule. */
+    public static function csv_ligne(array $row): array {
+        return array_map([self::class, 'csv_cellule'], $row);
+    }
 }

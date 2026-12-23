@@ -322,3 +322,13 @@ $string['privacy:metadata:signalement:description'] = 'Title and description of 
 $string['privacy:metadata:signalement:handledby'] = 'Person who handled the report.';
 $string['privacy:path:suivi'] = 'Tutor follow-up';
 $string['privacy:path:signalement'] = 'Class reports';
+
+// Pondération contrôle continu / examen.
+$string['pond_cc'] = 'Continuous assessment';
+$string['pond_examen'] = 'Exam';
+$string['poids_cc'] = 'Continuous assessment weight (%)';
+$string['poids_examen'] = 'Exam weight (%)';
+$string['poids_desc'] = 'Grade of each course unit: weighted mean of continuous assessment (assignments, quizzes…) and the exam. After a change, run php local/urdfs/cli/ponderation.php to update existing courses.';
+
+// Capacités.
+$string['urdfs:administration'] = 'URDFS administration and registry (diplomas, requests, timesheets, exam papers, follow-up)';

@@ -22,7 +22,7 @@ class demande {
 
     /** La scolarité / l'administration traite les demandes. */
     public static function peut_traiter(): bool {
-        return is_siteadmin() || has_capability('moodle/site:viewreports', \context_system::instance());
+        return evaluation::est_admin();
     }
 
     /** Peut voir cette demande. */

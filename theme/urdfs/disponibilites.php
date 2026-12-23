@@ -40,8 +40,7 @@ if (optional_param('action', '', PARAM_ALPHA) === 'enregistrer' && confirm_sessk
 }
 
 $enseigne = theme_urdfs_is_teacher() || $DB->record_exists('local_urdfs_affectation', ['userid' => $USER->id]);
-$gestion = is_siteadmin() || (bool) reclamation::perimetre_responsable()
-    || has_capability('moodle/site:viewreports', context_system::instance());
+$gestion = \local_urdfs\evaluation::est_admin() || (bool) reclamation::perimetre_responsable();
 $jour = fn(int $j) => theme_urdfs_str('dispo_j' . $j);
 
 echo $OUTPUT->header();
@@ -75,7 +74,7 @@ if ($enseigne) {
 }
 
 if ($gestion) {
-    $cats = (is_siteadmin() || has_capability('moodle/site:viewreports', context_system::instance()))
+    $cats = \local_urdfs\evaluation::est_admin()
         ? null : reclamation::perimetre_responsable();
     $rows = '';
     foreach (dispo::intervenants($cats) as $u) {

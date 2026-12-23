@@ -114,7 +114,7 @@ if (optional_param('format', '', PARAM_ALPHA) === 'csv') {
     $csv->set_filename('statistiques-' . \local_urdfs\documents::annee());
     $csv->add_data(array_map('strip_tags', $entetes));
     foreach ($lignes as $l) {
-        $csv->add_data($valeurs($l, true));
+        $csv->add_data(\local_urdfs\conservation::csv_ligne($valeurs($l, true)));
     }
     $csv->download_file();
     exit;

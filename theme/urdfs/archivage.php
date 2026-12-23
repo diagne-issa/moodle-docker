@@ -32,7 +32,7 @@ if (optional_param('export', '', PARAM_ALPHA) === 'resultats') {
     $csv->add_data(['Matricule', 'Nom', 'Prénom', 'Semestre', 'Session', 'Date du jury', 'Statut du jury', 'Moyenne', 'Points de jury',
         'ECTS', 'ECTS acquis', 'Décision', 'Mention']);
     foreach (conservation::export_resultats() as $row) {
-        $csv->add_data($row);
+        $csv->add_data(conservation::csv_ligne($row));
     }
     $csv->download_file();
     exit;

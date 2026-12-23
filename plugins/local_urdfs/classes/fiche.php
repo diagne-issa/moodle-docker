@@ -23,7 +23,7 @@ class fiche {
 
     /** Administration (et service financier) : voit tout, valide en l'absence de responsable, met en paiement. */
     public static function est_admin(): bool {
-        return is_siteadmin() || has_capability('moodle/site:viewreports', \context_system::instance());
+        return evaluation::est_admin();
     }
 
     /**
@@ -59,7 +59,9 @@ class fiche {
     /** Qui peut voir une fiche signée : son intervenant(e), l'administration, le responsable de la formation. */
     public static function peut_voir(\stdClass $f): bool {
         global $USER;
-        return (int) $f->userid === (int) $USER->id || self::est_admin() || self::dans_perimetre($f);
+        // Consultation : aussi le technopédagogue (moodle/site:viewreports), comme la page des heures.
+        return (int) $f->userid === (int) $USER->id || self::est_admin() || self::dans_perimetre($f)
+            || has_capability('moodle/site:viewreports', \context_system::instance());
     }
 
     /** Valider ou demander une correction : responsable de la formation, ou administration. */

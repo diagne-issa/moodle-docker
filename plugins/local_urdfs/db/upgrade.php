@@ -186,5 +186,14 @@ function xmldb_local_urdfs_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026122208, 'local', 'urdfs');
     }
 
+    if ($oldversion < 2026122211) {
+        // local/urdfs:administration (db/access.php) : le rôle Technopédagogue, créé
+        // sur l'archetype manager, la reçoit d'office ; il ne doit pas l'avoir.
+        if ($role = $DB->get_record('role', ['shortname' => 'technopedagogue'])) {
+            unassign_capability('local/urdfs:administration', $role->id, context_system::instance()->id);
+        }
+        upgrade_plugin_savepoint(true, 2026122211, 'local', 'urdfs');
+    }
+
     return true;
 }
