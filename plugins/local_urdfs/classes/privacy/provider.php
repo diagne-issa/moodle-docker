@@ -58,6 +58,8 @@ class provider implements
         'justif' => 'local_urdfs_justif',
         'reclamation' => 'local_urdfs_reclamation',
         'fiche' => 'local_urdfs_fiche',
+        'demande' => 'local_urdfs_demande',
+        'stage' => 'local_urdfs_stage',
     ];
 
     /** Tables dont les lignes appartiennent à une personne (champ userid) et sont supprimées avec elle. */
@@ -70,6 +72,9 @@ class provider implements
         'local_urdfs_podcast_ecoute',
         'local_urdfs_jury_decision',
         'local_urdfs_affectation',
+        'local_urdfs_exam_place',
+        'local_urdfs_demande',
+        'local_urdfs_stage',
     ];
 
     /** Champs qui identifient une personne sans que la ligne lui appartienne : anonymisés (mis à 0). */
@@ -87,6 +92,8 @@ class provider implements
         ['local_urdfs_exam_session', 'usercreated'],
         ['local_urdfs_jury', 'usercreated'],
         ['local_urdfs_jury_decision', 'usermodified'],
+        ['local_urdfs_demande', 'handledby'],
+        ['local_urdfs_stage', 'encadrantid'],
     ];
 
     /**
@@ -242,6 +249,41 @@ class provider implements
             'usermodified' => $p . 'usermodified',
             'timemodified' => $p . 'timemodified',
         ], $p . 'local_urdfs_jury_decision');
+
+        $collection->add_database_table('local_urdfs_exam_place', [
+            'userid' => $p . 'exam_place:userid',
+            'epreuveid' => $p . 'exam_place:epreuveid',
+            'place' => $p . 'exam_place:place',
+        ], $p . 'local_urdfs_exam_place');
+
+        $collection->add_database_table('local_urdfs_demande', [
+            'userid' => $p . 'demande:userid',
+            'type' => $p . 'demande:type',
+            'exemplaires' => $p . 'demande:exemplaires',
+            'commentaire' => $p . 'demande:commentaire',
+            'statut' => $p . 'statut',
+            'reponse' => $p . 'reponse',
+            'handledby' => $p . 'demande:handledby',
+            'timecreated' => $p . 'timecreated',
+            'timemodified' => $p . 'timemodified',
+        ], $p . 'local_urdfs_demande');
+
+        $collection->add_database_table('local_urdfs_stage', [
+            'userid' => $p . 'stage:userid',
+            'categoryid' => $p . 'categoryid',
+            'sujet' => $p . 'stage:sujet',
+            'organisme' => $p . 'stage:organisme',
+            'tuteur' => $p . 'stage:tuteur',
+            'encadrantid' => $p . 'stage:encadrantid',
+            'statut' => $p . 'statut',
+            'motif' => $p . 'stage:motif',
+            'avis' => $p . 'stage:avis',
+            'timesoutenance' => $p . 'stage:timesoutenance',
+            'jury' => $p . 'stage:jury',
+            'note' => $p . 'stage:note',
+            'timecreated' => $p . 'timecreated',
+            'timemodified' => $p . 'timemodified',
+        ], $p . 'local_urdfs_stage');
 
         // Pièces jointes (justificatifs, réclamations, fiches signées, audio des podcasts).
         $collection->add_subsystem_link('core_files', [], $p . 'core_files');
@@ -425,6 +467,62 @@ class provider implements
             ]);
         }
 
+        // Places d'examen.
+        $lignes = [];
+        $sql = "SELECT p.id, p.place, e.courseid, e.timestart, e.salle, s.nom
+                  FROM {local_urdfs_exam_place} p
+                  JOIN {local_urdfs_exam_epreuve} e ON e.id = p.epreuveid
+                  JOIN {local_urdfs_exam_session} s ON s.id = e.sessionid
+                 WHERE p.userid = ?
+              ORDER BY e.timestart";
+        foreach ($DB->get_records_sql($sql, [$userid]) as $r) {
+            $lignes[] = ['session' => format_string($r->nom, true, ['context' => $context]), 'cours' => self::cours($r->courseid),
+                'date' => self::date($r->timestart), 'salle' => $r->salle, 'place' => $r->place];
+        }
+        if ($lignes) {
+            $writer->export_data($chemin('exam_place'), (object) ['places' => $lignes]);
+        }
+
+        // Demandes de documents, avec le document remis.
+        foreach ($DB->get_records('local_urdfs_demande', ['userid' => $userid], 'timecreated') as $r) {
+            $sub = $chemin('demande', $r->id);
+            $writer->export_data($sub, (object) [
+                'type' => $r->type,
+                'exemplaires' => (int) $r->exemplaires,
+                'commentaire' => $r->commentaire,
+                'statut' => $r->statut,
+                'reponse' => $r->reponse,
+                'timecreated' => self::date($r->timecreated),
+                'timemodified' => self::date($r->timemodified),
+                'timeclosed' => self::date($r->timeclosed),
+            ]);
+            $writer->export_area_files($sub, 'local_urdfs', 'demande', $r->id);
+        }
+
+        // Stages et mémoires, avec la convention et le rapport.
+        foreach ($DB->get_records('local_urdfs_stage', ['userid' => $userid], 'timecreated') as $r) {
+            $sub = $chemin('stage', $r->id);
+            $writer->export_data($sub, (object) [
+                'formation' => self::categorie($r->categoryid),
+                'type' => $r->type,
+                'sujet' => $r->sujet,
+                'organisme' => $r->organisme,
+                'tuteur' => $r->tuteur,
+                'datedebut' => self::date($r->datedebut),
+                'datefin' => self::date($r->datefin),
+                'statut' => $r->statut,
+                'motif' => $r->motif,
+                'avis' => $r->avis,
+                'timesoutenance' => self::date($r->timesoutenance),
+                'salle' => $r->salle,
+                'jury' => $r->jury,
+                'note' => $r->note,
+                'timecreated' => self::date($r->timecreated),
+                'timemodified' => self::date($r->timemodified),
+            ]);
+            $writer->export_area_files($sub, 'local_urdfs', 'stage', $r->id);
+        }
+
         // Enseignement : affectations et créneaux d'emploi du temps.
         $lignes = [];
         foreach ($DB->get_records('local_urdfs_affectation', ['userid' => $userid], 'courseid') as $r) {
@@ -472,6 +570,8 @@ class provider implements
             ['local_urdfs_jury_decision', 'usermodified', 'timemodified'],
             ['local_urdfs_affectation', 'usermodified', 'timemodified'],
             ['local_urdfs_creneau', 'usermodified', 'timecreated'],
+            ['local_urdfs_demande', 'handledby', 'timemodified'],
+            ['local_urdfs_stage', 'encadrantid', 'timemodified'],
         ];
         foreach ($traces as [$table, $field, $time]) {
             foreach ($DB->get_records($table, [$field => $userid], 'id', "id, $time") as $r) {
