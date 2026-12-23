@@ -144,6 +144,12 @@ if ($planner && $action !== '' && confirm_sesskey()) {
             $error = emploi::supprimer((int) $creneau->id);
             break;
     }
+    // Créneau enregistré hors des disponibilités déclarées par l'intervenant(e) : on le signale.
+    if ($error === null && in_array($action, ['planifier', 'modifier'], true)
+            && \local_urdfs\dispo::disponible(required_param('userid', PARAM_INT), $start, (int) round($num('duree') * 60)) === false) {
+        redirect($PAGE->url, theme_urdfs_str('edt_saved') . ' ' . theme_urdfs_str('dispo_alerte'), null,
+            \core\output\notification::NOTIFY_WARNING);
+    }
     redirect($PAGE->url, $error ?? theme_urdfs_str('edt_saved'), null,
         $error ? \core\output\notification::NOTIFY_ERROR : \core\output\notification::NOTIFY_SUCCESS);
 }

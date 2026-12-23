@@ -13,11 +13,23 @@ defined('MOODLE_INTERNAL') || die();
 function local_urdfs_pluginfile($course, $cm, $context, $filearea, $args, $forcedownload, array $options = []) {
     global $DB;
     if ($context->contextlevel != CONTEXT_SYSTEM
-            || !in_array($filearea, ['reclamation', 'podcast', 'fiche', 'justif', 'demande', 'stage'], true)) {
+            || !in_array($filearea, ['reclamation', 'podcast', 'fiche', 'justif', 'demande', 'stage', 'sujet'], true)) {
         return false;
     }
     require_login(null, false);
     $itemid = (int) array_shift($args);
+    if ($filearea === 'sujet') {
+        // Sujet et corrigé d'examen : confidentiels (enseignant(e)s du cours, responsable, administration).
+        $e = $DB->get_record('local_urdfs_exam_epreuve', ['id' => $itemid]);
+        $filename = array_pop($args);
+        $filepath = $args ? '/' . implode('/', $args) . '/' : '/';
+        $file = $e && \local_urdfs\examen::peut_voir_sujet($e)
+            ? get_file_storage()->get_file($context->id, 'local_urdfs', 'sujet', $itemid, $filepath, $filename) : null;
+        if (!$file || $file->is_directory()) {
+            return false;
+        }
+        send_stored_file($file, 0, 0, true, $options);
+    }
     if ($filearea === 'demande' || $filearea === 'stage') {
         // Document d'une demande (l'étudiant(e) et la scolarité) ; convention ou rapport de stage
         // (l'étudiant(e), l'encadrant(e), le responsable de la formation, l'administration).

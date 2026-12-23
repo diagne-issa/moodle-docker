@@ -75,6 +75,11 @@ class provider implements
         'local_urdfs_exam_place',
         'local_urdfs_demande',
         'local_urdfs_stage',
+        'local_urdfs_report',
+        'local_urdfs_dispo',
+        'local_urdfs_contrat',
+        'local_urdfs_suivi',
+        'local_urdfs_signalement',
     ];
 
     /** Champs qui identifient une personne sans que la ligne lui appartienne : anonymisés (mis à 0). */
@@ -94,6 +99,15 @@ class provider implements
         ['local_urdfs_jury_decision', 'usermodified'],
         ['local_urdfs_demande', 'handledby'],
         ['local_urdfs_stage', 'encadrantid'],
+        ['local_urdfs_exam_valid', 'userid'],
+        ['local_urdfs_exam_valid', 'controlepar'],
+        ['local_urdfs_exam_epreuve', 'sujetvalidepar'],
+        ['local_urdfs_report', 'handledby'],
+        ['local_urdfs_contrat', 'validepar'],
+        ['local_urdfs_diplome', 'delivrepar'],
+        ['local_urdfs_suivi', 'tuteurid'],
+        ['local_urdfs_qualite', 'userid'],
+        ['local_urdfs_signalement', 'handledby'],
     ];
 
     /**
@@ -284,6 +298,69 @@ class provider implements
             'timecreated' => $p . 'timecreated',
             'timemodified' => $p . 'timemodified',
         ], $p . 'local_urdfs_stage');
+
+        $collection->add_database_table('local_urdfs_exam_valid', [
+            'userid' => $p . 'exam_valid:userid',
+            'controlepar' => $p . 'exam_valid:controlepar',
+            'motif' => $p . 'exam_valid:motif',
+            'timevalide' => $p . 'exam_valid:timevalide',
+        ], $p . 'local_urdfs_exam_valid');
+
+        $collection->add_database_table('local_urdfs_report', [
+            'userid' => $p . 'report:userid',
+            'courseid' => $p . 'courseid',
+            'type' => $p . 'report:type',
+            'motif' => $p . 'report:motif',
+            'statut' => $p . 'statut',
+            'reponse' => $p . 'reponse',
+            'handledby' => $p . 'report:handledby',
+            'timecreated' => $p . 'timecreated',
+        ], $p . 'local_urdfs_report');
+
+        $collection->add_database_table('local_urdfs_dispo', [
+            'userid' => $p . 'dispo:userid',
+            'grille' => $p . 'dispo:grille',
+            'commentaire' => $p . 'dispo:commentaire',
+            'timemodified' => $p . 'timemodified',
+        ], $p . 'local_urdfs_dispo');
+
+        $collection->add_database_table('local_urdfs_contrat', [
+            'userid' => $p . 'contrat:userid',
+            'categoryid' => $p . 'categoryid',
+            'cours' => $p . 'contrat:cours',
+            'statut' => $p . 'statut',
+            'validepar' => $p . 'contrat:validepar',
+            'timecreated' => $p . 'timecreated',
+        ], $p . 'local_urdfs_contrat');
+
+        $collection->add_database_table('local_urdfs_diplome', [
+            'userid' => $p . 'diplome:userid',
+            'intitule' => $p . 'diplome:intitule',
+            'numero' => $p . 'diplome:numero',
+            'delivrepar' => $p . 'diplome:delivrepar',
+            'timecreated' => $p . 'timecreated',
+        ], $p . 'local_urdfs_diplome');
+
+        $collection->add_database_table('local_urdfs_suivi', [
+            'tuteurid' => $p . 'suivi:tuteurid',
+            'userid' => $p . 'suivi:userid',
+            'compterendu' => $p . 'suivi:compterendu',
+            'timecreated' => $p . 'timecreated',
+        ], $p . 'local_urdfs_suivi');
+
+        $collection->add_database_table('local_urdfs_qualite', [
+            'userid' => $p . 'qualite:userid',
+            'commentaire' => $p . 'qualite:commentaire',
+            'timecreated' => $p . 'timecreated',
+        ], $p . 'local_urdfs_qualite');
+
+        $collection->add_database_table('local_urdfs_signalement', [
+            'userid' => $p . 'signalement:userid',
+            'description' => $p . 'signalement:description',
+            'reponse' => $p . 'reponse',
+            'handledby' => $p . 'signalement:handledby',
+            'timecreated' => $p . 'timecreated',
+        ], $p . 'local_urdfs_signalement');
 
         // Pièces jointes (justificatifs, réclamations, fiches signées, audio des podcasts).
         $collection->add_subsystem_link('core_files', [], $p . 'core_files');
@@ -523,6 +600,65 @@ class provider implements
             $writer->export_area_files($sub, 'local_urdfs', 'stage', $r->id);
         }
 
+        // Reports et annulations de séances demandés.
+        foreach ($DB->get_records('local_urdfs_report', ['userid' => $userid], 'timecreated') as $r) {
+            $writer->export_data($chemin('report', $r->id), (object) [
+                'cours' => self::cours($r->courseid),
+                'type' => $r->type,
+                'seance' => self::date($r->anciendebut),
+                'nouvelledate' => self::date($r->nouveaudebut),
+                'motif' => $r->motif,
+                'statut' => $r->statut,
+                'reponse' => $r->reponse,
+                'timecreated' => self::date($r->timecreated),
+            ]);
+        }
+
+        // Contrats pédagogiques.
+        foreach ($DB->get_records('local_urdfs_contrat', ['userid' => $userid], 'timecreated') as $r) {
+            $writer->export_data($chemin('contrat', $r->id), (object) [
+                'semestre' => self::categorie($r->categoryid),
+                'annee' => $r->annee,
+                'cours' => array_map(fn($c) => self::cours($c), json_decode((string) $r->cours, true) ?: []),
+                'statut' => $r->statut,
+                'motif' => $r->motif,
+                'timesigne' => self::date($r->timesigne),
+                'timevalide' => self::date($r->timevalide),
+            ]);
+        }
+
+        // Diplômes (registre légal : exporté, jamais effacé).
+        foreach ($DB->get_records('local_urdfs_diplome', ['userid' => $userid], 'timedelivre') as $r) {
+            $writer->export_data($chemin('diplome', $r->id), (object) [
+                'formation' => self::categorie($r->categoryid),
+                'intitule' => $r->intitule,
+                'mention' => $r->mention,
+                'numero' => $r->numero,
+                'timedelivre' => self::date($r->timedelivre),
+                'revoque' => self::date($r->revoque),
+            ]);
+        }
+
+        // Comptes rendus de suivi qui concernent la personne (comme étudiant(e)).
+        foreach ($DB->get_records('local_urdfs_suivi', ['userid' => $userid], 'timesuivi') as $r) {
+            $writer->export_data($chemin('suivi', $r->id), (object) ['date' => self::date($r->timesuivi), 'type' => $r->type,
+                'objet' => $r->objet, 'compterendu' => $r->compterendu, 'actions' => $r->actions, 'niveau' => $r->niveau,
+                'partage' => transform::yesno($r->partage)]);
+        }
+
+        // Signalements faits comme responsable de classe.
+        foreach ($DB->get_records('local_urdfs_signalement', ['userid' => $userid], 'timecreated') as $r) {
+            $writer->export_data($chemin('signalement', $r->id), (object) ['classe' => self::cours($r->courseid),
+                'categorie' => $r->categorie, 'titre' => $r->titre, 'description' => $r->description, 'statut' => $r->statut,
+                'reponse' => $r->reponse, 'timecreated' => self::date($r->timecreated)]);
+        }
+
+        // Disponibilités déclarées.
+        if ($d = $DB->get_record('local_urdfs_dispo', ['userid' => $userid])) {
+            $writer->export_data($chemin('dispo'), (object) ['grille' => json_decode((string) $d->grille, true),
+                'commentaire' => $d->commentaire, 'timemodified' => self::date($d->timemodified)]);
+        }
+
         // Enseignement : affectations et créneaux d'emploi du temps.
         $lignes = [];
         foreach ($DB->get_records('local_urdfs_affectation', ['userid' => $userid], 'courseid') as $r) {
@@ -572,6 +708,13 @@ class provider implements
             ['local_urdfs_creneau', 'usermodified', 'timecreated'],
             ['local_urdfs_demande', 'handledby', 'timemodified'],
             ['local_urdfs_stage', 'encadrantid', 'timemodified'],
+            ['local_urdfs_exam_valid', 'userid', 'timevalide'],
+            ['local_urdfs_exam_valid', 'controlepar', 'timecontrole'],
+            ['local_urdfs_exam_epreuve', 'sujetvalidepar', 'sujetvalide'],
+            ['local_urdfs_report', 'handledby', 'timemodified'],
+            ['local_urdfs_suivi', 'tuteurid', 'timesuivi'],
+            ['local_urdfs_qualite', 'userid', 'timecreated'],
+            ['local_urdfs_signalement', 'handledby', 'timemodified'],
         ];
         foreach ($traces as [$table, $field, $time]) {
             foreach ($DB->get_records($table, [$field => $userid], 'id', "id, $time") as $r) {
@@ -666,6 +809,8 @@ class provider implements
         foreach (self::TABLES_PERSONNELLES as $table) {
             $champs[] = [$table, 'userid'];
         }
+        // Le registre des diplômes est exporté mais conservé (obligation légale) : jamais effacé ni anonymisé.
+        $champs[] = ['local_urdfs_diplome', 'userid'];
         return array_merge($champs, self::CHAMPS_ANONYMISES);
     }
 

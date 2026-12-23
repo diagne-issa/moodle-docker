@@ -310,6 +310,7 @@ class examen {
         }
         self::supprimer_evenement($e);
         $DB->delete_records('local_urdfs_exam_place', ['epreuveid' => $e->id]);
+        pj::supprimer('sujet', (int) $e->id);
         $DB->delete_records('local_urdfs_exam_epreuve', ['id' => $e->id]);
     }
 
@@ -319,7 +320,9 @@ class examen {
         foreach (self::epreuves((int) $s->id) as $e) {
             self::supprimer_evenement($e);
             $DB->delete_records('local_urdfs_exam_place', ['epreuveid' => $e->id]);
+            pj::supprimer('sujet', (int) $e->id);
         }
+        $DB->delete_records('local_urdfs_exam_valid', ['sessionid' => $s->id]);
         $DB->delete_records('local_urdfs_exam_epreuve', ['sessionid' => $s->id]);
         $DB->delete_records('local_urdfs_exam_session', ['id' => $s->id]);
     }
@@ -545,6 +548,141 @@ class examen {
             }
         }
         return $n;
+    }
+
+    // -----------------------------------------------------------------
+    // Validation des notes par l'enseignant(e)
+    // -----------------------------------------------------------------
+
+    /** Formation (catégorie de profondeur 3) d'un cours, ou 0. */
+    public static function formation_du_cours(int $courseid): int {
+        global $DB;
+        $path = (string) $DB->get_field_sql("SELECT cc.path FROM {course} c JOIN {course_categories} cc ON cc.id = c.category
+                                              WHERE c.id = ?", [$courseid]);
+        $parts = array_values(array_filter(explode('/', $path)));
+        return isset($parts[2]) ? (int) $parts[2] : 0;
+    }
+
+    /** Validation des notes d'un cours pour une session, ou null. */
+    public static function validation(int $sessionid, int $courseid): ?\stdClass {
+        global $DB;
+        return $DB->get_record('local_urdfs_exam_valid', ['sessionid' => $sessionid, 'courseid' => $courseid]) ?: null;
+    }
+
+    /**
+     * L'enseignant(e) valide ses notes : elles sont verrouillées et le responsable est prévenu.
+     *
+     * @return string|null clé d'erreur, ou null
+     */
+    public static function valider_notes(\stdClass $s, int $courseid): ?string {
+        global $DB, $USER;
+        if (!self::enseigne($courseid, (int) $USER->id) || !in_array($courseid, self::cours_session($s), true)) {
+            return 'exam_err_valid_droit';
+        }
+        $st = self::saisie($courseid, $s);
+        if (!$st->total || $st->notees < $st->total) {
+            return 'exam_err_valid_incomplet';
+        }
+        $v = self::validation((int) $s->id, $courseid);
+        if ($v && $v->statut === 'validee') {
+            return 'exam_err_valid_deja';
+        }
+        $rec = (object) ['sessionid' => $s->id, 'courseid' => $courseid, 'userid' => $USER->id, 'statut' => 'validee',
+            'motif' => null, 'controlepar' => 0, 'timevalide' => time(), 'timecontrole' => 0];
+        if ($v) {
+            $rec->id = $v->id;
+            $DB->update_record('local_urdfs_exam_valid', $rec);
+        } else {
+            $DB->insert_record('local_urdfs_exam_valid', $rec);
+        }
+        self::verrouiller_cours([$courseid], true);
+        $course = $DB->get_record('course', ['id' => $courseid], 'id, fullname');
+        $a = (object) ['cours' => format_string($course->fullname), 'session' => format_string($s->nom), 'nom' => fullname($USER)];
+        $url = new \moodle_url('/theme/urdfs/examens.php', ['session' => $s->id], 'saisie');
+        foreach (stage::responsables(self::formation_du_cours($courseid)) ?: array_keys(get_admins()) as $to) {
+            self::envoyer('jury', (int) $to, get_string('exam_msg_valid_sujet', 'theme_urdfs', $a),
+                get_string('exam_msg_valid', 'theme_urdfs', $a), $url);
+        }
+        return null;
+    }
+
+    /**
+     * Le responsable renvoie les notes à l'enseignant(e) : elles sont déverrouillées.
+     *
+     * @return string|null clé d'erreur, ou null
+     */
+    public static function renvoyer_notes(\stdClass $s, int $courseid, string $motif): ?string {
+        global $DB, $USER;
+        if (!self::peut_gerer((int) $s->categoryid)) {
+            return 'recl_err_perimetre';
+        }
+        if (trim($motif) === '') {
+            return 'exam_err_motif';
+        }
+        $v = self::validation((int) $s->id, $courseid);
+        if (!$v || $v->statut !== 'validee') {
+            return 'exam_err_valid_absente';
+        }
+        $DB->update_record('local_urdfs_exam_valid', (object) ['id' => $v->id, 'statut' => 'renvoyee', 'motif' => trim($motif),
+            'controlepar' => $USER->id, 'timecontrole' => time()]);
+        self::verrouiller_cours([$courseid], false);
+        $course = $DB->get_record('course', ['id' => $courseid], 'id, fullname');
+        $a = (object) ['cours' => format_string($course->fullname), 'session' => format_string($s->nom), 'motif' => trim($motif)];
+        $url = new \moodle_url('/grade/report/grader/index.php', ['id' => $courseid]);
+        foreach (self::enseignants($courseid) as $u) {
+            self::envoyer('jury', (int) $u->id, get_string('exam_msg_renvoi_sujet', 'theme_urdfs', $a),
+                get_string('exam_msg_renvoi', 'theme_urdfs', $a), $url);
+        }
+        return null;
+    }
+
+    // -----------------------------------------------------------------
+    // Sujets et corrigés (confidentiels)
+    // -----------------------------------------------------------------
+
+    /** Peut voir et télécharger le sujet d'une épreuve (jamais un(e) étudiant(e)). */
+    public static function peut_voir_sujet(\stdClass $e): bool {
+        global $USER;
+        return self::enseigne((int) $e->courseid, (int) $USER->id) || self::peut_voir(self::session((int) $e->sessionid));
+    }
+
+    /** L'enseignant(e) peut déposer ou remplacer le sujet (jusqu'au début de l'épreuve). */
+    public static function peut_deposer_sujet(\stdClass $e): bool {
+        global $USER;
+        return self::enseigne((int) $e->courseid, (int) $USER->id) && (int) $e->timestart > time();
+    }
+
+    /**
+     * Dépôt du sujet ou du corrigé ($_FILES[$field]) ; un nouveau sujet annule la validation.
+     *
+     * @return string|null clé d'erreur, ou null
+     */
+    public static function deposer_sujet(\stdClass $e, string $quoi, string $field): ?string {
+        global $DB;
+        if (!self::peut_deposer_sujet($e) || !in_array($quoi, ['sujet', 'corrige'], true)) {
+            return 'exam_err_sujet_droit';
+        }
+        if (empty($_FILES[$field]['name'])) {
+            return 'stg_err_fichier';
+        }
+        $err = pj::joindre('sujet', (int) $e->id, $field, '/' . $quoi . '/');
+        if (!$err && $quoi === 'sujet' && $e->sujetvalide) {
+            $DB->update_record('local_urdfs_exam_epreuve', (object) ['id' => $e->id, 'sujetvalide' => 0, 'sujetvalidepar' => 0]);
+        }
+        return $err;
+    }
+
+    /** Le responsable valide le sujet (bon à tirer). */
+    public static function valider_sujet(\stdClass $s, \stdClass $e): ?string {
+        global $DB, $USER;
+        if (!self::peut_gerer((int) $s->categoryid)) {
+            return 'recl_err_perimetre';
+        }
+        if (!pj::fichiers('sujet', (int) $e->id, '/sujet/')) {
+            return 'exam_err_sujet_absent';
+        }
+        $DB->update_record('local_urdfs_exam_epreuve', (object) ['id' => $e->id, 'sujetvalide' => time(), 'sujetvalidepar' => $USER->id]);
+        return null;
     }
 
     // -----------------------------------------------------------------

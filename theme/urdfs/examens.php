@@ -101,6 +101,18 @@ if ($action !== '' && confirm_sesskey()) {
         redirect(new moodle_url($home, ['session' => $id]), theme_urdfs_str('exam_session_creee'), null, $ok);
     }
 
+    // Enseignant(e) : sujet et corrigé, validation de ses notes.
+    if ($action === 'deposersujet' || $action === 'validernotes') {
+        if ($action === 'deposersujet') {
+            $e = $DB->get_record('local_urdfs_exam_epreuve', ['id' => required_param('eid', PARAM_INT)], '*', MUST_EXIST);
+            $err = examen::deposer_sujet($e, optional_param('quoi', '', PARAM_ALPHA), 'fichier');
+            redirect(new moodle_url($home, [], 'mes-epreuves'), theme_urdfs_str($err ?? 'exam_sujet_ok'), null, $err ? $ko : $ok);
+        }
+        $s = examen::session(required_param('session', PARAM_INT));
+        $err = examen::valider_notes($s, required_param('courseid', PARAM_INT));
+        redirect(new moodle_url($home, [], 'mes-epreuves'), theme_urdfs_str($err ?? 'exam_valid_ok'), null, $err ? $ko : $ok);
+    }
+
     $s = examen::session(required_param('session', PARAM_INT));
     if (!examen::peut_gerer((int) $s->categoryid)) {
         throw $nopermission();
@@ -140,6 +152,14 @@ if ($action !== '' && confirm_sesskey()) {
         case 'relancer':
             $n = examen::relancer($s);
             redirect(new moodle_url($back, [], 'saisie'), theme_urdfs_str('exam_relance_ok', $n), null, $ok);
+        case 'renvoyernotes':
+            $err = examen::renvoyer_notes($s, required_param('courseid', PARAM_INT), optional_param('motif', '', PARAM_TEXT));
+            redirect(new moodle_url($back, [], 'saisie'), theme_urdfs_str($err ?? 'exam_renvoi_ok'), null, $err ? $ko : $ok);
+        case 'validersujet':
+            $e = $DB->get_record('local_urdfs_exam_epreuve', ['id' => required_param('eid', PARAM_INT), 'sessionid' => $s->id], '*',
+                MUST_EXIST);
+            $err = examen::valider_sujet($s, $e);
+            redirect(new moodle_url($back, [], 'epreuves'), theme_urdfs_str($err ?? 'exam_sujet_valide'), null, $err ? $ko : $ok);
         case 'supprimer':
             examen::supprimer_session($s);
             redirect(new moodle_url($home, [], 'sessions'), theme_urdfs_str('exam_session_supprimee'), null, $ok);
@@ -171,6 +191,28 @@ $back = '<p class="urdfs-cls-intro mb-3"><a href="' . $home->out() . '"><i class
     . theme_urdfs_str('exam_retour') . '</a></p>';
 $jauge = fn(int $n, int $total) => '<span class="urdfs-abs-jauge"><span style="width:' . ($total ? round($n / $total * 100) : 0)
     . '%"></span></span>' . $n . ' / ' . $total;
+
+/** Bloc « sujet et corrigé » d'une épreuve : état, liens, dépôt (enseignant(e)), validation (responsable). */
+$sujet = function(stdClass $e, ?stdClass $gerer = null, bool $depot = false) use ($home, $sess, $hidden, $badge, $btn): string {
+    $h = '';
+    foreach (['sujet', 'corrige'] as $quoi) {
+        $liens = \local_urdfs\pj::liens('sujet', (int) $e->id, '/' . $quoi . '/');
+        $h .= '<div class="small"><span class="urdfs-stu-muted">' . theme_urdfs_str('exam_doc_' . $quoi) . ' :</span> '
+            . ($liens ?: '<span class="urdfs-stu-muted">' . theme_urdfs_str('stg_pas_de_fichier') . '</span>') . '</div>';
+        if ($depot && examen::peut_deposer_sujet($e)) {
+            $h .= '<form method="post" enctype="multipart/form-data" action="' . $home->out() . '" class="urdfs-dem-form mb-2">' . $sess
+                . $hidden(['action' => 'deposersujet', 'eid' => $e->id, 'quoi' => $quoi])
+                . '<input type="file" name="fichier" class="form-control form-control-sm" required>'
+                . '<button class="btn btn-sm btn-outline-primary">' . theme_urdfs_str($liens ? 'stg_remplacer' : 'stg_deposer') . '</button></form>';
+        }
+    }
+    $a = \local_urdfs\pj::fichiers('sujet', (int) $e->id, '/sujet/');
+    $h .= '<div class="mt-1">' . ($e->sujetvalide ? $badge('is-camp-ouverte', 'exam_sujet_st_valide')
+        : ($a ? $badge('is-fiche-signee', 'exam_sujet_st_depose') : $badge('is-camp-terminee', 'exam_sujet_st_manquant')))
+        . ($gerer && $a && !$e->sujetvalide ? ' ' . $btn('validersujet', ['session' => $gerer->id, 'eid' => $e->id],
+            theme_urdfs_str('exam_valider_sujet'), 'btn btn-sm btn-link p-0 align-baseline') : '') . '</div>';
+    return '<div class="urdfs-exam-sujet">' . $h . '</div>';
+};
 
 echo $OUTPUT->header();
 $out = '<div class="urdfs-cls urdfs-stu urdfs-edt urdfs-recl urdfs-exam">';
@@ -213,7 +255,7 @@ if ($sessionid) {
                     'n' => $c['n']]) . '</div>';
         }
         $rows[] = [$cours($e) . $alertes, $quand((int) $e->timestart), '<span class="text-nowrap">' . examen::duree((int) $e->duree) . '</span>', s($e->salle ?: '–'),
-            s($e->surveillants ?: '–'), count(examen::convoques($e, $s)),
+            s($e->surveillants ?: '–'), count(examen::convoques($e, $s)), $sujet($e, $gere ? $s : null),
             '<div class="urdfs-exam-btns"><a class="btn btn-sm btn-outline-secondary" href="' . (new moodle_url($home, ['pdf' => 'emargement',
                 'epreuve' => $e->id]))->out() . '" title="' . theme_urdfs_str('exam_emargement') . '"><i class="fa-solid fa-file-pdf"'
             . ' aria-hidden="true"></i></a>'
@@ -225,7 +267,8 @@ if ($sessionid) {
     }
     $out .= '<section class="urdfs-edt-card" id="epreuves"><h3>' . theme_urdfs_str('exam_epreuves') . '</h3>'
         . ($rows ? $table([theme_urdfs_str('abs_cours'), theme_urdfs_str('exam_quand'), theme_urdfs_str('exam_duree'),
-            theme_urdfs_str('exam_salle'), theme_urdfs_str('exam_surveillants'), theme_urdfs_str('exam_inscrits'), ''], $rows)
+            theme_urdfs_str('exam_salle'), theme_urdfs_str('exam_surveillants'), theme_urdfs_str('exam_inscrits'),
+            theme_urdfs_str('exam_sujet'), ''], $rows)
             : '<p class="urdfs-stu-muted">' . theme_urdfs_str('exam_aucune_epreuve') . '</p>');
 
     if ($gere) {
@@ -269,9 +312,19 @@ if ($sessionid) {
         $c = $DB->get_record('course', ['id' => $cid], 'id, fullname, shortname, idnumber');
         $st = examen::saisie($cid, $s);
         $complets += (int) ($st->total && $st->notees >= $st->total);
+        $v = examen::validation((int) $s->id, $cid);
         $rows[] = [$cours($c), $jauge($st->notees, $st->total),
             $st->verrou ? $badge('is-fiche-validee', 'exam_st_verrou') : ($st->total && $st->notees >= $st->total
                 ? $badge('is-camp-ouverte', 'exam_saisie_complete') : $badge('is-fiche-signee', 'exam_saisie_encours')),
+            ($v && $v->statut === 'validee' ? $badge('is-camp-ouverte', 'exam_valid_faite') . '<small class="d-block urdfs-stu-muted">'
+                . $jour((int) $v->timevalide) . '</small>'
+                . ($gere && !$s->verrou ? '<form method="post" action="' . $home->out() . '" class="urdfs-dem-form mt-1">' . $sess
+                    . $hidden(['action' => 'renvoyernotes', 'session' => $s->id, 'courseid' => $cid])
+                    . '<input type="text" name="motif" class="form-control form-control-sm" required maxlength="255" placeholder="'
+                    . s(theme_urdfs_str('exam_renvoi_ph')) . '"><button class="btn btn-sm btn-outline-danger">'
+                    . theme_urdfs_str('exam_renvoyer') . '</button></form>' : '')
+                : ($v && $v->statut === 'renvoyee' ? $badge('is-dec-ajourne', 'exam_valid_renvoyee') . '<small class="d-block urdfs-stu-muted">'
+                    . s((string) $v->motif) . '</small>' : $badge('is-camp-terminee', 'exam_valid_attente'))),
             '<a class="btn btn-sm btn-outline-secondary" href="' . (new moodle_url('/grade/report/grader/index.php', ['id' => $cid]))->out()
             . '">' . theme_urdfs_str('exam_carnet') . '</a>'];
     }
@@ -284,7 +337,8 @@ if ($sessionid) {
     $out .= '<section class="urdfs-edt-card" id="saisie"><div class="urdfs-recl-top"><h3 class="mb-0">' . theme_urdfs_str('exam_saisie')
         . '</h3><div class="urdfs-exam-actions">' . $outils . '</div></div><p class="urdfs-stu-muted">'
         . theme_urdfs_str('exam_saisie_desc', (object) ['n' => $complets, 'total' => count($ids)]) . '</p>'
-        . ($rows ? $table([theme_urdfs_str('abs_cours'), theme_urdfs_str('exam_notes_saisies'), theme_urdfs_str('fiche_statut'), ''], $rows)
+        . ($rows ? $table([theme_urdfs_str('abs_cours'), theme_urdfs_str('exam_notes_saisies'), theme_urdfs_str('fiche_statut'),
+            theme_urdfs_str('exam_valid_ens'), ''], $rows)
             : '') . '</section>';
 
 } else {
@@ -327,26 +381,38 @@ if ($sessionid) {
             . ($html ?: '<p class="urdfs-stu-muted mb-0">' . theme_urdfs_str('exam_aucune_convocation') . '</p>') . '</section>';
     }
 
-    // Enseignant(e) : épreuves de mes cours.
+    // Enseignant(e) : épreuves de mes cours (sujet, notes, émargement).
     if ($enseigne) {
-        $rows = [];
+        $cartes = '';
         foreach ($enseigne as $e) {
             $es = examen::session((int) $e->sessionid);
             $st = examen::saisie((int) $e->courseid, $es);
-            $rows[] = [$cours($e), format_string($e->sessionnom) . ($e->publiee ? '' : ' ' . $badge('is-camp-terminee', 'exam_st_brouillon')),
-                $quand((int) $e->timestart), s($e->salle ?: '–'), count(examen::convoques($e, $es)),
-                $jauge($st->notees, $st->total) . ($st->verrou ? ' ' . $badge('is-fiche-validee', 'exam_st_verrou') : '')
-                . ($e->saisielimite && !$st->verrou ? '<small class="d-block urdfs-stu-muted">' . theme_urdfs_str('exam_limite_court')
-                    . ' ' . $jour((int) $e->saisielimite) . '</small>' : ''),
-                '<a class="btn btn-sm btn-outline-secondary" href="' . (new moodle_url($home, ['pdf' => 'emargement', 'epreuve' => $e->id]))->out()
-                . '"><i class="fa-solid fa-file-pdf me-1" aria-hidden="true"></i>' . theme_urdfs_str('exam_emargement') . '</a> '
+            $v = examen::validation((int) $es->id, (int) $e->courseid);
+            $complet = $st->total && $st->notees >= $st->total;
+            $valid = $v && $v->statut === 'validee'
+                ? $badge('is-camp-ouverte', 'exam_valid_faite') . ' <small class="urdfs-stu-muted">' . $jour((int) $v->timevalide) . '</small>'
+                : (($v && $v->statut === 'renvoyee' ? '<div class="alert alert-warning py-1 px-2 small mb-2">' . theme_urdfs_str('exam_valid_renvoyee')
+                    . ' : ' . s((string) $v->motif) . '</div>' : '')
+                    . ($st->verrou ? $badge('is-fiche-validee', 'exam_st_verrou')
+                        : $btn('validernotes', ['session' => $es->id, 'courseid' => $e->courseid], theme_urdfs_str('exam_valider_notes'),
+                            'btn btn-sm ' . ($complet ? 'btn-primary' : 'btn-outline-secondary disabled'), theme_urdfs_str('exam_valider_notes_conf'))
+                        . ($complet ? '' : '<small class="d-block urdfs-stu-muted mt-1">' . theme_urdfs_str('exam_valid_incomplet_aide') . '</small>')));
+            $cartes .= '<div class="urdfs-exam-ens"><div class="urdfs-recl-top"><div>' . $cours($e) . '<small class="d-block urdfs-stu-muted">'
+                . format_string($e->sessionnom) . ' · ' . $quand((int) $e->timestart) . ' · ' . s($e->salle ?: '–') . ' · '
+                . count(examen::convoques($e, $es)) . ' ' . theme_urdfs_str('exam_inscrits') . '</small></div>'
+                . ($e->publiee ? '' : $badge('is-camp-terminee', 'exam_st_brouillon')) . '</div>'
+                . '<div class="urdfs-exam-ens-grid"><div><h4 class="urdfs-recl-h">' . theme_urdfs_str('exam_sujet') . '</h4>' . $sujet($e, null, true)
+                . '</div><div><h4 class="urdfs-recl-h">' . theme_urdfs_str('exam_notes_saisies') . '</h4>' . $jauge($st->notees, $st->total)
+                . ($e->saisielimite && !$st->verrou ? '<small class="d-block urdfs-stu-muted">' . theme_urdfs_str('exam_limite_court') . ' '
+                    . $jour((int) $e->saisielimite) . '</small>' : '')
+                . '<div class="mt-2">' . $valid . '</div></div><div class="urdfs-exam-btns justify-content-start align-items-start flex-column">'
+                . '<a class="btn btn-sm btn-outline-secondary" href="' . (new moodle_url($home, ['pdf' => 'emargement', 'epreuve' => $e->id]))->out()
+                . '"><i class="fa-solid fa-file-pdf me-1" aria-hidden="true"></i>' . theme_urdfs_str('exam_emargement') . '</a>'
                 . ($st->verrou ? '' : '<a class="btn btn-sm btn-outline-primary" href="' . (new moodle_url('/grade/report/grader/index.php',
-                    ['id' => $e->courseid]))->out() . '">' . theme_urdfs_str('exam_saisir') . '</a>')];
+                    ['id' => $e->courseid]))->out() . '">' . theme_urdfs_str('exam_saisir') . '</a>') . '</div></div></div>';
         }
-        $out .= '<section class="urdfs-edt-card"><h3>' . theme_urdfs_str('exam_mes_cours') . '</h3><p class="urdfs-stu-muted">'
-            . theme_urdfs_str('exam_mes_cours_desc') . '</p>' . $table([theme_urdfs_str('abs_cours'), theme_urdfs_str('exam_session'),
-            theme_urdfs_str('exam_quand'), theme_urdfs_str('exam_salle'), theme_urdfs_str('exam_inscrits'),
-            theme_urdfs_str('exam_notes_saisies'), ''], $rows) . '</section>';
+        $out .= '<section class="urdfs-edt-card" id="mes-epreuves"><h3>' . theme_urdfs_str('exam_mes_cours') . '</h3><p class="urdfs-stu-muted">'
+            . theme_urdfs_str('exam_mes_cours_desc') . '</p>' . $cartes . '</section>';
     }
 
     // Gestion : sessions.

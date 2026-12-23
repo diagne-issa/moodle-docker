@@ -149,5 +149,42 @@ function xmldb_local_urdfs_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026122205, 'local', 'urdfs');
     }
 
+    if ($oldversion < 2026122206) {
+        // Sujets d'examen (validation), validation des notes, reports de séances, disponibilités.
+        $table = new xmldb_table('local_urdfs_exam_epreuve');
+        foreach ([new xmldb_field('sujetvalide', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0', 'eventid'),
+                new xmldb_field('sujetvalidepar', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0', 'sujetvalide')] as $field) {
+            if (!$dbman->field_exists($table, $field)) {
+                $dbman->add_field($table, $field);
+            }
+        }
+        foreach (['local_urdfs_exam_valid', 'local_urdfs_report', 'local_urdfs_dispo'] as $t) {
+            if (!$dbman->table_exists($t)) {
+                $dbman->install_one_table_from_xmldb_file(__DIR__ . '/install.xml', $t);
+            }
+        }
+        upgrade_plugin_savepoint(true, 2026122206, 'local', 'urdfs');
+    }
+
+    if ($oldversion < 2026122207) {
+        // Contrats pédagogiques et registre des diplômes.
+        foreach (['local_urdfs_contrat', 'local_urdfs_diplome'] as $t) {
+            if (!$dbman->table_exists($t)) {
+                $dbman->install_one_table_from_xmldb_file(__DIR__ . '/install.xml', $t);
+            }
+        }
+        upgrade_plugin_savepoint(true, 2026122207, 'local', 'urdfs');
+    }
+
+    if ($oldversion < 2026122208) {
+        // Suivi par les tuteurs, contrôle qualité des cours, signalements des responsables de classe.
+        foreach (['local_urdfs_suivi', 'local_urdfs_qualite', 'local_urdfs_signalement'] as $t) {
+            if (!$dbman->table_exists($t)) {
+                $dbman->install_one_table_from_xmldb_file(__DIR__ . '/install.xml', $t);
+            }
+        }
+        upgrade_plugin_savepoint(true, 2026122208, 'local', 'urdfs');
+    }
+
     return true;
 }

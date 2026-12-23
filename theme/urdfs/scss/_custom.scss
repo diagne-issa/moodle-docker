@@ -11027,3 +11027,44 @@ html.urdfs-dark .urdfs-rel-jury { background: #111A2C; }
 html.urdfs-dark .urdfs-stg-doc { border-color: #1E2A44; }
 .urdfs-exam-list { margin: 0; padding-left: 1.1rem; li { margin: .2rem 0; } }
 .urdfs-exam-ratt { border-left: 3px solid $urdfs-warning; }
+
+// Sujets, validation des notes, reports, disponibilités
+.urdfs-exam-ens { border: 1px solid $urdfs-border; border-radius: .5rem; padding: .9rem 1rem; & + & { margin-top: .9rem; } }
+.urdfs-exam-ens-grid { display: grid; grid-template-columns: 1.4fr 1fr auto; gap: 1rem; margin-top: .75rem;
+    @media (max-width: 991.98px) { grid-template-columns: 1fr; } }
+.urdfs-exam-sujet { min-width: 12rem; }
+.urdfs-dispo-grille { border-collapse: separate; border-spacing: .35rem; th { font-weight: 600; font-size: .85rem; padding: .25rem .5rem; text-align: left; } }
+.urdfs-dispo-case { margin: 0; cursor: pointer;
+    input { position: absolute; opacity: 0; }
+    span { display: inline-block; min-width: 7rem; text-align: center; padding: .4rem .6rem; border: 1px solid $urdfs-border; border-radius: .375rem;
+        color: $urdfs-muted-fg; font-size: .85rem; }
+    b { font-weight: inherit; } .is-on { display: none; }
+    input:checked + span { background: rgba($urdfs-success, .12); border-color: $urdfs-success; color: $urdfs-success; font-weight: 600;
+        .is-on { display: inline; } .is-off { display: none; } }
+    input:focus-visible + span { outline: 2px solid $urdfs-brand; } }
+.urdfs-dispo-p { display: inline-block; width: 1.5rem; text-align: center; font-size: .72rem; font-weight: 600; border-radius: .25rem;
+    margin-right: .15rem; color: $urdfs-muted-fg; background: $urdfs-secondary;
+    &.is-on { color: $urdfs-success; background: rgba($urdfs-success, .14); } }
+html.urdfs-dark .urdfs-exam-ens { border-color: #1E2A44; }
+.urdfs-dispo-wrap { overflow-x: auto; }
+
+// Bilan, contrat, diplômes, vérification
+.urdfs-bil-titre { font-size: 1.15rem; margin: 0 0 1rem; }
+.urdfs-bil-tags { display: flex; flex-wrap: wrap; gap: .4rem; }
+.urdfs-ctr-ues { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem;
+    @media (max-width: 767.98px) { grid-template-columns: 1fr; } }
+.urdfs-ctr-ue { border: 1px solid $urdfs-border; border-radius: .5rem; padding: .75rem .9rem; font-size: .9rem; }
+html.urdfs-dark .urdfs-ctr-ue { border-color: #1E2A44; }
+.urdfs-verif { max-width: 34rem; margin: 2rem auto; h2 { font-size: 1.35rem; margin-bottom: 1rem; } }
+.urdfs-verif-dl { display: grid; grid-template-columns: 9rem 1fr; gap: .35rem 1rem; dt { font-weight: 500; color: $urdfs-muted-fg; } dd { margin: 0; } }
+@media print {
+    .urdfs-bil-choix, #nav-drawer, .urdfs-sidebar, header, footer, .urdfs-aichat-btn { display: none !important; }
+    .urdfs-bilan .urdfs-edt-card { break-inside: avoid; box-shadow: none; }
+}
+
+// Suivi tuteur, qualité, signalements
+.urdfs-sui-cr { border: 1px solid $urdfs-border; border-radius: .5rem; padding: .75rem .9rem; margin-bottom: .75rem; font-size: .92rem; }
+.urdfs-sui-who { font-size: .85rem; margin: .9rem 0 .3rem; }
+.urdfs-qua-l { display: grid; grid-template-columns: 1fr auto; gap: 1rem; align-items: center; padding: .7rem 0; border-bottom: 1px solid $urdfs-border;
+    @media (max-width: 767.98px) { grid-template-columns: 1fr; } }
+html.urdfs-dark { .urdfs-sui-cr { border-color: #1E2A44; } .urdfs-qua-l { border-color: #1E2A44; } }

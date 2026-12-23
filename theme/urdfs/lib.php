@@ -239,7 +239,8 @@ function theme_urdfs_nav_tree_tuteur(): array {
         ]],
     ];
 
-    $accompagnement = array_merge($o('etudiants'), $o('devoirs'), $o('notes'), $o('rapports'));
+    $accompagnement = array_merge([['label' => theme_urdfs_str('nav_suivi'), 'icon' => 'user-group', 'url' => '/theme/urdfs/suivi.php']],
+        $o('etudiants'), $o('devoirs'), $o('notes'), $o('rapports'));
     if ($accompagnement) {
         $tree[] = ['group' => theme_urdfs_str('nav_support'), 'items' => $accompagnement];
     }
@@ -366,10 +367,19 @@ function theme_urdfs_nav_tree_responsable(): array {
             ...theme_urdfs_cahier_consult_item(theme_urdfs_get_responsable_category_ids()),
             ['label' => theme_urdfs_str('nav_students'), 'icon' => 'users', 'url' => '/theme/urdfs/etudiants.php'],
             ['label' => theme_urdfs_str('nav_planning'), 'icon' => 'calendar-week', 'url' => '/theme/urdfs/emploi.php'],
+            ['label' => theme_urdfs_str('nav_reports_equipe'), 'icon' => 'calendar-x', 'url' => '/theme/urdfs/reports.php',
+             'note' => ($n = theme_urdfs_safe(fn() => count(\local_urdfs\report::a_traiter()), 0)) ? (string) $n : ''],
+            ['label' => theme_urdfs_str('nav_dispos'), 'icon' => 'calendar-clock', 'url' => '/theme/urdfs/disponibilites.php'],
             ['label' => theme_urdfs_str('nav_transcripts'), 'icon' => 'file-lines', 'url' => '/local/urdfs/releve.php'],
             ['label' => theme_urdfs_str('nav_exams'), 'icon' => 'calendar-check', 'url' => '/theme/urdfs/examens.php'],
             ['label' => theme_urdfs_str('nav_jury'), 'icon' => 'gavel', 'url' => '/theme/urdfs/jury.php'],
             ['label' => theme_urdfs_str('nav_stages'), 'icon' => 'briefcase', 'url' => '/theme/urdfs/stages.php'],
+            ['label' => theme_urdfs_str('nav_contrats'), 'icon' => 'file-pen', 'url' => '/theme/urdfs/contrat.php?vue=equipe'],
+            ['label' => theme_urdfs_str('nav_suivi_equipe'), 'icon' => 'user-group', 'url' => '/theme/urdfs/suivi.php'],
+            ['label' => theme_urdfs_str('nav_signalements'), 'icon' => 'flag', 'url' => '/theme/urdfs/signalements.php',
+             'note' => ($n = theme_urdfs_safe(fn() => \local_urdfs\signalement::nb_a_traiter(), 0)) ? (string) $n : ''],
+            ['label' => theme_urdfs_str('nav_bilan'), 'icon' => 'chart-column', 'url' => '/theme/urdfs/bilan.php'],
+            ['label' => theme_urdfs_str('nav_stats'), 'icon' => 'chart-pie', 'url' => '/theme/urdfs/statistiques.php'],
             ['label' => theme_urdfs_str('nav_hoursheets'), 'icon' => 'file-signature', 'url' => '/theme/urdfs/heures.php'],
             ['label' => theme_urdfs_str('nav_documents_admin'), 'icon' => 'folder-open', 'url' => '/theme/urdfs/documents.php'],
             ['label' => theme_urdfs_str('nav_reclamations'), 'icon' => 'flag', 'url' => '/theme/urdfs/reclamations.php'],
@@ -410,6 +420,7 @@ function theme_urdfs_nav_tree_technopedagogue(): array {
             ]],
             // Badges de site : décernés hors d'un cours (assiduité, parcours
             // complet). Les badges de cours se gèrent depuis le cours.
+            ['label' => theme_urdfs_str('nav_qualite'), 'icon' => 'list-check', 'url' => '/theme/urdfs/qualite.php'],
             ['label' => theme_urdfs_str('nav_badges'), 'icon' => 'award',
              'url' => '/badges/index.php?type=1', 'children' => [
                 ['label' => theme_urdfs_str('nav_sitebadges'), 'url' => '/badges/index.php?type=1'],
@@ -447,10 +458,20 @@ function theme_urdfs_nav_tree_technopedagogue(): array {
              'url' => '/course/management.php?view=courses'],
             ...theme_urdfs_cahier_consult_item(),
             ['label' => theme_urdfs_str('nav_planning'), 'icon' => 'calendar-week', 'url' => '/theme/urdfs/emploi.php'],
+            ['label' => theme_urdfs_str('nav_reports_equipe'), 'icon' => 'calendar-x', 'url' => '/theme/urdfs/reports.php',
+             'note' => ($n = theme_urdfs_safe(fn() => count(\local_urdfs\report::a_traiter()), 0)) ? (string) $n : ''],
+            ['label' => theme_urdfs_str('nav_dispos'), 'icon' => 'calendar-clock', 'url' => '/theme/urdfs/disponibilites.php'],
             ['label' => theme_urdfs_str('nav_transcripts'), 'icon' => 'file-lines', 'url' => '/local/urdfs/releve.php'],
             ['label' => theme_urdfs_str('nav_exams'), 'icon' => 'calendar-check', 'url' => '/theme/urdfs/examens.php'],
             ['label' => theme_urdfs_str('nav_jury'), 'icon' => 'gavel', 'url' => '/theme/urdfs/jury.php'],
             ['label' => theme_urdfs_str('nav_stages'), 'icon' => 'briefcase', 'url' => '/theme/urdfs/stages.php'],
+            ['label' => theme_urdfs_str('nav_contrats'), 'icon' => 'file-pen', 'url' => '/theme/urdfs/contrat.php?vue=equipe'],
+            ['label' => theme_urdfs_str('nav_suivi_equipe'), 'icon' => 'user-group', 'url' => '/theme/urdfs/suivi.php'],
+            ['label' => theme_urdfs_str('nav_signalements'), 'icon' => 'flag', 'url' => '/theme/urdfs/signalements.php',
+             'note' => ($n = theme_urdfs_safe(fn() => \local_urdfs\signalement::nb_a_traiter(), 0)) ? (string) $n : ''],
+            ['label' => theme_urdfs_str('nav_diplomes'), 'icon' => 'certificate', 'url' => '/theme/urdfs/diplomes.php'],
+            ['label' => theme_urdfs_str('nav_bilan'), 'icon' => 'chart-column', 'url' => '/theme/urdfs/bilan.php'],
+            ['label' => theme_urdfs_str('nav_stats'), 'icon' => 'chart-pie', 'url' => '/theme/urdfs/statistiques.php'],
             ['label' => theme_urdfs_str('nav_demandes_equipe'), 'icon' => 'file-check', 'url' => '/theme/urdfs/demandes.php',
              'note' => ($n = theme_urdfs_safe(fn() => \local_urdfs\demande::nb_a_traiter(), 0)) ? (string) $n : ''],
             ['label' => theme_urdfs_str('nav_hoursheets'), 'icon' => 'file-signature', 'url' => '/theme/urdfs/heures.php'],
@@ -499,15 +520,26 @@ function theme_urdfs_nav_tree(): array {
                 ['label' => theme_urdfs_str('nav_courserequests'), 'url' => '/course/pending.php'],
                 ['label' => theme_urdfs_str('nav_createcategory'), 'url' => '/course/editcategory.php?parent=0'],
             ]],
+            ['label' => theme_urdfs_str('nav_qualite'), 'icon' => 'list-check', 'url' => '/theme/urdfs/qualite.php'],
             theme_urdfs_attestations_item(),
         ]],
         ['group' => theme_urdfs_str('nav_monitoring'), 'items' => [
             ...theme_urdfs_cahier_consult_item(),
             ['label' => theme_urdfs_str('nav_planning'), 'icon' => 'calendar-week', 'url' => '/theme/urdfs/emploi.php'],
+            ['label' => theme_urdfs_str('nav_reports_equipe'), 'icon' => 'calendar-x', 'url' => '/theme/urdfs/reports.php',
+             'note' => ($n = theme_urdfs_safe(fn() => count(\local_urdfs\report::a_traiter()), 0)) ? (string) $n : ''],
+            ['label' => theme_urdfs_str('nav_dispos'), 'icon' => 'calendar-clock', 'url' => '/theme/urdfs/disponibilites.php'],
             ['label' => theme_urdfs_str('nav_transcripts'), 'icon' => 'file-lines', 'url' => '/local/urdfs/releve.php'],
             ['label' => theme_urdfs_str('nav_exams'), 'icon' => 'calendar-check', 'url' => '/theme/urdfs/examens.php'],
             ['label' => theme_urdfs_str('nav_jury'), 'icon' => 'gavel', 'url' => '/theme/urdfs/jury.php'],
             ['label' => theme_urdfs_str('nav_stages'), 'icon' => 'briefcase', 'url' => '/theme/urdfs/stages.php'],
+            ['label' => theme_urdfs_str('nav_contrats'), 'icon' => 'file-pen', 'url' => '/theme/urdfs/contrat.php?vue=equipe'],
+            ['label' => theme_urdfs_str('nav_suivi_equipe'), 'icon' => 'user-group', 'url' => '/theme/urdfs/suivi.php'],
+            ['label' => theme_urdfs_str('nav_signalements'), 'icon' => 'flag', 'url' => '/theme/urdfs/signalements.php',
+             'note' => ($n = theme_urdfs_safe(fn() => \local_urdfs\signalement::nb_a_traiter(), 0)) ? (string) $n : ''],
+            ['label' => theme_urdfs_str('nav_diplomes'), 'icon' => 'certificate', 'url' => '/theme/urdfs/diplomes.php'],
+            ['label' => theme_urdfs_str('nav_bilan'), 'icon' => 'chart-column', 'url' => '/theme/urdfs/bilan.php'],
+            ['label' => theme_urdfs_str('nav_stats'), 'icon' => 'chart-pie', 'url' => '/theme/urdfs/statistiques.php'],
             ['label' => theme_urdfs_str('nav_demandes_equipe'), 'icon' => 'file-check', 'url' => '/theme/urdfs/demandes.php',
              'note' => ($n = theme_urdfs_safe(fn() => \local_urdfs\demande::nb_a_traiter(), 0)) ? (string) $n : ''],
             ['label' => theme_urdfs_str('nav_hoursheets'), 'icon' => 'file-signature', 'url' => '/theme/urdfs/heures.php'],
@@ -524,6 +556,7 @@ function theme_urdfs_nav_tree(): array {
             ['label' => theme_urdfs_str('nav_calendar'), 'icon' => 'calendar-days', 'url' => '/calendar/view.php?view=month'],
         ]],
         ['group' => theme_urdfs_str('nav_system'), 'items' => [
+            ['label' => theme_urdfs_str('nav_archivage'), 'icon' => 'folder-tree', 'url' => '/theme/urdfs/archivage.php'],
             ['label' => theme_urdfs_str('nav_administration'), 'icon' => 'gear', 'url' => '/admin/search.php', 'children' => [
                 ['label' => theme_urdfs_str('nav_sitesettings'), 'url' => '/admin/search.php'],
                 ['label' => theme_urdfs_str('nav_plugins'), 'url' => '/admin/plugins.php'],
@@ -591,7 +624,9 @@ function theme_urdfs_nav_tree_teacher(): array {
     // Mes séances : « Ma séance » remplit le cahier et l'appel ; ici on les relit.
     $tree[] = ['group' => theme_urdfs_str('nav_myseances'), 'items' => array_merge(
         $sous(theme_urdfs_str('nav_seancehistory'), 'book-open', array_merge($o('cahier'), $o('presences'))),
-        [['label' => theme_urdfs_str('nav_hoursheet'), 'icon' => 'file-signature', 'url' => '/theme/urdfs/heures.php']])];
+        [['label' => theme_urdfs_str('nav_hoursheet'), 'icon' => 'file-signature', 'url' => '/theme/urdfs/heures.php'],
+         ['label' => theme_urdfs_str('nav_mesreports'), 'icon' => 'calendar-x', 'url' => '/theme/urdfs/reports.php'],
+         ['label' => theme_urdfs_str('nav_mydispo'), 'icon' => 'calendar-clock', 'url' => '/theme/urdfs/disponibilites.php']])];
 
     // Évaluation : ce que l'enseignant(e) donne à faire, et les notes.
     if ($evaluation = array_merge($sous(theme_urdfs_str('nav_assignquiz'), 'file-pen', array_merge($o('devoirs'), $o('quiz'))),
@@ -874,11 +909,17 @@ function theme_urdfs_nav_tree_student(): array {
             ['label' => theme_urdfs_str('nav_documents'), 'icon' => 'folder-open', 'url' => '/theme/urdfs/documents.php'],
             ['label' => theme_urdfs_str('nav_demandes'), 'icon' => 'file-check', 'url' => '/theme/urdfs/demandes.php'],
             ['label' => theme_urdfs_str('nav_mystage'), 'icon' => 'briefcase', 'url' => '/theme/urdfs/stages.php'],
+            ['label' => theme_urdfs_str('nav_contrat'), 'icon' => 'file-pen', 'url' => '/theme/urdfs/contrat.php'],
+            ['label' => theme_urdfs_str('nav_mesdiplomes'), 'icon' => 'certificate', 'url' => '/theme/urdfs/diplomes.php'],
             ['label' => theme_urdfs_str('nav_mybadges'), 'icon' => 'award', 'url' => '/badges/mybadges.php'],
         ]],
         ['group' => theme_urdfs_str('nav_communication'), 'items' => [
             ['label' => theme_urdfs_str('nav_messages'), 'icon' => 'comments', 'url' => '/message/index.php'],
             ['label' => theme_urdfs_str('nav_reclamations'), 'icon' => 'flag', 'url' => '/theme/urdfs/reclamations.php'],
+            ...(theme_urdfs_safe(fn() => (bool) \local_urdfs\signalement::classes((int) $USER->id), false)
+                ? [['label' => theme_urdfs_str('nav_signaler'), 'icon' => 'flag', 'url' => '/theme/urdfs/signalements.php']] : []),
+            ...(theme_urdfs_safe(fn() => $GLOBALS['DB']->record_exists('local_urdfs_suivi', ['userid' => $USER->id, 'partage' => 1]), false)
+                ? [['label' => theme_urdfs_str('nav_monsuivi'), 'icon' => 'user-group', 'url' => '/theme/urdfs/suivi.php']] : []),
             ['label' => theme_urdfs_str('nav_podcasts'), 'icon' => 'podcast', 'url' => '/theme/urdfs/podcasts.php'],
         ]],
     ];
