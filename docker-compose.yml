@@ -6,11 +6,14 @@
 # partagé, ni .env racine). Les réglages viennent du seul fichier .env de ce
 # dossier (voir .env.example).
 #
-#   Services toujours lancés : proxy, moodle, cron, db, redis
+#   Services toujours lancés : proxy, moodle, cron, cron-adhoc, db, redis
 #   Profils optionnels (COMPOSE_PROFILES dans .env, séparés par des virgules) :
 #     coderunner : serveur Jobe (exercices de programmation corrigés)
 #     ia         : IA locale Ollama (≈ 2 Go de mémoire)
 #     antivirus  : ClamAV sur les fichiers déposés (≈ 1,2 Go de mémoire)
+#     cache-redis : cache applicatif dans Redis (utile avec plusieurs serveurs
+#                   Moodle ; sur un seul serveur, le cache sur disque est aussi
+#                   rapide). Voir scripts/setup_performance.php.
 #
 #   docker compose up -d
 #   docker compose ps
@@ -28,7 +31,24 @@ x-moodle-env: &moodle-env
   MOODLE_DATA_ROOT: /var/www/moodledata
   MOODLE_SITE_NAME: ${MOODLE_SITE_NAME:-Université Rose Dieng France-Sénégal}
   MOODLE_SMTP_HOSTS: ${MOODLE_SMTP_HOSTS:-}
+  MOODLE_SMTP_SECURE: ${MOODLE_SMTP_SECURE:-}
+  MOODLE_SMTP_USER: ${MOODLE_SMTP_USER:-}
+  MOODLE_SMTP_PASS: ${MOODLE_SMTP_PASS:-}
+  MOODLE_NOREPLY: ${MOODLE_NOREPLY:-}
+  # Mêmes réglages sous les noms du Hub (voir config.php).
+  MOODLE_SMTP_HOST: ${MOODLE_SMTP_HOST:-}
+  MOODLE_SMTP_PORT: ${MOODLE_SMTP_PORT:-}
+  MOODLE_SMTP_AUTH: ${MOODLE_SMTP_AUTH:-}
+  MOODLE_SMTP_PASSWORD: ${MOODLE_SMTP_PASSWORD:-}
+  MOODLE_SMTP_STARTTLS: ${MOODLE_SMTP_STARTTLS:-}
+  MOODLE_SMTP_SSL: ${MOODLE_SMTP_SSL:-}
+  MOODLE_SMTP_FROM: ${MOODLE_SMTP_FROM:-}
+  MOODLE_DIVERT_EMAILS: ${MOODLE_DIVERT_EMAILS:-}
+  MOODLE_DIVERT_EXCEPT: ${MOODLE_DIVERT_EXCEPT:-}
+  MOODLE_MAIL_LOGO_URL: ${MOODLE_MAIL_LOGO_URL:-}
   MOODLE_REDIS_HOST: redis
+  # Cache applicatif de Moodle (MUC), voir scripts/setup_performance.php.
+  MOODLE_REDIS_CACHE_HOST: redis-cache
   URDFS_CA_BUNDLE: ${URDFS_CA_BUNDLE:-}
   # Connexion par Keycloak (Hub), facultative : voir theme/urdfs/cli/setup_sso.php.
   MOODLE_OIDC_ISSUER_URL: ${MOODLE_OIDC_ISSUER_URL:-}
@@ -107,6 +127,13 @@ services:
       # Compression gzip/brotli : la feuille de style passe de 1,7 Mo à ~270 Ko.
       - traefik.http.middlewares.urdfs-moodle-compress.compress=true
       - traefik.http.routers.urdfs-moodle.middlewares=urdfs-moodle-compress
+    # Supervision : la page de connexion répond (200, ou redirection vers HTTPS).
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s -o /dev/null -w '%{http_code}' http://localhost/login/index.php | grep -qE '^(200|30[0-9])$$'"]
+      interval: 60s
+      timeout: 15s
+      retries: 3
+      start_period: 60s
     depends_on:
       db:
         condition: service_healthy
@@ -115,7 +142,11 @@ services:
     networks:
       - urdfs-moodle
 
-  # Tâches planifiées de Moodle (notifications, rappels, sauvegardes de cours…).
+  # Tâches planifiées de Moodle (notifications, rappels, purges, sauvegardes…).
+  # cron.php reste actif 55 s (cron_keepalive, scripts/setup_performance.php)
+  # puis est relancé aussitôt : un lancement par minute.
+  # Le fichier /tmp/cron-ok est touché à chaque tour : s'il a plus de 15 minutes,
+  # le conteneur est signalé « unhealthy » (cron bloqué).
   cron:
     image: urdfs-moodle:${MOODLE_BRANCH:-v5.1.10}
     container_name: urdfs-moodle-cron
@@ -123,11 +154,46 @@ services:
     entrypoint: []
     command: >
       sh -c "while true; do
+      touch /tmp/cron-ok;
       su www-data -s /bin/sh -c 'php /var/www/html/admin/cli/cron.php';
-      sleep 60;
+      sleep 5;
       done"
     environment: *moodle-env
     volumes: *moodle-volumes
+    healthcheck:
+      test: ["CMD-SHELL", "test $$(( $$(date +%s) - $$(stat -c %Y /tmp/cron-ok) )) -lt 900"]
+      interval: 120s
+      timeout: 10s
+      retries: 2
+      start_period: 120s
+    depends_on:
+      moodle:
+        condition: service_started
+    networks:
+      - urdfs-moodle
+
+  # Tâches ponctuelles (ad hoc) dans un processus à part : messages, copies et
+  # suppressions de cours, reconstruction du thème… ne retardent plus les tâches
+  # planifiées. Plusieurs exécutants peuvent tourner ensemble (verrous Moodle).
+  cron-adhoc:
+    image: urdfs-moodle:${MOODLE_BRANCH:-v5.1.10}
+    container_name: urdfs-moodle-cron-adhoc
+    restart: unless-stopped
+    entrypoint: []
+    command: >
+      sh -c "while true; do
+      touch /tmp/cron-ok;
+      su www-data -s /bin/sh -c 'php /var/www/html/admin/cli/adhoc_task.php --execute --keep-alive=300';
+      sleep 5;
+      done"
+    environment: *moodle-env
+    volumes: *moodle-volumes
+    healthcheck:
+      test: ["CMD-SHELL", "test $$(( $$(date +%s) - $$(stat -c %Y /tmp/cron-ok) )) -lt 1800"]
+      interval: 120s
+      timeout: 10s
+      retries: 2
+      start_period: 120s
     depends_on:
       moodle:
         condition: service_started
@@ -152,15 +218,38 @@ services:
     networks:
       - urdfs-moodle
 
-  # Cache et sessions (mémoire seulement : rien à sauvegarder).
+  # Sessions (mémoire seulement : rien à sauvegarder). Jamais d'éviction : une
+  # session effacée déconnecterait quelqu'un en plein travail.
   redis:
     image: redis:7.4-alpine
     container_name: urdfs-moodle-redis
     restart: unless-stopped
-    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "256mb", "--maxmemory-policy", "noeviction"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
     networks:
       urdfs-moodle:
         aliases: [lms-redis]
+
+  # Cache applicatif de Moodle (MUC) : chaînes, réglages, menus, modinfo…
+  # Plein, il oublie les éléments les moins utilisés (allkeys-lru). Optionnel :
+  # mesuré sur un seul serveur, il n'est pas plus rapide que le cache sur disque.
+  redis-cache:
+    image: redis:7.4-alpine
+    container_name: urdfs-moodle-redis-cache
+    profiles: [cache-redis]
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    networks:
+      - urdfs-moodle
 
   # Exécute le code des étudiants (questions CodeRunner), isolé de Moodle.
   jobe:

@@ -16,6 +16,11 @@ et `theme/urdfs/cli/`, livrés avec le thème. Tous sont idempotents : les relan
 | `setup_actualites.php` | `theme/urdfs/cli/` | Crée le forum « Annonces du site » qui alimente les actualités de l'accueil | Avec `--apply` |
 | `rename_formations.php` | `theme/urdfs/cli/` | Renomme les programmes abrégés (`BUT GIM`…) avec leur intitulé complet | Avec `--apply` |
 | `setup_reglages_site.php` | `scripts/` | Réglages globaux, mode concepteur de thème désactivé | Oui |
+| `setup_rgpd.php` | `scripts/` | Politique de confidentialité et conditions d'utilisation à accepter, registre des données, contact du délégué, journaux 1 an. Voir [Données personnelles](rgpd-registre.md) | Oui |
+| `setup_performance.php` | `scripts/` | Cache sur fichiers (Redis en option), cron relancé chaque minute, badges une fois par heure, 3 tâches ad hoc en parallèle | Oui |
+| `etat_plateforme.php` | `scripts/` | État interne de Moodle (cron, contrôles, tâches en échec, disque), appelé par `supervision.sh` | Lecture seule |
+| `supervision.sh` | `scripts/` | Supervision complète, alerte par mail (`URDFS_ALERTE_EMAIL`). À mettre dans le cron du serveur | Lecture seule |
+| `test_mail.php` | `scripts/` | Test du serveur SMTP : `--to=adresse` | Envoie un mail |
 | `setup_calendrier.php` | `scripts/` | Réglages et export du calendrier | Oui |
 | `setup_badges.php` | `scripts/` | Activation des badges | Oui |
 | `add_students_to_cohort.php` | `scripts/` | Ajoute les comptes `@urdfs.edu.sn` à une cohorte | Oui |

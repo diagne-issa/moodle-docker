@@ -36,6 +36,17 @@ Compléter `.env` :
 | `HTTP_PORT`, `HTTPS_PORT` | `80`, `443` |
 | `MOODLE_DB_PASSWORD` | long et aléatoire : `python3 -c "import secrets; print(secrets.token_urlsafe(32))"` |
 | `MOODLE_SMTP_HOSTS` | `smtp.urdfs.sn:587` (exemple) |
+| `MOODLE_SMTP_SECURE` | `tls` (port 587) ou `ssl` (port 465) |
+| `MOODLE_SMTP_USER`, `MOODLE_SMTP_PASS` | compte d'envoi fourni par le service informatique |
+| `MOODLE_NOREPLY` | `noreply@urdfs.edu.sn` (adresse d'expédition des notifications) |
+| `URDFS_ALERTE_EMAIL` | adresse de l'équipe technique (alertes de supervision) |
+| `MOODLE_DIVERT_EMAILS` | **vide** en production (en recette : une adresse qui reçoit tous les e-mails) |
+| `MOODLE_MAIL_LOGO_URL` | **vide** en production : le logo des e-mails (`theme/urdfs/pix/logo-mail.png`, couleurs sur fond blanc plein) est servi par le site. Sur le poste de développement, le réglage `urdfsmaillogo` de la base pointe vers un service de conversion d'images (images.weserv.nl) : le retirer avec `php admin/cli/cfg.php --name=urdfsmaillogo --unset` |
+
+Les noms du Hub sont aussi acceptés : `MOODLE_SMTP_HOST` + `MOODLE_SMTP_PORT`,
+`MOODLE_SMTP_PASSWORD`, `MOODLE_SMTP_STARTTLS` / `MOODLE_SMTP_SSL` (true/false),
+`MOODLE_SMTP_FROM`. Exemple validé : relais Google `smtp-relay.gmail.com:587`,
+STARTTLS, compte d'envoi authentifié, expéditeur `no-reply@urdfs.edu.sn`.
 | `COMPOSE_PROFILES` | `coderunner,antivirus` (+ `ia` si 8 Go) |
 | `URDFS_GOOGLE_KEY` | `/opt/urdfs/secrets/google-agenda.json` (facultatif, voir section 8) |
 
@@ -79,6 +90,28 @@ crontab -e                                   # puis ajouter, chaque nuit à 2 h 
 Les archives doivent aussi partir **hors du serveur** (autre machine, stockage de
 l'université) : une sauvegarde sur le même disque ne protège pas d'une panne du serveur.
 Restaurer : `./scripts/restauration.sh <base.dump> <fichiers.tar.gz>`.
+
+## 5 bis. Messagerie et supervision
+
+Tester le serveur SMTP (le message doit arriver dans la boîte indiquée) :
+
+```bash
+docker compose exec -T -u www-data moodle php /opt/urdfs-scripts/test_mail.php --to=adresse@urdfs.edu.sn
+```
+
+Supervision toutes les 15 minutes (services, site, cron, tâches en échec,
+disque, Redis, âge de la sauvegarde ; mail à `URDFS_ALERTE_EMAIL` en cas
+d'alerte, une fois par jour) :
+
+```bash
+crontab -e                                   # puis ajouter :
+*/15 * * * * /chemin/vers/urdfs-moodle/scripts/supervision.sh >> /var/log/urdfs-supervision.log 2>&1
+```
+
+Le cron de Moodle tourne dans deux conteneurs : `cron` (tâches planifiées,
+relancé chaque minute) et `cron-adhoc` (tâches ponctuelles). Chacun a un
+contrôle de santé visible dans `docker compose ps`. Les réglages
+correspondants sont appliqués par `scripts/setup_performance.php`.
 
 ## 6. Mettre à jour
 
