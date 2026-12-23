@@ -133,11 +133,17 @@ class documents {
     // -----------------------------------------------------------------
 
     /** Certificat d'inscription. */
-    public static function certificat(\stdClass $user, string $dest = 'D'): string {
+    /**
+     * Certificat d'inscription.
+     *
+     * @param array|null $ref Délivrance (numéro, duplicata, date) : voir delivrance::delivrer()
+     */
+    public static function certificat(\stdClass $user, string $dest = 'D', ?array $ref = null): string {
         $f = self::filiere((int) $user->id);
         $filiere = trim($f['formation'] . ($f['niveau'] !== '' ? ' – ' . $f['niveau'] : ''));
         $pdf = self::start('Certificat d’inscription - ' . fullname($user));
         self::titre($pdf, 'CERTIFICAT D’INSCRIPTION');
+        self::reference($pdf, $ref);
         $pdf->SetFont('freesans', '', 11.5);
         $pdf->MultiCell(0, 6, "Le Directeur de l'Ingénierie et de la Certification (DIC) de l’Université Rose Dieng "
             . 'France-Sénégal, soussigné, certifie que :', 0, 'L');
@@ -164,11 +170,12 @@ class documents {
     }
 
     /** Attestation de service fait pour un cours terminé. */
-    public static function attestation(\stdClass $user, \stdClass $service, string $dest = 'D'): string {
+    public static function attestation(\stdClass $user, \stdClass $service, string $dest = 'D', ?array $ref = null): string {
         $f = self::formation_cours((int) $service->courseid);
         $formation = trim($f['formation'] . ($f['niveau'] !== '' ? ' – ' . $f['niveau'] : ''));
         $pdf = self::start('Attestation de service fait - ' . fullname($user));
         self::titre($pdf, 'ATTESTATION DE SERVICE FAIT');
+        self::reference($pdf, $ref);
         $pdf->SetFont('freesans', '', 11.5);
         $periode = $service->debut ? userdate($service->debut, '%d/%m/%Y', 99, false) . ' au '
             . userdate($service->fin, '%d/%m/%Y', 99, false) : '……… au ………';
@@ -265,6 +272,36 @@ class documents {
         $pdf->SetLineWidth(0.2);
         $pdf->SetTextColor(...self::TEXT);
         $pdf->Ln(10);
+    }
+
+    /**
+     * Numéro du document, et mention DUPLICATA pour une copie : sous le titre,
+     * et en filigrane léger en travers de la page.
+     */
+    private static function reference(\pdf $pdf, ?array $ref): void {
+        if (!$ref) {
+            return;
+        }
+        $y = $pdf->GetY();
+        if (!empty($ref['duplicata'])) {
+            $pdf->StartTransform();
+            $pdf->Rotate(35, 105, 160);
+            $pdf->SetFont('freesans', 'B', 64);
+            $pdf->SetTextColor(226, 232, 240);
+            $pdf->Text(38, 150, 'DUPLICATA');
+            $pdf->StopTransform();
+            $pdf->SetY($y);
+        }
+        $pdf->SetFont('freesans', '', 9);
+        $pdf->SetTextColor(...self::MUTED);
+        $texte = 'N° ' . $ref['numero'];
+        if (!empty($ref['duplicata'])) {
+            $texte = 'DUPLICATA délivré le ' . userdate($ref['date'], '%d/%m/%Y', 99, false) . ' · ' . $texte;
+        }
+        $pdf->SetY($y - 7);
+        $pdf->Cell(0, 5, $texte, 0, 1, 'C');
+        $pdf->SetY($y + 3);
+        $pdf->SetTextColor(...self::TEXT);
     }
 
     private static function ligne(\pdf $pdf, string $label, string $value): void {

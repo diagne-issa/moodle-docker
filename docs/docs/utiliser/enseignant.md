@@ -110,7 +110,9 @@ En tant que **tuteur(rice)**, on rédige un **compte rendu** après chaque écha
 ## Documents
 
 **Mes documents** : pour chaque cours confié, le **cahier de texte** à remplir et, quand toutes les
-heures sont faites et émargées, l'**attestation de service fait**.
+heures sont faites et émargées, l'**attestation de service fait**. L'attestation porte un numéro et ne se
+télécharge **qu'une fois** ; en cas de perte, **Demander un duplicata** (avec le motif) : une fois
+la demande acceptée par la scolarité, le duplicata se télécharge depuis la même page.
 
 ## Accessibilité de ses cours
 

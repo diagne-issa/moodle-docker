@@ -195,5 +195,18 @@ function xmldb_local_urdfs_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026122211, 'local', 'urdfs');
     }
 
+    if ($oldversion < 2026122212) {
+        // Documents délivrés une seule fois, puis duplicatas sur demande.
+        if (!$dbman->table_exists('local_urdfs_delivrance')) {
+            $dbman->install_one_table_from_xmldb_file(__DIR__ . '/install.xml', 'local_urdfs_delivrance');
+        }
+        $table = new xmldb_table('local_urdfs_demande');
+        $field = new xmldb_field('courseid', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0', 'type');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        upgrade_plugin_savepoint(true, 2026122212, 'local', 'urdfs');
+    }
+
     return true;
 }

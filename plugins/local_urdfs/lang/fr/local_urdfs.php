@@ -354,3 +354,10 @@ $string['dic_cachet'] = 'Image du cachet';
 $string['dic_cachet_desc'] = 'Facultatif : cachet de l\'université, posé à côté de la signature.';
 $string['dic_actif'] = 'Signer les documents';
 $string['dic_actif_desc'] = 'Imprime la signature (et le cachet) du DIC sur les certificats d\'inscription et les attestations de service fait. À activer seulement avec l\'accord écrit du DIC.';
+
+$string['privacy:metadata:local_urdfs_delivrance'] = 'Documents officiels délivrés en ligne (certificat d’inscription, attestation de service fait) : original puis duplicatas.';
+$string['privacy:metadata:delivrance:userid'] = 'Titulaire du document.';
+$string['privacy:metadata:delivrance:type'] = 'Type de document.';
+$string['privacy:metadata:delivrance:numero'] = 'Numéro imprimé sur le document.';
+$string['privacy:metadata:delivrance:duplicata'] = 'Rang du duplicata (0 pour l’original).';
+$string['privacy:metadata:delivrance:delivreby'] = 'Personne qui a téléchargé le document.';

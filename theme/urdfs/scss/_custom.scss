@@ -11073,3 +11073,12 @@ html.urdfs-dark .urdfs-ctr-ue { border-color: #1E2A44; }
 .urdfs-qua-l { display: grid; grid-template-columns: 1fr auto; gap: 1rem; align-items: center; padding: .7rem 0; border-bottom: 1px solid $urdfs-border;
     @media (max-width: 767.98px) { grid-template-columns: 1fr; } }
 html.urdfs-dark { .urdfs-sui-cr { border-color: #1E2A44; } .urdfs-qua-l { border-color: #1E2A44; } }
+
+// Mes documents : délivrance unique, demande de duplicata.
+.urdfs-docs {
+    .urdfs-doc-act { flex-wrap: wrap; justify-content: flex-end; }
+    .urdfs-doc-deliv { flex-basis: 100%; text-align: right; color: $urdfs-muted-fg; font-size: .78rem; }
+    .urdfs-doc-dup { display: flex; gap: .4rem; align-items: center;
+        input { width: 15rem; max-width: 100%; } }
+}
+

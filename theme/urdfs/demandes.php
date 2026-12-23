@@ -71,7 +71,7 @@ $jour = fn(int $t) => '<span class="text-nowrap">' . userdate($t, get_string('st
 $cls = ['soumise' => 'is-fiche-signee', 'encours' => 'is-fiche-validee', 'prete' => 'is-camp-ouverte', 'remise' => 'is-camp-terminee',
     'rejetee' => 'is-dec-ajourne', 'annulee' => 'is-camp-terminee'];
 $badge = fn(string $st) => '<span class="urdfs-recl-st ' . $cls[$st] . '">' . theme_urdfs_str('dem_st_' . $st) . '</span>';
-$doc = fn(stdClass $d) => '<strong>' . theme_urdfs_str('dem_type_' . $d->type) . '</strong>'
+$doc = fn(stdClass $d) => '<strong>' . s(demande::libelle($d)) . '</strong>'
     . ((int) $d->exemplaires > 1 ? ' <span class="urdfs-stu-muted">× ' . (int) $d->exemplaires . '</span>' : '')
     . ($d->commentaire ? '<small class="d-block urdfs-stu-muted">' . s($d->commentaire) . '</small>' : '');
 $suite = fn(stdClass $d) => ($d->reponse ? '<div class="small">' . nl2br(s($d->reponse)) . '</div>' : '')

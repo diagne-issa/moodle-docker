@@ -1711,3 +1711,16 @@ $string['nav_sub_intervenants'] = 'Intervenant(e)s';
 $string['qua_ind_access_ok'] = 'Cours visible ; vidéos sous-titrées et images décrites';
 $string['qua_ind_videos_sans_st'] = '{$a} vidéo(s) sans sous-titres';
 $string['qua_ind_images_sans_alt'] = '{$a} image(s) sans texte alternatif';
+
+// Documents délivrés une seule fois, duplicatas sur demande.
+$string['docs_une_fois'] = 'Téléchargeable une seule fois : conservez le fichier.';
+$string['docs_delivre_le'] = 'Délivré le {$a->date} · N° {$a->numero}';
+$string['docs_deja'] = 'Ce document a déjà été téléchargé. Demandez un duplicata depuis « Mes documents ».';
+$string['docs_dup_motif'] = 'Motif (document perdu, abîmé…)';
+$string['docs_dup_demander'] = 'Demander un duplicata';
+$string['docs_dup_envoyee'] = 'Demande de duplicata envoyée à la scolarité. Vous serez prévenu(e) quand il sera prêt.';
+$string['docs_dup_encours'] = 'Duplicata demandé, en cours de traitement';
+$string['docs_dup_telecharger'] = 'Télécharger le duplicata';
+$string['dem_type_dupcertificat'] = 'Duplicata du certificat d’inscription';
+$string['dem_type_dupattestation'] = 'Duplicata d’attestation de service fait';
+$string['dem_err_motif'] = 'Indiquez le motif de la demande de duplicata.';

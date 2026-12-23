@@ -354,3 +354,10 @@ $string['dic_cachet'] = 'Stamp image';
 $string['dic_cachet_desc'] = 'Optional: university stamp, placed next to the signature.';
 $string['dic_actif'] = 'Sign the documents';
 $string['dic_actif_desc'] = 'Prints the DIC signature (and stamp) on enrolment certificates and certificates of service. Enable only with the DIC\'s written agreement.';
+
+$string['privacy:metadata:local_urdfs_delivrance'] = 'Official documents issued online (enrolment certificate, certificate of service): original then duplicates.';
+$string['privacy:metadata:delivrance:userid'] = 'Document holder.';
+$string['privacy:metadata:delivrance:type'] = 'Document type.';
+$string['privacy:metadata:delivrance:numero'] = 'Number printed on the document.';
+$string['privacy:metadata:delivrance:duplicata'] = 'Duplicate rank (0 for the original).';
+$string['privacy:metadata:delivrance:delivreby'] = 'Person who downloaded the document.';

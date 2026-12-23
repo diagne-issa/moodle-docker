@@ -1711,3 +1711,16 @@ $string['nav_sub_intervenants'] = 'Teaching staff';
 $string['qua_ind_access_ok'] = 'Course visible; videos subtitled and images described';
 $string['qua_ind_videos_sans_st'] = '{$a} video(s) without subtitles';
 $string['qua_ind_images_sans_alt'] = '{$a} image(s) without alternative text';
+
+// Documents issued once, duplicates on request.
+$string['docs_une_fois'] = 'Can be downloaded only once: keep the file.';
+$string['docs_delivre_le'] = 'Issued on {$a->date} · No. {$a->numero}';
+$string['docs_deja'] = 'This document has already been downloaded. Request a duplicate from "My documents".';
+$string['docs_dup_motif'] = 'Reason (lost, damaged…)';
+$string['docs_dup_demander'] = 'Request a duplicate';
+$string['docs_dup_envoyee'] = 'Duplicate request sent to the registrar. You will be notified when it is ready.';
+$string['docs_dup_encours'] = 'Duplicate requested, being processed';
+$string['docs_dup_telecharger'] = 'Download the duplicate';
+$string['dem_type_dupcertificat'] = 'Duplicate enrolment certificate';
+$string['dem_type_dupattestation'] = 'Duplicate certificate of service';
+$string['dem_err_motif'] = 'Give the reason for the duplicate request.';

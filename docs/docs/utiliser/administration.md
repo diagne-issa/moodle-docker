@@ -76,6 +76,25 @@ chaque matière du relevé, tant qu'elle est ouverte.
 | **Documents** (Intervenant(e)s) | Certificats d'inscription d'un(e) étudiant(e) ; cahiers de texte et attestations de service fait des intervenant(e)s |
 | **Fiches de vacations** (Intervenant(e)s) | Fiches signées par les intervenant(e)s, par période |
 
+### Un seul téléchargement, puis des duplicatas
+
+Le certificat d'inscription (un par année universitaire) et chaque attestation de service fait se
+téléchargent **une seule fois** par leur titulaire. Chaque délivrance est enregistrée avec un numéro
+imprimé sur le PDF (`CI-2026-000001`, `ASF-2026-000003`).
+
+Ensuite, le titulaire **demande un duplicata** depuis *Mes documents*. La demande arrive dans
+**Demandes de documents** (« Duplicata du certificat d'inscription », « Duplicata d'attestation de
+service fait – code du cours ») :
+
+1. la marquer **prête** : le titulaire est prévenu et peut télécharger le duplicata, une fois ;
+2. la demande passe d'elle-même à **remise** au téléchargement ;
+3. le duplicata porte la mention **DUPLICATA**, sa date et le numéro de l'original suivi de `-D1`,
+   `-D2`…
+
+Un refus doit être motivé, comme pour toute demande. Depuis la gestion (*Documents*), la scolarité
+peut toujours éditer un certificat ou une attestation : c'est l'original s'il n'a pas encore été
+délivré, sinon un duplicata, enregistré de la même façon.
+
 ### Signature du DIC
 
 Le certificat d'inscription et l'attestation de service fait sont signés par le **Directeur de

@@ -397,7 +397,8 @@
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
         <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
-        <FIELD NAME="type" TYPE="char" LENGTH="15" NOTNULL="true" SEQUENCE="false" COMMENT="reussite, releve, scolarite, diplome, autre"/>
+        <FIELD NAME="type" TYPE="char" LENGTH="15" NOTNULL="true" SEQUENCE="false" COMMENT="reussite, releve, scolarite, diplome, autre, dupcertificat, dupattestation"/>
+        <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Cours de l'attestation, pour un duplicata"/>
         <FIELD NAME="exemplaires" TYPE="int" LENGTH="3" NOTNULL="true" DEFAULT="1" SEQUENCE="false"/>
         <FIELD NAME="commentaire" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
         <FIELD NAME="statut" TYPE="char" LENGTH="12" NOTNULL="true" DEFAULT="soumise" SEQUENCE="false" COMMENT="soumise, encours, prete, remise, rejetee, annulee"/>
@@ -614,6 +615,27 @@
       <INDEXES>
         <INDEX NAME="userid" UNIQUE="false" FIELDS="userid"/>
         <INDEX NAME="statut" UNIQUE="false" FIELDS="statut"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="local_urdfs_delivrance" COMMENT="Documents délivrés en ligne (certificat d'inscription, attestation de service fait) : un original, puis des duplicatas sur demande">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Titulaire du document"/>
+        <FIELD NAME="type" TYPE="char" LENGTH="15" NOTNULL="true" SEQUENCE="false" COMMENT="certificat, attestation"/>
+        <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Cours de l'attestation (0 pour le certificat)"/>
+        <FIELD NAME="annee" TYPE="char" LENGTH="9" NOTNULL="true" SEQUENCE="false" COMMENT="Année universitaire, ex. 2026-2027"/>
+        <FIELD NAME="numero" TYPE="char" LENGTH="30" NOTNULL="true" SEQUENCE="false" COMMENT="Numéro imprimé sur le document"/>
+        <FIELD NAME="duplicata" TYPE="int" LENGTH="3" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="0 : original ; n : n-ième duplicata"/>
+        <FIELD NAME="demandeid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Demande de duplicata"/>
+        <FIELD NAME="delivreby" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Personne qui a téléchargé le document"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="doc" UNIQUE="false" FIELDS="userid, type, courseid, annee"/>
+        <INDEX NAME="numero" UNIQUE="true" FIELDS="numero"/>
       </INDEXES>
     </TABLE>
   </TABLES>

@@ -80,6 +80,7 @@ class provider implements
         'local_urdfs_contrat',
         'local_urdfs_suivi',
         'local_urdfs_signalement',
+        'local_urdfs_delivrance',
     ];
 
     /** Champs qui identifient une personne sans que la ligne lui appartienne : anonymisés (mis à 0). */
@@ -108,6 +109,7 @@ class provider implements
         ['local_urdfs_suivi', 'tuteurid'],
         ['local_urdfs_qualite', 'userid'],
         ['local_urdfs_signalement', 'handledby'],
+        ['local_urdfs_delivrance', 'delivreby'],
     ];
 
     /**
@@ -281,6 +283,15 @@ class provider implements
             'timecreated' => $p . 'timecreated',
             'timemodified' => $p . 'timemodified',
         ], $p . 'local_urdfs_demande');
+
+        $collection->add_database_table('local_urdfs_delivrance', [
+            'userid' => $p . 'delivrance:userid',
+            'type' => $p . 'delivrance:type',
+            'numero' => $p . 'delivrance:numero',
+            'duplicata' => $p . 'delivrance:duplicata',
+            'delivreby' => $p . 'delivrance:delivreby',
+            'timecreated' => $p . 'timecreated',
+        ], $p . 'local_urdfs_delivrance');
 
         $collection->add_database_table('local_urdfs_stage', [
             'userid' => $p . 'stage:userid',
@@ -576,6 +587,16 @@ class provider implements
             $writer->export_area_files($sub, 'local_urdfs', 'demande', $r->id);
         }
 
+        // Documents délivrés (certificats, attestations) : numéros et dates.
+        $lignes = [];
+        foreach ($DB->get_records('local_urdfs_delivrance', ['userid' => $userid], 'timecreated') as $r) {
+            $lignes[] = ['type' => $r->type, 'cours' => $r->courseid ? self::cours($r->courseid) : '', 'annee' => $r->annee,
+                'numero' => $r->numero, 'duplicata' => (int) $r->duplicata, 'date' => self::date($r->timecreated)];
+        }
+        if ($lignes) {
+            $writer->export_data($chemin('delivrance'), (object) ['documents' => $lignes]);
+        }
+
         // Stages et mémoires, avec la convention et le rapport.
         foreach ($DB->get_records('local_urdfs_stage', ['userid' => $userid], 'timecreated') as $r) {
             $sub = $chemin('stage', $r->id);
@@ -715,6 +736,7 @@ class provider implements
             ['local_urdfs_suivi', 'tuteurid', 'timesuivi'],
             ['local_urdfs_qualite', 'userid', 'timecreated'],
             ['local_urdfs_signalement', 'handledby', 'timemodified'],
+            ['local_urdfs_delivrance', 'delivreby', 'timecreated'],
         ];
         foreach ($traces as [$table, $field, $time]) {
             foreach ($DB->get_records($table, [$field => $userid], 'id', "id, $time") as $r) {

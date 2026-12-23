@@ -77,12 +77,19 @@ Les séances enregistrées apparaissent sous l'activité quelques minutes après
 
 | Rubrique | À quoi elle sert |
 |---|---|
-| **Mes documents** | Certificat d'inscription et relevé de notes, à télécharger en PDF |
+| **Mes documents** | Certificat d'inscription (téléchargeable **une seule fois** par année) et relevé de notes, en PDF |
 | **Demandes de documents** | Demander un document officiel à la scolarité et suivre la demande |
 | **Contrat pédagogique** | Choisir ses EC du semestre ; les UE non acquises des semestres précédents y figurent |
 | **Stage et mémoire** | Déclarer son stage ou son mémoire, déposer la convention signée puis le rapport ; la soutenance est ensuite planifiée |
 | **Mes diplômes** | Diplômes délivrés, avec leur numéro et leur QR code de vérification |
 | **Mes badges** | Badges obtenus dans les cours (assiduité, parcours complet…) |
+
+!!! warning "Certificat d'inscription : un seul téléchargement"
+
+    Le certificat porte un numéro et ne se télécharge qu'une fois : conserver le fichier. S'il est
+    perdu, **Mes documents › Demander un duplicata**, avec le motif. Quand la scolarité l'a accepté,
+    le bouton **Télécharger le duplicata** apparaît (une fois aussi) ; le document porte la mention
+    DUPLICATA.
 
 ## Communiquer
 

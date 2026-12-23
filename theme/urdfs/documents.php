@@ -19,6 +19,7 @@
 require(__DIR__ . '/../../../config.php');
 require_once($CFG->dirroot . '/theme/urdfs/lib.php');
 
+use local_urdfs\delivrance;
 use local_urdfs\documents;
 use local_urdfs\emploi;
 
@@ -51,7 +52,19 @@ $instudent = function (int $userid) use ($scope, $incourse): bool {
     return false;
 };
 
+// --- Demande de duplicata ------------------------------------------------------
+$pageurl = new moodle_url('/theme/urdfs/documents.php');
+if (optional_param('action', '', PARAM_ALPHA) === 'duplicata' && confirm_sesskey()) {
+    $res = delivrance::demander(optional_param('type', '', PARAM_ALPHA), optional_param('courseid', 0, PARAM_INT),
+        optional_param('motif', '', PARAM_TEXT));
+    redirect($pageurl, is_int($res) ? theme_urdfs_str('docs_dup_envoyee') : theme_urdfs_str($res), null,
+        is_int($res) ? \core\output\notification::NOTIFY_SUCCESS : \core\output\notification::NOTIFY_ERROR);
+}
+
 // --- Téléchargements ---------------------------------------------------------
+// Certificat et attestation : l'original une seule fois par son titulaire, puis
+// un duplicata sur demande (voir local_urdfs\delivrance). La scolarité les édite à tout moment.
+$deja = fn() => redirect($pageurl, theme_urdfs_str('docs_deja'), null, \core\output\notification::NOTIFY_WARNING);
 $doc = optional_param('doc', '', PARAM_ALPHA);
 if ($doc !== '') {
     $userid = optional_param('userid', $USER->id, PARAM_INT);
@@ -61,7 +74,11 @@ if ($doc !== '') {
         if (!$self && !($manager && $instudent($userid))) {
             throw new required_capability_exception($syscontext, 'moodle/site:viewreports', 'nopermissions', '');
         }
-        documents::certificat($user);
+        $ref = delivrance::delivrer((int) $userid, 'certificat', 0, !$self);
+        if (!$ref) {
+            $deja();
+        }
+        documents::certificat($user, 'D', $ref);
         exit;
     }
     $courseid = required_param('courseid', PARAM_INT);
@@ -73,7 +90,11 @@ if ($doc !== '') {
         if (!$service->termine) {
             throw new moodle_exception('docs_err_nontermine', 'theme_urdfs');
         }
-        documents::attestation($user, $service);
+        $ref = delivrance::delivrer((int) $userid, 'attestation', $courseid, !$self);
+        if (!$ref) {
+            $deja();
+        }
+        documents::attestation($user, $service, 'D', $ref);
     } else {
         documents::cahier($user, $service);
     }
@@ -97,6 +118,32 @@ $card = fn(string $icon, string $titre, string $desc, string $actions, string $m
 $btn = fn(string $href, string $label, string $icon = 'download', bool $primary = true) =>
     '<a class="btn btn-sm ' . ($primary ? 'btn-primary' : 'btn-outline-secondary') . '" href="' . $href . '">'
     . '<i class="fa-solid fa-' . $icon . ' me-1" aria-hidden="true"></i>' . $label . '</a>';
+// Bouton du titulaire selon l'état du document : original, duplicata prêt, demande en cours, ou demander un duplicata.
+$titulaire = function (string $type, int $courseid, array $params, string $label) use ($url, $btn): string {
+    global $USER;
+    $etat = delivrance::etat((int) $USER->id, $type, $courseid);
+    $dl = delivrance::delivrances((int) $USER->id, $type, $courseid);
+    $info = $dl ? '<small class="urdfs-doc-deliv">' . theme_urdfs_str('docs_delivre_le', (object) [
+        'date' => userdate((int) end($dl)->timecreated, get_string('strftimedatefullshort')), 'numero' => s(end($dl)->numero)])
+        . '</small>' : '<small class="urdfs-doc-deliv">' . theme_urdfs_str('docs_une_fois') . '</small>';
+    if ($etat === 'original') {
+        return $btn($url($params), $label) . $info;
+    }
+    if ($etat === 'duplicata') {
+        return $btn($url($params), theme_urdfs_str('docs_dup_telecharger')) . $info;
+    }
+    if ($etat === 'demandee') {
+        return '<span class="urdfs-doc-wait"><i class="fa-solid fa-hourglass-half me-1" aria-hidden="true"></i>'
+            . theme_urdfs_str('docs_dup_encours') . '</span>' . $info;
+    }
+    return '<form method="post" action="' . $url([]) . '" class="urdfs-doc-dup">'
+        . '<input type="hidden" name="sesskey" value="' . sesskey() . '"><input type="hidden" name="action" value="duplicata">'
+        . '<input type="hidden" name="type" value="' . $type . '"><input type="hidden" name="courseid" value="' . $courseid . '">'
+        . '<input type="text" name="motif" class="form-control form-control-sm" maxlength="255" required aria-label="'
+        . s(theme_urdfs_str('docs_dup_motif')) . '" placeholder="' . s(theme_urdfs_str('docs_dup_motif')) . '">'
+        . '<button class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-copy me-1" aria-hidden="true"></i>'
+        . theme_urdfs_str('docs_dup_demander') . '</button></form>' . $info;
+};
 $table = fn(array $head, array $rows) => '<div class="urdfs-stu-wrap"><table class="urdfs-stu-table"><thead><tr>'
     . implode('', array_map(fn($x) => '<th>' . $x . '</th>', $head)) . '</tr></thead><tbody>'
     . implode('', array_map(fn($r) => '<tr>' . implode('', array_map(fn($c) => '<td>' . $c . '</td>', $r)) . '</tr>', $rows))
@@ -112,7 +159,7 @@ if (!$isteacher && enrol_get_users_courses($USER->id, true, 'id')) {
     $f = documents::filiere((int) $USER->id);
     $out .= '<section class="urdfs-edt-card"><h3>' . theme_urdfs_str('docs_scolarite') . '</h3>'
         . $card('id-card', theme_urdfs_str('docs_certificat'), s(trim($f['formation'] . ' – ' . $f['niveau'], ' –')
-            . ' · ' . documents::annee()), $btn($url(['doc' => 'certificat']), theme_urdfs_str('docs_download')))
+            . ' · ' . documents::annee()), $titulaire('certificat', 0, ['doc' => 'certificat'], theme_urdfs_str('docs_download')))
         . $card('file-lines', theme_urdfs_str('nav_transcript'), theme_urdfs_str('docs_releve_desc'),
             $btn((new moodle_url('/local/urdfs/releve.php'))->out(), theme_urdfs_str('docs_open'), 'arrow-right', false))
         . (documents::profil((int) $USER->id, 'ipe') === '' ? '<p class="urdfs-doc-note"><i class="fa-solid fa-circle-info me-1"'
@@ -132,7 +179,8 @@ if ($isteacher) {
                 'heures' => emploi::h($sv->heures)]) . '</span>';
         $rows .= $card('chalkboard-user', s($sv->code . ' – ' . format_string($sv->fullname)),
             $state . '<span class="urdfs-doc-bar"><span style="width:' . $pct . '%"></span></span>',
-            ($sv->termine ? $btn($url(['doc' => 'attestation', 'courseid' => $sv->courseid]), theme_urdfs_str('docs_attestation'))
+            ($sv->termine ? $titulaire('attestation', (int) $sv->courseid, ['doc' => 'attestation', 'courseid' => $sv->courseid],
+                    theme_urdfs_str('docs_attestation'))
                 : '<span class="btn btn-sm btn-outline-secondary disabled" title="' . s(theme_urdfs_str('docs_attestation_wait')) . '">'
                     . '<i class="fa-solid fa-lock me-1" aria-hidden="true"></i>' . theme_urdfs_str('docs_attestation') . '</span>')
             . $btn($url(['doc' => 'cahier', 'courseid' => $sv->courseid]), theme_urdfs_str('docs_cahier'), 'book', false),

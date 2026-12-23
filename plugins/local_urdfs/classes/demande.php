@@ -17,6 +17,9 @@ class demande {
 
     /** Documents demandables. */
     const TYPES = ['reussite', 'releve', 'scolarite', 'diplome', 'autre'];
+
+    /** Duplicatas : demandés depuis « Mes documents », pas depuis le formulaire (voir delivrance). */
+    const DUPLICATAS = ['dupcertificat', 'dupattestation'];
     /** Statuts encore à traiter. */
     const ACTIFS = ['soumise', 'encours'];
 
@@ -58,15 +61,18 @@ class demande {
      *
      * @return int|string identifiant, ou clé d'erreur
      */
-    public static function creer(string $type, int $exemplaires, string $commentaire) {
+    public static function creer(string $type, int $exemplaires, string $commentaire, int $courseid = 0) {
         global $DB, $USER;
-        if (!in_array($type, self::TYPES, true)) {
+        if (!in_array($type, self::TYPES, true) && !in_array($type, self::DUPLICATAS, true)) {
             return 'dem_err_type';
+        }
+        if (in_array($type, self::DUPLICATAS, true) && trim($commentaire) === '') {
+            return 'dem_err_motif';
         }
         if ($type === 'autre' && trim($commentaire) === '') {
             return 'dem_err_precisez';
         }
-        $d = (object) ['userid' => $USER->id, 'type' => $type, 'exemplaires' => max(1, min(5, $exemplaires)),
+        $d = (object) ['userid' => $USER->id, 'type' => $type, 'courseid' => $courseid, 'exemplaires' => max(1, min(5, $exemplaires)),
             'commentaire' => trim($commentaire) ?: null, 'statut' => 'soumise', 'reponse' => null, 'handledby' => 0,
             'timecreated' => time(), 'timemodified' => time(), 'timeclosed' => 0];
         $d->id = $DB->insert_record('local_urdfs_demande', $d);
@@ -114,13 +120,33 @@ class demande {
         return null;
     }
 
+    /** Clôture par la plateforme (duplicata téléchargé) : « remise », sans notification. */
+    public static function changer_systeme(\stdClass $d, string $statut): void {
+        global $DB;
+        $DB->update_record('local_urdfs_demande', (object) ['id' => $d->id, 'statut' => $statut, 'timemodified' => time(),
+            'timeclosed' => time()]);
+    }
+
+    /** Intitulé du document demandé (avec le cours pour un duplicata d'attestation). */
+    public static function libelle(\stdClass $d): string {
+        global $DB;
+        $l = get_string('dem_type_' . $d->type, 'theme_urdfs');
+        if (!empty($d->courseid) && ($c = $DB->get_record('course', ['id' => $d->courseid], 'id, idnumber, shortname'))) {
+            $l .= ' – ' . ($c->idnumber ?: $c->shortname);
+        }
+        return $l;
+    }
+
     /** Notification (étudiant(e) ou scolarité). */
     protected static function notifier(\stdClass $d, int $to, string $evenement): void {
         global $DB;
         $u = $DB->get_record('user', ['id' => $d->userid], 'id, firstname, lastname');
-        $a = (object) ['doc' => get_string('dem_type_' . $d->type, 'theme_urdfs'), 'nom' => $u ? fullname($u) : '',
+        $a = (object) ['doc' => self::libelle($d), 'nom' => $u ? fullname($u) : '',
             'reponse' => (string) $d->reponse];
         $url = new \moodle_url('/theme/urdfs/demandes.php', $evenement === 'nouvelle' ? ['vue' => 'traiter'] : []);
+        if ($evenement !== 'nouvelle' && in_array($d->type, self::DUPLICATAS, true)) {
+            $url = new \moodle_url('/theme/urdfs/documents.php'); // Le duplicata se télécharge depuis « Mes documents ».
+        }
         examen::envoyer('demande', $to, get_string('dem_msg_' . $evenement . '_sujet', 'theme_urdfs', $a),
             get_string('dem_msg_' . $evenement, 'theme_urdfs', $a), $url);
     }
