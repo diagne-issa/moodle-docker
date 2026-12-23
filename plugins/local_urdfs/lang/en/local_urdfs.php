@@ -252,3 +252,5 @@ $string['messageprovider:examen'] = 'Exams (notices, exam changed or cancelled)'
 $string['messageprovider:jury'] = 'Exam board results and grade entry reminders';
 $string['jury_compensation'] = 'Exam board: compensation between units';
 $string['jury_compensation_desc'] = 'If ticked, a semester whose average (board points included) reaches 10/20 is passed by compensation, even with failed units.';
+$string['messageprovider:demande'] = 'Document requests (new request, follow-up)';
+$string['messageprovider:stage'] = 'Internships and dissertations (approval, report, defence)';

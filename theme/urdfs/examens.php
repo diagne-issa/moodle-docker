@@ -69,7 +69,7 @@ if ($pdf === 'emargement') {
     if (!examen::peut_voir($s) && !examen::enseigne((int) $e->courseid, (int) $USER->id)) {
         throw $nopermission();
     }
-    (new \local_urdfs\examen_pdf())->emargement($s, $e, examen::etudiants((int) $e->courseid),
+    (new \local_urdfs\examen_pdf())->emargement($s, $e, examen::convoques($e, $s),
         clean_filename('emargement-' . ($e->idnumber ?: $e->shortname) . '.pdf'));
     exit;
 }
@@ -213,7 +213,7 @@ if ($sessionid) {
                     'n' => $c['n']]) . '</div>';
         }
         $rows[] = [$cours($e) . $alertes, $quand((int) $e->timestart), '<span class="text-nowrap">' . examen::duree((int) $e->duree) . '</span>', s($e->salle ?: '–'),
-            s($e->surveillants ?: '–'), count(examen::etudiants((int) $e->courseid)),
+            s($e->surveillants ?: '–'), count(examen::convoques($e, $s)),
             '<div class="urdfs-exam-btns"><a class="btn btn-sm btn-outline-secondary" href="' . (new moodle_url($home, ['pdf' => 'emargement',
                 'epreuve' => $e->id]))->out() . '" title="' . theme_urdfs_str('exam_emargement') . '"><i class="fa-solid fa-file-pdf"'
             . ' aria-hidden="true"></i></a>'
@@ -267,7 +267,7 @@ if ($sessionid) {
     $ids = examen::cours_session($s);
     foreach ($ids as $cid) {
         $c = $DB->get_record('course', ['id' => $cid], 'id, fullname, shortname, idnumber');
-        $st = examen::saisie($cid);
+        $st = examen::saisie($cid, $s);
         $complets += (int) ($st->total && $st->notees >= $st->total);
         $rows[] = [$cours($c), $jauge($st->notees, $st->total),
             $st->verrou ? $badge('is-fiche-validee', 'exam_st_verrou') : ($st->total && $st->notees >= $st->total
@@ -305,6 +305,7 @@ if ($sessionid) {
             foreach ($liste as $e) {
                 $passee = (int) $e->timestart + (int) $e->duree * 60 < time();
                 $rows[] = [$cours($e), $quand((int) $e->timestart), examen::duree((int) $e->duree), s($e->salle ?: '–'),
+                    $e->place !== '' ? '<strong>' . s($e->place) . '</strong>' : '–',
                     $e->consignes ? '<small>' . nl2br(s($e->consignes)) . '</small>' : '',
                     $passee ? $badge('is-camp-terminee', 'exam_passee') : $badge('is-camp-avenir', 'exam_a_venir')];
             }
@@ -313,7 +314,13 @@ if ($sessionid) {
                 . (new moodle_url($home, ['pdf' => 'convocation', 'session' => $sid]))->out() . '"><i class="fa-solid fa-file-pdf me-1"'
                 . ' aria-hidden="true"></i>' . theme_urdfs_str('exam_ma_convocation') . '</a></div>'
                 . $table([theme_urdfs_str('abs_cours'), theme_urdfs_str('exam_quand'), theme_urdfs_str('exam_duree'),
-                    theme_urdfs_str('exam_salle'), theme_urdfs_str('exam_consignes'), ''], $rows) . '</div>';
+                    theme_urdfs_str('exam_salle'), theme_urdfs_str('exam_place'), theme_urdfs_str('exam_consignes'), ''], $rows) . '</div>';
+        }
+        foreach (\local_urdfs\jury::mes_rattrapages((int) $USER->id) as $cat => $liste) {
+            $out .= '<section class="urdfs-edt-card urdfs-exam-ratt"><h3>' . theme_urdfs_str('exam_a_repasser') . '</h3>'
+                . '<p class="urdfs-stu-muted">' . theme_urdfs_str('exam_a_repasser_desc', reclamation::libelle_categorie((int) $cat))
+                . '</p><ul class="urdfs-exam-list">' . implode('', array_map(fn($c) => '<li>' . $cours($c) . '</li>', $liste))
+                . '</ul></section>';
         }
         $out .= '<section class="urdfs-edt-card"><h3>' . theme_urdfs_str('exam_mes_epreuves') . '</h3><p class="urdfs-stu-muted">'
             . theme_urdfs_str('exam_mes_epreuves_desc') . '</p>'
@@ -324,9 +331,10 @@ if ($sessionid) {
     if ($enseigne) {
         $rows = [];
         foreach ($enseigne as $e) {
-            $st = examen::saisie((int) $e->courseid);
+            $es = examen::session((int) $e->sessionid);
+            $st = examen::saisie((int) $e->courseid, $es);
             $rows[] = [$cours($e), format_string($e->sessionnom) . ($e->publiee ? '' : ' ' . $badge('is-camp-terminee', 'exam_st_brouillon')),
-                $quand((int) $e->timestart), s($e->salle ?: '–'), count(examen::etudiants((int) $e->courseid)),
+                $quand((int) $e->timestart), s($e->salle ?: '–'), count(examen::convoques($e, $es)),
                 $jauge($st->notees, $st->total) . ($st->verrou ? ' ' . $badge('is-fiche-validee', 'exam_st_verrou') : '')
                 . ($e->saisielimite && !$st->verrou ? '<small class="d-block urdfs-stu-muted">' . theme_urdfs_str('exam_limite_court')
                     . ' ' . $jour((int) $e->saisielimite) . '</small>' : ''),

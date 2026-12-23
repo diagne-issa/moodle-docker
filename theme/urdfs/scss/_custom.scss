@@ -11016,3 +11016,14 @@ html.urdfs-dark .urdfs-eval { .urdfs-eval-card, .urdfs-eval-c span { background:
     &.is-dec-defaillant, &.is-dec-incomplet { border-left-color: $urdfs-muted-fg; background: $urdfs-secondary; }
 }
 html.urdfs-dark .urdfs-rel-jury { background: #111A2C; }
+
+// Demandes de documents, stages, rattrapage
+.urdfs-dem-form { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; min-width: 18rem;
+    .form-select-sm { width: auto; } .form-control-sm { flex: 1 1 10rem; } }
+.urdfs-pj { display: inline-flex; align-items: center; font-size: .85rem; margin-right: .75rem; }
+.urdfs-stg-docs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem;
+    @media (max-width: 767.98px) { grid-template-columns: 1fr; } }
+.urdfs-stg-doc { border: 1px solid $urdfs-border; border-radius: .5rem; padding: .85rem 1rem; }
+html.urdfs-dark .urdfs-stg-doc { border-color: #1E2A44; }
+.urdfs-exam-list { margin: 0; padding-left: 1.1rem; li { margin: .2rem 0; } }
+.urdfs-exam-ratt { border-left: 3px solid $urdfs-warning; }

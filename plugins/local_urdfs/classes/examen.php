@@ -102,6 +102,53 @@ class examen {
         return $ctx ? get_enrolled_users($ctx, 'moodle/grade:edit', 0, 'u.*', null, 0, 0, true) : [];
     }
 
+    /**
+     * Étudiant(e)s convoqué(e)s à une épreuve, avec leur numéro de place.
+     *
+     * Session normale : tous les étudiant(e)s du cours. Session de rattrapage :
+     * seulement ceux dont le jury a décidé « rattrapage » et qui ont ce cours à
+     * repasser (EC sous 10 dans une UE non validée).
+     *
+     * @return \stdClass[] userid => utilisateur + place (chaîne, ou '')
+     */
+    public static function convoques(\stdClass $e, ?\stdClass $s = null): array {
+        global $DB;
+        $s = $s ?? self::session((int) $e->sessionid);
+        $users = self::etudiants((int) $e->courseid);
+        if ($s->type === 'rattrapage') {
+            $sem = jury::semestre_du_cours((int) $e->courseid);
+            $users = array_filter($users, fn($u) => in_array((int) $e->courseid, jury::a_repasser((int) $u->id, $sem), true));
+        }
+        $places = !empty($e->id) ? $DB->get_records_menu('local_urdfs_exam_place', ['epreuveid' => $e->id], '', 'userid, place') : [];
+        foreach ($users as $u) {
+            $u->place = (string) ($places[$u->id] ?? '');
+        }
+        uasort($users, fn($a, $b) => ((int) $a->place ?: PHP_INT_MAX) <=> ((int) $b->place ?: PHP_INT_MAX)
+            ?: strcoll($a->lastname . ' ' . $a->firstname, $b->lastname . ' ' . $b->firstname));
+        return $users;
+    }
+
+    /**
+     * Numérote les places des convoqué(e)s de chaque épreuve (ordre alphabétique) ;
+     * les places déjà données sont conservées, les nouveaux arrivent à la suite.
+     */
+    public static function attribuer_places(\stdClass $s): void {
+        global $DB;
+        foreach (self::epreuves((int) $s->id) as $e) {
+            $convoques = self::convoques($e, $s);
+            $max = 0;
+            foreach ($convoques as $u) {
+                $max = max($max, (int) $u->place);
+            }
+            $nouveaux = array_filter($convoques, fn($u) => $u->place === '');
+            uasort($nouveaux, fn($a, $b) => strcoll($a->lastname . ' ' . $a->firstname, $b->lastname . ' ' . $b->firstname));
+            foreach ($nouveaux as $u) {
+                $DB->insert_record('local_urdfs_exam_place', (object) ['epreuveid' => $e->id, 'userid' => $u->id,
+                    'place' => (string) ++$max]);
+            }
+        }
+    }
+
     /** L'utilisateur enseigne-t-il ce cours ? */
     public static function enseigne(int $courseid, int $userid): bool {
         $ctx = \context_course::instance($courseid, IGNORE_MISSING);
@@ -125,8 +172,20 @@ class examen {
                                         JOIN {local_urdfs_exam_session} s ON s.id = e.sessionid AND s.publiee > 0
                                         JOIN {course} c ON c.id = e.courseid
                                        WHERE e.courseid $in ORDER BY e.timestart", $params);
-        // Seulement les cours suivis comme étudiant(e).
-        return array_filter($rows, fn($e) => !self::enseigne((int) $e->courseid, $userid));
+        // Seulement les cours suivis comme étudiant(e), et les épreuves où l'on est convoqué(e).
+        $out = [];
+        foreach ($rows as $e) {
+            if (self::enseigne((int) $e->courseid, $userid)) {
+                continue;
+            }
+            $convoques = self::convoques($e);
+            if (!isset($convoques[$userid])) {
+                continue;
+            }
+            $e->place = $convoques[$userid]->place;
+            $out[$e->id] = $e;
+        }
+        return $out;
     }
 
     /** Épreuves (toutes sessions) des cours qu'enseigne l'utilisateur. */
@@ -164,7 +223,7 @@ class examen {
         $epreuves = array_values(self::epreuves($sessionid));
         $etudiants = [];
         foreach ($epreuves as $e) {
-            $etudiants[$e->id] ??= array_keys(self::etudiants((int) $e->courseid));
+            $etudiants[$e->id] ??= array_keys(self::convoques($e));
         }
         $out = [];
         $chevauche = fn($a, $b) => $a->timestart < $b->timestart + $b->duree * 60 && $b->timestart < $a->timestart + $a->duree * 60;
@@ -232,6 +291,7 @@ class examen {
         }
         if ($s->publiee) {
             self::evenement($rec);
+            self::attribuer_places($s);
             $change = !$old || (int) $old->timestart !== $debut || (int) $old->duree !== $duree
                 || (string) $old->salle !== (string) $rec->salle || (int) $old->courseid !== $courseid;
             if ($change) {
@@ -249,6 +309,7 @@ class examen {
             self::notifier_epreuve($s, $e, 'annulee');
         }
         self::supprimer_evenement($e);
+        $DB->delete_records('local_urdfs_exam_place', ['epreuveid' => $e->id]);
         $DB->delete_records('local_urdfs_exam_epreuve', ['id' => $e->id]);
     }
 
@@ -257,6 +318,7 @@ class examen {
         global $DB;
         foreach (self::epreuves((int) $s->id) as $e) {
             self::supprimer_evenement($e);
+            $DB->delete_records('local_urdfs_exam_place', ['epreuveid' => $e->id]);
         }
         $DB->delete_records('local_urdfs_exam_epreuve', ['sessionid' => $s->id]);
         $DB->delete_records('local_urdfs_exam_session', ['id' => $s->id]);
@@ -327,10 +389,11 @@ class examen {
             self::evenement($e);
         }
         $DB->update_record('local_urdfs_exam_session', (object) ['id' => $s->id, 'publiee' => time(), 'timemodified' => time()]);
+        self::attribuer_places($s);
         $etudiants = [];
         $enseignants = [];
         foreach ($epreuves as $e) {
-            foreach (self::etudiants((int) $e->courseid) as $u) {
+            foreach (self::convoques($e, $s) as $u) {
                 $etudiants[$u->id] = (int) $u->id;
             }
             foreach (self::enseignants((int) $e->courseid) as $u) {
@@ -371,7 +434,7 @@ class examen {
             'date' => userdate((int) $e->timestart, get_string('strftimedaydatetime', 'langconfig')),
             'salle' => $e->salle ?: '–'];
         $url = new \moodle_url('/theme/urdfs/examens.php');
-        $dest = array_keys(self::etudiants((int) $e->courseid)) + [];
+        $dest = array_keys(self::convoques($e, $s));
         foreach (array_keys(self::enseignants((int) $e->courseid)) as $id) {
             $dest[] = $id;
         }
@@ -419,10 +482,12 @@ class examen {
      *
      * @return \stdClass notees, total, verrou (bool)
      */
-    public static function saisie(int $courseid): \stdClass {
+    public static function saisie(int $courseid, ?\stdClass $s = null): \stdClass {
         global $CFG, $DB;
         require_once($CFG->libdir . '/gradelib.php');
-        $etudiants = array_keys(self::etudiants($courseid));
+        $etudiants = $s && $s->type === 'rattrapage'
+            ? array_keys(self::convoques((object) ['id' => 0, 'courseid' => $courseid, 'sessionid' => $s->id], $s))
+            : array_keys(self::etudiants($courseid));
         $res = (object) ['notees' => 0, 'total' => count($etudiants), 'verrou' => false];
         $item = \grade_item::fetch_course_item($courseid);
         if (!$item || !$etudiants) {
@@ -465,7 +530,7 @@ class examen {
         global $DB;
         $n = 0;
         foreach (self::cours_session($s) as $cid) {
-            $st = self::saisie($cid);
+            $st = self::saisie($cid, $s);
             if ($st->verrou || !$st->total || $st->notees >= $st->total) {
                 continue;
             }

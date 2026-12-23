@@ -139,5 +139,15 @@ function xmldb_local_urdfs_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026122204, 'local', 'urdfs');
     }
 
+    if ($oldversion < 2026122205) {
+        // Places d'examen, demandes de documents, stages et mémoires.
+        foreach (['local_urdfs_exam_place', 'local_urdfs_demande', 'local_urdfs_stage'] as $t) {
+            if (!$dbman->table_exists($t)) {
+                $dbman->install_one_table_from_xmldb_file(__DIR__ . '/install.xml', $t);
+            }
+        }
+        upgrade_plugin_savepoint(true, 2026122205, 'local', 'urdfs');
+    }
+
     return true;
 }

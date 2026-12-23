@@ -252,3 +252,5 @@ $string['messageprovider:examen'] = 'Examens (convocations, épreuve modifiée o
 $string['messageprovider:jury'] = 'Résultats du jury et rappels de saisie des notes';
 $string['jury_compensation'] = 'Jury : compensation entre UE';
 $string['jury_compensation_desc'] = 'Si coché, un semestre dont la moyenne (points de jury compris) atteint 10/20 est validé par compensation, même avec des UE non validées.';
+$string['messageprovider:demande'] = 'Demandes de documents (nouvelle demande, suivi)';
+$string['messageprovider:stage'] = 'Stages et mémoires (validation, rapport, soutenance)';

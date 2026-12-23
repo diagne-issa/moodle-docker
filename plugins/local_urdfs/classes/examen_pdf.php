@@ -163,10 +163,11 @@ class examen_pdf {
         foreach ($epreuves as $e) {
             $rows[] = ['<b>' . s($e->idnumber ?: $e->shortname) . '</b><br/>' . s(self::txt($e->fullname)),
                 s(self::quand((int) $e->timestart)), examen::duree((int) $e->duree), s($e->salle ?: '–'),
+                '<b>' . s(($e->place ?? '') !== '' ? $e->place : '–') . '</b>',
                 $e->consignes ? nl2br(s($e->consignes)) : ''];
         }
-        $this->tableau([['Épreuve', 30, 'left'], ['Date et heure', 24, 'left'], ['Durée', 9, 'center'], ['Salle', 13, 'left'],
-            ['Consignes', 24, 'left']], $rows);
+        $this->tableau([['Épreuve', 28, 'left'], ['Date et heure', 22, 'left'], ['Durée', 8, 'center'], ['Salle', 11, 'left'],
+            ['Place', 8, 'center'], ['Consignes', 23, 'left']], $rows);
         $pdf->Ln(4);
         $pdf->SetFont('freesans', 'I', 8);
         $pdf->SetTextColor(...self::MUTED);
@@ -202,14 +203,16 @@ class examen_pdf {
         $this->kv('Date : ', self::quand((int) $epreuve->timestart) . ' · durée ' . examen::duree((int) $epreuve->duree));
         $this->kv('Salle : ', $epreuve->salle ?: '–');
         $this->kv('Surveillant(e)s : ', $epreuve->surveillants ?: '……………………………………………');
-        $this->kv('Inscrit(e)s : ', (string) count($etudiants));
+        $this->kv('Convoqué(e)s : ', (string) count($etudiants));
         $pdf->Ln(2);
         $rows = [];
         $i = 0;
         foreach ($etudiants as $u) {
-            $rows[] = [++$i, s($u->idnumber ?: '–'), '<b>' . s(\core_text::strtoupper($u->lastname)) . '</b>', s($u->firstname), '', '', ''];
+            $rows[] = ['<b>' . s(($u->place ?? '') !== '' ? $u->place : (string) ($i + 1)) . '</b>', s($u->idnumber ?: '–'),
+                '<b>' . s(\core_text::strtoupper($u->lastname)) . '</b>', s($u->firstname), '', '', ''];
+            $i++;
         }
-        $this->tableau([['N°', 6, 'center'], ['Matricule', 14, 'left'], ['Nom', 20, 'left'], ['Prénom(s)', 20, 'left'],
+        $this->tableau([['Place', 7, 'center'], ['Matricule', 14, 'left'], ['Nom', 20, 'left'], ['Prénom(s)', 19, 'left'],
             ['Entrée', 13, 'center'], ['Sortie', 13, 'center'], ['N° copie', 14, 'center']], $rows, 9, 5);
         $pdf->Ln(4);
         $pdf->SetFont('freesans', '', 9);

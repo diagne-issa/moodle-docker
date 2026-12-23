@@ -377,5 +377,72 @@
         <INDEX NAME="userid" UNIQUE="false" FIELDS="userid"/>
       </INDEXES>
     </TABLE>
+    <TABLE NAME="local_urdfs_exam_place" COMMENT="Numéro de place d'un(e) étudiant(e) à une épreuve">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="epreuveid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="place" TYPE="char" LENGTH="20" NOTNULL="true" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="epreuve_user" UNIQUE="true" FIELDS="epreuveid, userid"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="local_urdfs_demande" COMMENT="Demandes de documents officiels des étudiant(e)s">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="type" TYPE="char" LENGTH="15" NOTNULL="true" SEQUENCE="false" COMMENT="reussite, releve, scolarite, diplome, autre"/>
+        <FIELD NAME="exemplaires" TYPE="int" LENGTH="3" NOTNULL="true" DEFAULT="1" SEQUENCE="false"/>
+        <FIELD NAME="commentaire" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="statut" TYPE="char" LENGTH="12" NOTNULL="true" DEFAULT="soumise" SEQUENCE="false" COMMENT="soumise, encours, prete, remise, rejetee, annulee"/>
+        <FIELD NAME="reponse" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="handledby" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timeclosed" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="userid" UNIQUE="false" FIELDS="userid"/>
+        <INDEX NAME="statut" UNIQUE="false" FIELDS="statut"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="local_urdfs_stage" COMMENT="Stages et mémoires des étudiant(e)s">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="categoryid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Formation"/>
+        <FIELD NAME="type" TYPE="char" LENGTH="10" NOTNULL="true" DEFAULT="stage" SEQUENCE="false" COMMENT="stage, memoire"/>
+        <FIELD NAME="sujet" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="organisme" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="tuteur" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false" COMMENT="Tuteur dans l'organisme"/>
+        <FIELD NAME="datedebut" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="datefin" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="encadrantid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="statut" TYPE="char" LENGTH="15" NOTNULL="true" DEFAULT="propose" SEQUENCE="false"/>
+        <FIELD NAME="motif" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="avis" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Avis de l'encadrant(e)"/>
+        <FIELD NAME="timesoutenance" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="salle" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="jury" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="note" TYPE="number" LENGTH="5" NOTNULL="false" SEQUENCE="false" DECIMALS="2"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="userid" UNIQUE="false" FIELDS="userid"/>
+        <INDEX NAME="encadrantid" UNIQUE="false" FIELDS="encadrantid"/>
+        <INDEX NAME="categoryid" UNIQUE="false" FIELDS="categoryid"/>
+      </INDEXES>
+    </TABLE>
   </TABLES>
 </XMLDB>

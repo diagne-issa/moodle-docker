@@ -375,6 +375,73 @@ class jury {
     // -----------------------------------------------------------------
 
     /**
+     * Cours à repasser en rattrapage : le jury de la session normale du semestre
+     * (délibéré ou publié) a décidé « rattrapage » ; ce sont les EC notés sous 10
+     * (ou sans note) des UE non validées.
+     *
+     * @return int[] identifiants de cours
+     */
+    public static function a_repasser(int $userid, int $categoryid): array {
+        global $DB;
+        static $cache = [];
+        $key = $userid . '-' . $categoryid;
+        if (isset($cache[$key])) {
+            return $cache[$key];
+        }
+        $cache[$key] = [];
+        if (!$categoryid) {
+            return [];
+        }
+        $d = $DB->get_records_sql("SELECT d.decision FROM {local_urdfs_jury_decision} d
+                                     JOIN {local_urdfs_jury} j ON j.id = d.juryid
+                                    WHERE d.userid = ? AND j.categoryid = ? AND j.session = 'normale'
+                                      AND j.statut IN ('delibere', 'publie')
+                                 ORDER BY j.timejury DESC, j.id DESC", [$userid, $categoryid], 0, 1);
+        $d = reset($d);
+        if (!$d || $d->decision !== 'rattrapage') {
+            return [];
+        }
+        foreach (releve::etudiant($userid, true) as $s) {
+            if (self::semestre_du_releve($s) !== $categoryid) {
+                continue;
+            }
+            $ids = [];
+            foreach ($s['ues'] as $ue) {
+                if ($ue['validee']) {
+                    continue;
+                }
+                foreach ($ue['ecs'] as $ec) {
+                    if (!empty($ec['courseid']) && ($ec['note'] === null || $ec['note'] < releve::SEUIL)) {
+                        $ids[] = (int) $ec['courseid'];
+                    }
+                }
+            }
+            $cache[$key] = array_values(array_unique($ids));
+        }
+        return $cache[$key];
+    }
+
+    /**
+     * Matières à repasser d'un(e) étudiant(e), d'après les décisions publiées.
+     *
+     * @return array categoryid => cours (id, fullname, shortname, idnumber)
+     */
+    public static function mes_rattrapages(int $userid): array {
+        global $DB;
+        $out = [];
+        foreach (self::publiees($userid) as $cat => $d) {
+            if ($d->decision !== 'rattrapage' || $d->session !== 'normale') {
+                continue;
+            }
+            $ids = self::a_repasser($userid, (int) $cat);
+            if ($ids) {
+                $out[$cat] = $DB->get_records_list('course', 'id', $ids, 'sortorder', 'id, fullname, shortname, idnumber');
+            }
+        }
+        return $out;
+    }
+
+    /**
      * Décisions publiées d'un(e) étudiant(e), la plus récente par semestre.
      *
      * @return \stdClass[] categoryid => décision + session, timejury
