@@ -763,6 +763,9 @@ JS
                     $html .= '<a class="urdfs-link urdfs-parent-link" href="' . $itemurl . '">';
                     $html .= lucide::svg($item['icon']);
                     $html .= '<span class="urdfs-lbl">' . s($item['label']) . '</span>';
+                    if (($pnote = (string) ($item['note'] ?? '')) !== '') {
+                        $html .= '<span class="urdfs-link-note">' . s($pnote) . '</span>';
+                    }
                     $html .= '</a>';
                     $html .= '<button type="button" class="urdfs-toggle urdfs-chevbtn" aria-expanded="'
                            . ($isactive ? 'true' : 'false') . '" aria-label="'
@@ -775,9 +778,11 @@ JS
                     foreach ($children as $c) {
                         $suburl = $this->urdfs_url($c);
                         $subcur = $this->urdfs_match($c, $current) ? ' current' : '';
+                        $cnote = (string) ($c['note'] ?? '');
                         $html .= '<a class="urdfs-sublink' . $subcur . '" href="' . $suburl . '"'
                                . (!empty($c['external']) ? ' target="_blank" rel="noopener"' : '') . '>'
-                               . s($c['label']) . '</a>';
+                               . s($c['label'])
+                               . ($cnote !== '' ? ' <span class="urdfs-link-note">' . s($cnote) . '</span>' : '') . '</a>';
                     }
                     $html .= '</div></div>';
                 } else {
@@ -2470,6 +2475,10 @@ JS
      */
     public function standard_end_of_body_html() {
         $html = parent::standard_end_of_body_html();
+        // Accessibilité : le lien « retour » du tiroir de messagerie de Moodle n'a
+        // qu'une icône, sans nom lisible par un lecteur d'écran (audit 2026-12).
+        $html .= '<script>document.querySelectorAll("[data-route-back]:not([aria-label])").forEach(function(a){'
+            . 'a.setAttribute("aria-label", ' . json_encode(get_string('back')) . ');});</script>';
         if (!during_initial_install() && $this->get_urdfs_role_class() === 'urdfs-role-student'
                 && get_config('block_ai_chat', 'version') !== false) {
             try {

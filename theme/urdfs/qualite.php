@@ -109,7 +109,7 @@ if ($courseid) {
         }
         $out .= '<section class="urdfs-edt-card"><h3>' . theme_urdfs_str('qua_cours') . '</h3><p class="urdfs-stu-muted">'
             . theme_urdfs_str('qua_cours_desc') . '</p><form method="get" action="' . $home->out() . '" class="urdfs-dem-form mb-3">'
-            . '<select name="formation" class="form-select" onchange="this.form.submit()"><option value="">' . theme_urdfs_str('dip_choisir')
+            . '<select name="formation" class="form-select" aria-label="' . s(theme_urdfs_str('dip_choisir')) . '" onchange="this.form.submit()"><option value="">' . theme_urdfs_str('dip_choisir')
             . '</option>' . $opts . '</select></form>'
             . ($rows ? '<div class="urdfs-stu-wrap"><table class="urdfs-stu-table urdfs-recl-table"><thead><tr><th>' . theme_urdfs_str('abs_cours')
                 . '</th><th>' . theme_urdfs_str('fiche_statut') . '</th><th></th></tr></thead><tbody>' . $rows . '</tbody></table></div>' : '')

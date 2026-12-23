@@ -77,8 +77,77 @@ class qualite {
             'calendrier' => [isset($types['attendance']), get_string(isset($types['attendance']) ? 'qua_ind_presence' : 'qua_ind_sans_presence',
                 'theme_urdfs')],
             'cahier' => [$cahier, get_string($cahier ? 'qua_ind_cahier' : 'qua_ind_sans_cahier', 'theme_urdfs')],
-            'accessibilite' => [(bool) $course->visible, get_string($course->visible ? 'qua_ind_visible' : 'qua_ind_cache', 'theme_urdfs')],
+            'accessibilite' => self::indice_accessibilite($course, $mods),
         ];
+    }
+
+    /**
+     * Accessibilité du contenu : cours visible, vidéos avec sous-titres
+     * (piste .vtt ajoutée dans l'éditeur, ou vidéo YouTube / Vimeo, sous-titrée
+     * par la plateforme), images avec un texte alternatif.
+     *
+     * @param \stdClass $course
+     * @param \cm_info[] $mods
+     * @return array [ok (bool), détail]
+     */
+    public static function indice_accessibilite(\stdClass $course, array $mods): array {
+        global $DB;
+        if (!$course->visible) {
+            return [false, get_string('qua_ind_cache', 'theme_urdfs')];
+        }
+        // Textes du cours : résumé, sections, descriptions, pages, étiquettes, chapitres de livre.
+        $html = [(string) $course->summary];
+        foreach ($DB->get_fieldset_select('course_sections', 'summary', 'course = ?', [$course->id]) as $t) {
+            $html[] = (string) $t;
+        }
+        $videos = 0;
+        $fichiers = [];
+        foreach ($mods as $cm) {
+            $html[] = (string) ($cm->content ?? '');
+            if ($cm->modname === 'resource') {
+                $fichiers[] = \context_module::instance($cm->id)->id;
+            }
+        }
+        if ($fichiers) {
+            // Vidéo déposée comme ressource « Fichier » : lue sans piste de sous-titres.
+            [$in, $params] = $DB->get_in_or_equal($fichiers);
+            $videos += $DB->count_records_select('files', "contextid $in AND component = 'mod_resource' AND filearea = 'content'"
+                . " AND filename <> '.' AND " . $DB->sql_like('mimetype', '?'), array_merge($params, ['video/%']));
+        }
+        foreach (['page' => 'content', 'label' => 'intro'] as $table => $champ) {
+            $ids = array_map(fn($cm) => (int) $cm->instance, array_filter($mods, fn($cm) => $cm->modname === $table));
+            if ($ids) {
+                [$in, $params] = $DB->get_in_or_equal($ids);
+                $html = array_merge($html, $DB->get_fieldset_select($table, $champ, "id $in", $params));
+            }
+        }
+        $ids = array_map(fn($cm) => (int) $cm->instance, array_filter($mods, fn($cm) => $cm->modname === 'book'));
+        if ($ids) {
+            [$in, $params] = $DB->get_in_or_equal($ids);
+            $html = array_merge($html, $DB->get_fieldset_select('book_chapters', 'content', "bookid $in", $params));
+        }
+        $tout = implode("\n", $html);
+        // Vidéos intégrées sans piste de sous-titres.
+        preg_match_all('~<video\b.*?</video>~is', $tout, $m);
+        foreach ($m[0] as $v) {
+            if (!preg_match('~<track\b[^>]*kind=["\']?(subtitles|captions)~i', $v)) {
+                $videos++;
+            }
+        }
+        // Images sans attribut alt (alt="" est permis : image décorative).
+        preg_match_all('~<img\b[^>]*>~i', $tout, $m);
+        $images = count(array_filter($m[0], fn($img) => !preg_match('~\balt\s*=~i', $img)));
+        if (!$videos && !$images) {
+            return [true, get_string('qua_ind_access_ok', 'theme_urdfs')];
+        }
+        $details = [];
+        if ($videos) {
+            $details[] = get_string('qua_ind_videos_sans_st', 'theme_urdfs', $videos);
+        }
+        if ($images) {
+            $details[] = get_string('qua_ind_images_sans_alt', 'theme_urdfs', $images);
+        }
+        return [false, implode(' · ', $details)];
     }
 
     /**

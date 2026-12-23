@@ -1697,3 +1697,17 @@ $string['sig_b_ouvert'] = 'Ouvert';
 $string['sig_b_encours'] = 'En cours';
 $string['sig_b_resolu'] = 'Résolu';
 $string['qua_ind_sans_resume'] = 'Pas de résumé du cours';
+
+// Menu : regroupement du suivi (administration, technopédagogue, responsable).
+$string['nav_grades'] = 'Notes';
+$string['nav_grp_scolarite'] = 'Scolarité';
+$string['nav_grp_analyse'] = 'Analyse';
+$string['nav_sub_emploi'] = 'Emploi du temps';
+$string['nav_sub_examens'] = 'Examens et notes';
+$string['nav_sub_vie'] = 'Vie étudiante';
+$string['nav_sub_intervenants'] = 'Intervenant(e)s';
+
+// Contrôle qualité : accessibilité du contenu.
+$string['qua_ind_access_ok'] = 'Cours visible ; vidéos sous-titrées et images décrites';
+$string['qua_ind_videos_sans_st'] = '{$a} vidéo(s) sans sous-titres';
+$string['qua_ind_images_sans_alt'] = '{$a} image(s) sans texte alternatif';

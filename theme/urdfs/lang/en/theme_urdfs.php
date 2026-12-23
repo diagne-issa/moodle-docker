@@ -1697,3 +1697,17 @@ $string['sig_b_ouvert'] = 'Open';
 $string['sig_b_encours'] = 'In progress';
 $string['sig_b_resolu'] = 'Resolved';
 $string['qua_ind_sans_resume'] = 'No course summary';
+
+// Menu: grouped follow-up (administration, learning technologist, programme head).
+$string['nav_grades'] = 'Grades';
+$string['nav_grp_scolarite'] = 'Academic affairs';
+$string['nav_grp_analyse'] = 'Analysis';
+$string['nav_sub_emploi'] = 'Timetable';
+$string['nav_sub_examens'] = 'Exams and grades';
+$string['nav_sub_vie'] = 'Student life';
+$string['nav_sub_intervenants'] = 'Teaching staff';
+
+// Quality control: content accessibility.
+$string['qua_ind_access_ok'] = 'Course visible; videos subtitled and images described';
+$string['qua_ind_videos_sans_st'] = '{$a} video(s) without subtitles';
+$string['qua_ind_images_sans_alt'] = '{$a} image(s) without alternative text';

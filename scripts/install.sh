@@ -32,10 +32,10 @@ moodle_php /var/www/html/admin/cli/cfg.php --name=theme --set=urdfs
 moodle_php /var/www/html/admin/cli/upgrade.php --non-interactive >/dev/null
 
 echo "== Configuration URDFS"
-for s in setup_reglages_site setup_roles setup_responsable_pedagogique setup_calendrier setup_badges setup_rgpd setup_performance; do
+for s in setup_reglages_site setup_roles setup_responsable_pedagogique setup_calendrier setup_badges setup_rgpd setup_performance setup_examens_en_ligne; do
   echo "-- $s"; moodle_php "/opt/urdfs-scripts/$s.php" | tail -2
 done
-for s in create_role_tuteur setup_droits_matrice setup_plateforme setup_maquettes setup_promotions setup_volumes setup_actualites; do
+for s in create_role_tuteur setup_droits_matrice setup_plateforme setup_maquettes setup_promotions setup_volumes setup_actualites setup_documents; do
   echo "-- $s"; moodle_php "/var/www/html/public/theme/urdfs/cli/$s.php" --apply | tail -2
 done
 moodle_php /opt/urdfs-scripts/reseau_interne.php --subnet="${MOODLE_SUBNET:-172.31.250.0/24}" --apply | tail -1
