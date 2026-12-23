@@ -71,6 +71,7 @@ nav:
       - Connexion unique (Hub): technique/sso.md
       - Inscriptions et relevé de notes: technique/inscriptions-hub.md
       - Volumes horaires et emploi du temps: technique/emploi-du-temps.md
+      - Données personnelles (RGPD / CDP): technique/rgpd-registre.md
 
   - Modes d'emploi:
       - Technopédagogue: utiliser/technopedagogue.md
