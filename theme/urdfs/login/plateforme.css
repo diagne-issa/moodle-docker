@@ -9,7 +9,7 @@
 }
 
 .brand-name span {
-  max-width: 260px;
+  white-space: nowrap;
   color: var(--primary);
   font-size: 13px;
   line-height: 1.35;
@@ -23,6 +23,7 @@
 @media (max-width: 640px) {
   .brand-name span {
     max-width: 170px;
+    white-space: normal;
     font-size: 10px;
     letter-spacing: 0.6px;
   }

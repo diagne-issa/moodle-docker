@@ -25,6 +25,8 @@ use context_course;
  */
 class core_renderer extends \theme_boost\output\core_renderer {
 
+    use logo_email;
+
     /**
      * Override body attributes to inject a role-based class.
      *

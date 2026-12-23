@@ -1,0 +1,109 @@
+{{!
+    @template core/email_html
+
+    Habillage URDFS de tous les e-mails HTML de Moodle (notifications,
+    convocations, mot de passe oublié, forums…). Remplace le modèle du cœur,
+    qui renvoie le contenu sans mise en forme.
+
+    Charte : bandeau marine (#143876) avec une carte blanche portant le logo
+    en couleurs et, à droite, « PLATEFORME D'ENSEIGNEMENT EN LIGNE » (même
+    texte que la page de connexion ; dessous sur téléphone), barre verte droite (#06843C), contenu sur fond blanc, pied de
+    page discret. Styles en
+    ligne et mise en page en tableaux : seule forme lue par toutes les
+    messageries (Gmail, Outlook, téléphones).
+
+    Logo : logo en couleurs sur fond blanc plein, sans transparence
+    (certaines messageries affichent la transparence en noir),
+    pix/logo-mail.png servie par le site ; son
+    adresse (urdfslogo) est ajoutée par core_renderer::render_from_template.
+    Le texte de remplacement donne le nom de l'université si l'image est bloquée.
+
+    Context variables required for this template:
+    * sitefullname
+    * siteshortname
+    * sitewwwroot
+    * subject
+    * body
+    * prefix
+    * urdfslogo (adresse du logo, facultative)
+
+    Example context (json):
+    {
+        "sitefullname": "Université Rose Dieng France-Sénégal",
+        "siteshortname": "URDFS",
+        "sitewwwroot": "https://lms.urdfs.sn",
+        "subject": "Convocation à l'examen",
+        "body": "<p>Bonjour,</p><p>Votre convocation est disponible.</p><p><a href='#'>Voir ma convocation</a></p>"
+    }
+}}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>{{subject}}</title>
+<style>
+  .urdfs-mail-body a { color: #143876; font-weight: 600; }
+  .urdfs-mail-body p { margin: 0 0 14px; }
+  .urdfs-mail-body table { border-collapse: collapse; }
+  .urdfs-mail-body img { max-width: 100%; height: auto; }
+  @media (max-width: 620px) {
+    .urdfs-mail-card { padding: 22px 18px !important; }
+    .urdfs-mail-col { display: block !important; width: 100% !important; }
+    .urdfs-mail-desc { text-align: left !important; padding: 12px 0 0 !important; }
+  }
+</style>
+</head>
+<body style="margin:0; padding:0; background:#f1f5f9;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f1f5f9;">
+  <tr>
+    <td align="center" style="padding:24px 12px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;">
+        <tr>
+          <td style="background:#143876; padding:20px 28px; font-family:'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td class="urdfs-mail-col" valign="middle" style="width:228px;">
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="background:#ffffff; border-radius:4px;">
+                      <tr>
+                        <td style="padding:10px 14px;">
+                          <a href="{{sitewwwroot}}" style="text-decoration:none; color:#143876;">
+                            {{#urdfslogo}}
+                            <img src="{{urdfslogo}}" width="200" height="49" alt="{{sitefullname}}" style="display:block; border:0; width:200px; height:auto; color:#143876; font-size:15px; font-weight:700;">
+                            {{/urdfslogo}}
+                            {{^urdfslogo}}
+                            <img src="{{sitewwwroot}}/theme/urdfs/pix/logo-mail.png" width="200" height="49" alt="{{sitefullname}}" style="display:block; border:0; width:200px; height:auto; color:#143876; font-size:15px; font-weight:700;">
+                            {{/urdfslogo}}
+                          </a>
+                        </td>
+                      </tr>
+                    </table>
+                </td>
+                <td class="urdfs-mail-col urdfs-mail-desc" valign="middle" align="right" style="padding-left:16px; font-family:'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color:#ffffff;">
+                  <a href="{{sitewwwroot}}" style="font-size:13px; font-weight:700; letter-spacing:1px; color:#ffffff; text-decoration:none;">PLATEFORME D'ENSEIGNEMENT EN LIGNE</a>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td style="background:#06843c; height:4px; line-height:4px; font-size:0;">&nbsp;</td>
+        </tr>
+        <tr>
+          <td class="urdfs-mail-card urdfs-mail-body" style="background:#ffffff; padding:28px; font-family:'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size:15px; line-height:1.6; color:#0f172a;">
+            {{{body}}}
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:18px 28px; font-family:'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size:12px; line-height:1.5; color:#64748b;">
+            {{sitefullname}} · <a href="{{sitewwwroot}}" style="color:#64748b;">Plateforme d'apprentissage</a><br>
+            Message envoyé automatiquement par la plateforme : merci de ne pas y répondre.
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>
