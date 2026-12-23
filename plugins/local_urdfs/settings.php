@@ -37,6 +37,20 @@ if ($hassiteconfig) {
         get_string('jury_compensation', 'local_urdfs'), get_string('jury_compensation_desc', 'local_urdfs'), 1));
 
     // Google Agenda : voir classes/google_agenda.php et cli/google_agenda.php.
+    // Signature du DIC : certificat d'inscription et attestation de service fait.
+    $settings->add(new admin_setting_heading('local_urdfs/dic', get_string('dic_titre', 'local_urdfs'),
+        get_string('dic_titre_desc', 'local_urdfs')));
+    $settings->add(new admin_setting_configtext('local_urdfs/dic_nom',
+        get_string('dic_nom', 'local_urdfs'), get_string('dic_nom_desc', 'local_urdfs'), '', PARAM_TEXT));
+    $settings->add(new admin_setting_configstoredfile('local_urdfs/dic_signature',
+        get_string('dic_signature', 'local_urdfs'), get_string('dic_signature_desc', 'local_urdfs'), 'dicsignature', 0,
+        ['maxfiles' => 1, 'accepted_types' => ['.png', '.jpg', '.jpeg']]));
+    $settings->add(new admin_setting_configstoredfile('local_urdfs/dic_cachet',
+        get_string('dic_cachet', 'local_urdfs'), get_string('dic_cachet_desc', 'local_urdfs'), 'diccachet', 0,
+        ['maxfiles' => 1, 'accepted_types' => ['.png', '.jpg', '.jpeg']]));
+    $settings->add(new admin_setting_configcheckbox('local_urdfs/dic_actif',
+        get_string('dic_actif', 'local_urdfs'), get_string('dic_actif_desc', 'local_urdfs'), 0));
+
     $settings->add(new admin_setting_heading('local_urdfs/gcal', get_string('gcal_titre', 'local_urdfs'),
         get_string('gcal_titre_desc', 'local_urdfs')));
     $settings->add(new admin_setting_configcheckbox('local_urdfs/gcal_actif',

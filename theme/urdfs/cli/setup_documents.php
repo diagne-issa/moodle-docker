@@ -1,13 +1,14 @@
 <?php
 /**
  * URDFS - champs de profil « Scolarité » utilisés par les documents
- * (certificat d'inscription, relevé de notes) :
- *   datenaissance, lieunaissance, ipe, dateinscription.
+ * (certificat d'inscription, relevé de notes) et les statistiques :
+ *   datenaissance, lieunaissance, ipe, dateinscription, sexe.
  *
  * La scolarité les remplit par l'import CSV des utilisateurs de Moodle
  * (Administration › Utilisateurs › Importer des utilisateurs), avec les
  * colonnes : username, profile_field_datenaissance (JJ/MM/AAAA ou AAAA-MM-JJ),
- * profile_field_lieunaissance, profile_field_ipe, profile_field_dateinscription.
+ * profile_field_lieunaissance, profile_field_ipe, profile_field_dateinscription,
+ * profile_field_sexe (Féminin ou Masculin : répartition des statistiques).
  *
  *   php theme/urdfs/cli/setup_documents.php            # simulation
  *   php theme/urdfs/cli/setup_documents.php --apply
@@ -43,6 +44,7 @@ $fields = [
     ['lieunaissance', 'Lieu de naissance', 'text', ['param1' => 30, 'param2' => 100]],
     ['ipe', 'IPE (identifiant permanent étudiant)', 'text', ['param1' => 30, 'param2' => 50]],
     ['dateinscription', 'Date d’inscription', 'datetime', ['param1' => 2015, 'param2' => 2035, 'param3' => 0]],
+    ['sexe', 'Sexe', 'menu', ['param1' => "Féminin\nMasculin"]],
 ];
 echo "\n# Champs\n";
 $sort = 0;

@@ -332,3 +332,25 @@ $string['poids_desc'] = 'Grade of each course unit: weighted mean of continuous 
 
 // Capacités.
 $string['urdfs:administration'] = 'URDFS administration and registry (diplomas, requests, timesheets, exam papers, follow-up)';
+
+// Session documents (notebook step of "My session").
+$string['seance_documents'] = 'Session documents';
+$string['seance_doc_ajouter'] = 'Attach files (up to {$a})';
+$string['seance_doc_aide'] = 'Slides, exercise sheet, answers… PDF, Office, LibreOffice, images, ZIP archives or code: up to {$a} per file. Students find them in the course notebook.';
+$string['seance_doc_aucun'] = 'No document attached.';
+$string['seance_doc_retirer'] = 'Remove';
+$string['seance_doc_err_plein'] = 'Up to three documents per session: remove one to attach another.';
+$string['seance_doc_err_taille'] = 'A file is too large or could not be received.';
+$string['seance_doc_err_type'] = 'A file is not in an accepted format.';
+
+// DIC signature (enrolment certificate, certificate of service).
+$string['dic_titre'] = 'DIC signature';
+$string['dic_titre_desc'] = 'The Director of Engineering and Certification signs the enrolment certificate and the certificate of service. Until the signature is enabled, the PDFs keep an empty box to be signed by hand.';
+$string['dic_nom'] = 'DIC name';
+$string['dic_nom_desc'] = 'First and last name, printed under the signature and in "I, the undersigned" of the certificate of service.';
+$string['dic_signature'] = 'Signature image';
+$string['dic_signature_desc'] = 'Preferably a PNG with a transparent background, about 600 × 250 pixels. Kept on the platform, never shown online.';
+$string['dic_cachet'] = 'Stamp image';
+$string['dic_cachet_desc'] = 'Optional: university stamp, placed next to the signature.';
+$string['dic_actif'] = 'Sign the documents';
+$string['dic_actif_desc'] = 'Prints the DIC signature (and stamp) on enrolment certificates and certificates of service. Enable only with the DIC\'s written agreement.';

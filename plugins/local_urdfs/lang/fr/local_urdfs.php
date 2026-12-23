@@ -332,3 +332,25 @@ $string['poids_desc'] = 'Note de chaque cours d\'UE : moyenne pondérée du cont
 
 // Capacités.
 $string['urdfs:administration'] = 'Administration et scolarité URDFS (diplômes, demandes, fiches de vacations, sujets d\'examen, suivi)';
+
+// Documents de la séance (étape cahier de « Ma séance »).
+$string['seance_documents'] = 'Documents de la séance';
+$string['seance_doc_ajouter'] = 'Joindre des fichiers ({$a} au plus)';
+$string['seance_doc_aide'] = 'Support de cours, énoncé, corrigé… PDF, Office, LibreOffice, images, archives ZIP ou code : {$a} au plus par fichier. Les étudiant(e)s les retrouvent dans le cahier de texte du cours.';
+$string['seance_doc_aucun'] = 'Aucun document joint.';
+$string['seance_doc_retirer'] = 'Retirer';
+$string['seance_doc_err_plein'] = 'Trois documents au plus par séance : retirez-en un pour en joindre un autre.';
+$string['seance_doc_err_taille'] = 'Un fichier est trop volumineux ou n\'a pas pu être reçu.';
+$string['seance_doc_err_type'] = 'Un fichier n\'est pas d\'un format accepté.';
+
+// Signature du DIC (certificat d'inscription, attestation de service fait).
+$string['dic_titre'] = 'Signature du DIC';
+$string['dic_titre_desc'] = 'Le Directeur de l\'Ingénierie et de la Certification signe le certificat d\'inscription et l\'attestation de service fait. Tant que la signature n\'est pas activée, les PDF gardent un emplacement vide, signé à la main.';
+$string['dic_nom'] = 'Nom du DIC';
+$string['dic_nom_desc'] = 'Prénom et nom, imprimés sous la signature et dans « Je soussigné(e) » de l\'attestation.';
+$string['dic_signature'] = 'Image de la signature';
+$string['dic_signature_desc'] = 'PNG à fond transparent de préférence, environ 600 × 250 pixels. Fichier conservé sur la plateforme, jamais affiché en ligne.';
+$string['dic_cachet'] = 'Image du cachet';
+$string['dic_cachet_desc'] = 'Facultatif : cachet de l\'université, posé à côté de la signature.';
+$string['dic_actif'] = 'Signer les documents';
+$string['dic_actif_desc'] = 'Imprime la signature (et le cachet) du DIC sur les certificats d\'inscription et les attestations de service fait. À activer seulement avec l\'accord écrit du DIC.';

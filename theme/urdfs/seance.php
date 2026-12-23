@@ -96,6 +96,13 @@ if ($acces === 'saisie' && data_submitted() && confirm_sesskey()) {
             $fiche = (object) $saisie; // Garder la saisie à l'écran.
         } else {
             seance::enregistrer_cahier($cr, $saisie);
+            $retirer = array_intersect(optional_param_array('retirer', [], PARAM_ALPHANUM), seance::DOCUMENTS);
+            $docerr = seance::enregistrer_documents($cr, $_FILES['documents'] ?? [], $retirer);
+            if ($docerr) {
+                // Fiche enregistrée, mais un document refusé : rester sur l'étape pour le signaler.
+                redirect(new moodle_url($url, ['etape' => 'cahier']),
+                    implode(' ', array_map($str, array_unique($docerr))), null, \core\output\notification::NOTIFY_WARNING);
+            }
             redirect(new moodle_url($url, ['etape' => $users && !$appelfait ? 'appel' : 'fin']),
                 $str('seance_cahier_ok'), null, \core\output\notification::NOTIFY_SUCCESS);
         }
@@ -165,7 +172,8 @@ foreach ($etapes as $e) {
 }
 $out .= '</nav>';
 
-$form = fn(string $inner) => '<form method="post" action="' . (new moodle_url($url, ['etape' => $etape]))->out() . '">'
+$form = fn(string $inner) => '<form method="post" enctype="multipart/form-data" action="'
+    . (new moodle_url($url, ['etape' => $etape]))->out() . '">'
     . '<input type="hidden" name="sesskey" value="' . sesskey() . '">' . $inner . '</form>';
 
 if ($etape === 'cahier') {
@@ -175,6 +183,25 @@ if ($etape === 'cahier') {
         . '<textarea name="' . $k . '" class="form-control" rows="' . $rows . '" placeholder="' . s($str('seance_ph_' . strtolower($k)))
         . '"' . $dis . '>' . s($val($k)) . '</textarea></label>';
     $ech = !empty($fiche->Echeance) && is_numeric($fiche->Echeance) ? userdate((int) $fiche->Echeance, '%Y-%m-%d', $tz) : '';
+    // Documents de la séance : trois au plus (supports, énoncés, corrigés).
+    $joints = !$erreur && $fiche ? seance::documents($cr) : [];
+    $docs = '<h3>' . $str('seance_documents') . '</h3><div class="urdfs-seance-docs">';
+    foreach ($joints as $champ => $f) {
+        $docs .= '<div class="urdfs-seance-doc"><a href="' . seance::url_document($f)->out() . '">'
+            . $ico('paperclip') . s($f->get_filename()) . '</a> <small>' . display_size($f->get_filesize()) . '</small>'
+            . (!$ro ? '<label class="ms-auto small"><input type="checkbox" name="retirer[]" value="' . s($champ) . '"> '
+                . $str('seance_doc_retirer') . '</label>' : '') . '</div>';
+    }
+    $reste = count(seance::DOCUMENTS) - count($joints);
+    if (!$ro && $reste > 0) {
+        $docs .= '<label class="urdfs-seance-f"><span>' . $str('seance_doc_ajouter', $reste) . '</span>'
+            . '<input type="file" name="documents[]" class="form-control" multiple accept=".'
+            . implode(',.', seance::DOC_EXT) . '"></label>'
+            . '<p class="urdfs-seance-help small">' . $str('seance_doc_aide', display_size(seance::DOC_TAILLE)) . '</p>';
+    } else if (!$joints) {
+        $docs .= '<p class="urdfs-seance-help small">' . $str('seance_doc_aucun') . '</p>';
+    }
+    $docs .= '</div>';
     $out .= '<section class="urdfs-seance-panel card">' . $form(
         '<p class="urdfs-seance-help">' . $str('seance_aide_cahier', s(userdate($cr->timestart, '%d/%m', $tz) . ' · '
             . userdate($cr->timestart, '%H:%M', $tz) . ' · ' . emploi::h($cr->duree / 60) . ' · ' . $cr->type)) . '</p>'
@@ -189,6 +216,7 @@ if ($etape === 'cahier') {
         . '<div class="urdfs-seance-grid urdfs-seance-grid--ech">' . $ta('Travail', 2)
         . '<label class="urdfs-seance-f"><span>' . $str('seance_echeance') . '</span><input type="date" name="Echeance"'
         . ' class="form-control" value="' . s($ech) . '"' . $dis . '></label></div>'
+        . $docs
         . (!$ro ? '<div class="urdfs-seance-actions"><button type="submit" class="btn btn-primary">'
             . $str($users && !$appelfait ? 'seance_suivant_appel' : 'seance_enregistrer') . '</button></div>' : '')
     ) . '</section>';

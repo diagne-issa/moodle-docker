@@ -50,14 +50,26 @@ class seance {
         ['textarea', 'Methodes', 'Méthodes pédagogiques', ['param2' => 60, 'param3' => 3, 'param4' => 1]],
         ['textarea', 'Travail', 'Évaluation : devoirs et travaux demandés', ['param2' => 60, 'param3' => 3, 'param4' => 1]],
         ['date', 'Echeance', 'À rendre pour le', []],
-        ['file', 'Documents', 'Documents de la séance', []],
+        ['file', 'Documents', 'Document de la séance', []],
+        ['file', 'Document2', 'Document 2 de la séance', []],
+        ['file', 'Document3', 'Document 3 de la séance', []],
     ];
+
+    /** Emplacements de documents d'une fiche (un fichier chacun : champ « Fichier » de Moodle). */
+    const DOCUMENTS = ['Documents', 'Document2', 'Document3'];
+
+    /** Extensions acceptées pour les documents de séance. */
+    const DOC_EXT = ['pdf', 'doc', 'docx', 'odt', 'ppt', 'pptx', 'odp', 'xls', 'xlsx', 'ods', 'txt', 'csv',
+        'jpg', 'jpeg', 'png', 'zip', 'py', 'ipynb', 'r', 'sql'];
+
+    /** Taille maximale d'un document de séance (octets). */
+    const DOC_TAILLE = 20 * 1024 * 1024;
 
     /** Rubriques rédigées par l'intervenant(e), dans l'ordre du modèle de la DIC. */
     const RUBRIQUES = ['Objectifs', 'Competences', 'Contenu', 'Supports', 'Methodes', 'Travail'];
 
     /** Marqueur de version des gabarits du cahier (rafraîchis quand il manque). */
-    const GABARITS = 'urdfs-cdt-v3';
+    const GABARITS = 'urdfs-cdt-v4';
 
     /** Début et fin de la période de saisie d'un créneau. */
     public static function fenetre(\stdClass $cr): array {
@@ -397,6 +409,113 @@ class seance {
             $event::create(['objectid' => $recordid, 'context' => \context_module::instance($cm->id),
                 'other' => ['dataid' => $data->id]])->trigger();
         }
+    }
+
+    /**
+     * Documents joints à la fiche du créneau : nom du champ => fichier.
+     *
+     * @return \stored_file[]
+     */
+    public static function documents(\stdClass $cr): array {
+        global $DB;
+        $fiche = self::fiche($cr);
+        $data = $fiche ? self::cahier((int) $cr->courseid, false) : null;
+        if (!$data) {
+            return [];
+        }
+        $cm = get_coursemodule_from_instance('data', $data->id, $data->course, false, MUST_EXIST);
+        $ctx = \context_module::instance($cm->id);
+        $fs = get_file_storage();
+        $out = [];
+        foreach (self::champs($data) as $name => $field) {
+            if (!in_array($name, self::DOCUMENTS, true)) {
+                continue;
+            }
+            $ct = $DB->get_record('data_content', ['fieldid' => $field->id, 'recordid' => $fiche->recordid]);
+            if ($ct && $ct->content !== '' && ($f = $fs->get_file($ctx->id, 'mod_data', 'content', $ct->id, '/', $ct->content))) {
+                $out[$name] = $f;
+            }
+        }
+        return $out;
+    }
+
+    /** Lien de téléchargement d'un document de séance. */
+    public static function url_document(\stored_file $f): \moodle_url {
+        return \moodle_url::make_pluginfile_url($f->get_contextid(), 'mod_data', 'content', $f->get_itemid(),
+            $f->get_filepath(), $f->get_filename(), true);
+    }
+
+    /**
+     * Retire les documents demandés puis place les fichiers envoyés dans les
+     * emplacements libres de la fiche du créneau (enregistrée au préalable).
+     *
+     * @param array $fichiers Fichiers envoyés, au format de $_FILES pour un champ multiple
+     * @param string[] $retirer Noms de champs à vider
+     * @return string[] Clés d'erreur (local_urdfs), une par fichier refusé
+     */
+    public static function enregistrer_documents(\stdClass $cr, array $fichiers, array $retirer): array {
+        global $DB;
+        $fiche = self::fiche($cr);
+        $data = $fiche ? self::cahier((int) $cr->courseid, false) : null;
+        if (!$data) {
+            return [];
+        }
+        $cm = get_coursemodule_from_instance('data', $data->id, $data->course, false, MUST_EXIST);
+        $ctx = \context_module::instance($cm->id);
+        $fs = get_file_storage();
+        $champs = array_filter(self::champs($data), fn($f) => in_array($f->name, self::DOCUMENTS, true));
+        $libres = [];
+        foreach (self::DOCUMENTS as $name) {
+            if (!isset($champs[$name])) {
+                continue;
+            }
+            $ct = $DB->get_record('data_content', ['fieldid' => $champs[$name]->id, 'recordid' => $fiche->recordid]);
+            if ($ct && in_array($name, $retirer, true)) {
+                $fs->delete_area_files($ctx->id, 'mod_data', 'content', $ct->id);
+                $DB->delete_records('data_content', ['id' => $ct->id]);
+                $ct = null;
+            }
+            if (!$ct || $ct->content === '') {
+                $libres[] = $champs[$name];
+            }
+        }
+        $erreurs = [];
+        $noms = (array) ($fichiers['name'] ?? []);
+        foreach ($noms as $i => $nom) {
+            $err = (int) ($fichiers['error'][$i] ?? UPLOAD_ERR_NO_FILE);
+            if ($nom === '' || $err === UPLOAD_ERR_NO_FILE) {
+                continue;
+            }
+            $nom = clean_filename($nom);
+            $ext = strtolower(pathinfo($nom, PATHINFO_EXTENSION));
+            $tmp = (string) ($fichiers['tmp_name'][$i] ?? '');
+            if (!$libres) {
+                $erreurs[] = 'seance_doc_err_plein';
+                break;
+            }
+            if ($err !== UPLOAD_ERR_OK || (int) $fichiers['size'][$i] > self::DOC_TAILLE || !is_uploaded_file($tmp)) {
+                $erreurs[] = 'seance_doc_err_taille';
+                continue;
+            }
+            if (!in_array($ext, self::DOC_EXT, true)) {
+                $erreurs[] = 'seance_doc_err_type';
+                continue;
+            }
+            $field = array_shift($libres);
+            $ct = $DB->get_record('data_content', ['fieldid' => $field->id, 'recordid' => $fiche->recordid]);
+            if ($ct) {
+                $ct->content = $nom;
+                $ct->content1 = null;
+                $DB->update_record('data_content', $ct);
+            } else {
+                $ct = (object) ['fieldid' => $field->id, 'recordid' => $fiche->recordid, 'content' => $nom];
+                $ct->id = $DB->insert_record('data_content', $ct);
+            }
+            $fs->delete_area_files($ctx->id, 'mod_data', 'content', $ct->id);
+            $fs->create_file_from_pathname(['contextid' => $ctx->id, 'component' => 'mod_data', 'filearea' => 'content',
+                'itemid' => $ct->id, 'filepath' => '/', 'filename' => $nom], $tmp);
+        }
+        return $erreurs;
     }
 
     /** Texte brut d'un contenu HTML de fiche, pour le formulaire. */

@@ -10742,6 +10742,11 @@ html.urdfs-dark .urdfs-week { background: #111A2C; border-color: #1E2A44; }
     }
     .urdfs-seance-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem;
         &--ech { grid-template-columns: 1fr 200px; } }
+    .urdfs-seance-doc { display: flex; align-items: center; gap: .5rem; padding: .5rem .75rem; margin-bottom: .5rem;
+        border: 1px solid $urdfs-border; border-radius: .375rem;
+        a { display: inline-flex; align-items: center; gap: .4rem; font-weight: 600; word-break: break-all; }
+        small { color: $urdfs-muted-fg; }
+    }
     .urdfs-seance-actions { display: flex; justify-content: flex-end; gap: .5rem; flex-wrap: wrap; margin-top: .5rem; }
     .urdfs-seance-bar { display: flex; align-items: baseline; gap: .5rem 1rem; flex-wrap: wrap;
         .urdfs-seance-help { flex: 1 1 auto; }

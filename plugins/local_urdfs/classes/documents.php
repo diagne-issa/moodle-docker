@@ -11,7 +11,9 @@ defined('MOODLE_INTERNAL') || die();
  *  - attestation de service fait (intervenant·e, par cours terminé) ;
  *  - cahier de texte de l'enseignant·e (par cours, pré-rempli).
  *
- * Signatures et cachets : emplacement vide, signé à la main.
+ * Signature et cachet du DIC : images déposées dans les réglages du plugin
+ * (dic_signature, dic_cachet), imprimées quand dic_actif est coché ; sinon
+ * emplacement vide, signé à la main.
  *
  * Un cours est « terminé » pour un·e intervenant·e quand les heures faites
  * atteignent ses heures attribuées. Heures faites = créneaux de l'emploi du
@@ -157,7 +159,7 @@ class documents {
             . '</b> dans la filière <b>' . s($filiere !== '' ? $filiere : '……………………………') . '</b>.', 0, 1, false, true, 'J');
         $pdf->Ln(4);
         $pdf->MultiCell(0, 6, 'En foi de quoi, ce certificat lui est délivré pour servir et valoir ce que de droit.', 0, 'J');
-        self::signature($pdf, 'Le DIC', 'Signature et cachet');
+        self::signature($pdf, 'Le DIC', 'Signature et cachet', true);
         return self::finish($pdf, 'certificat-inscription-' . self::slug(fullname($user)) . '.pdf', $dest);
     }
 
@@ -170,7 +172,10 @@ class documents {
         $pdf->SetFont('freesans', '', 11.5);
         $periode = $service->debut ? userdate($service->debut, '%d/%m/%Y', 99, false) . ' au '
             . userdate($service->fin, '%d/%m/%Y', 99, false) : '……… au ………';
-        $html = '<p style="text-align:justify;line-height:1.7">Je soussigné(e), M./Mme ______________________________ '
+        $dic = self::dic();
+        $html = '<p style="text-align:justify;line-height:1.7">Je soussigné(e), '
+            . ($dic ? s($dic['nom']) . ', Directeur de l’Ingénierie et de la Certification (DIC),'
+                : 'M./Mme ______________________________') . ' '
             . 'certifie que l’intervenant(e), ci-après désigné(e) :</p>'
             . '<p style="text-align:justify;line-height:1.7">Monsieur/Madame <b>' . s(fullname($user)) . '</b> a effectivement '
             . 'assuré <b>' . s(emploi::h($service->faites)) . '</b> de vacations pédagogiques dans le cours <b>' . s($service->code
@@ -181,7 +186,7 @@ class documents {
             . '<p style="text-align:justify;line-height:1.7">En foi de quoi, la présente attestation de service fait est '
             . 'établie pour servir et valoir ce que de droit.</p>';
         $pdf->writeHTMLCell(0, 0, '', '', $html, 0, 1, false, true, 'J');
-        self::signature($pdf, 'Signature', 'Nom, signature et cachet');
+        self::signature($pdf, $dic ? 'Le DIC' : 'Signature', $dic ? 'Signature et cachet' : 'Nom, signature et cachet', true);
         return self::finish($pdf, 'attestation-service-fait-' . self::slug($service->code . '-' . fullname($user)) . '.pdf', $dest);
     }
 
@@ -271,8 +276,35 @@ class documents {
         $pdf->Cell(0, 8, $value !== '' ? $value : '______________________________', 0, 1);
     }
 
-    /** « Fait à Dakar, le … » puis l'emplacement vide de la signature. */
-    private static function signature(\pdf $pdf, string $qui, string $mention): void {
+    /**
+     * Signature du DIC, si elle est activée et déposée dans les réglages :
+     * nom, image de la signature, image du cachet (facultative).
+     *
+     * @return array|null ['nom' => string, 'signature' => string, 'cachet' => string] (contenus des images)
+     */
+    public static function dic(): ?array {
+        if (!get_config('local_urdfs', 'dic_actif')) {
+            return null;
+        }
+        $ctx = \context_system::instance();
+        $fs = get_file_storage();
+        $image = function (string $area) use ($fs, $ctx): string {
+            $files = $fs->get_area_files($ctx->id, 'local_urdfs', $area, 0, 'id DESC', false);
+            return $files ? reset($files)->get_content() : '';
+        };
+        $signature = $image('dicsignature');
+        $nom = trim((string) get_config('local_urdfs', 'dic_nom'));
+        if ($signature === '' || $nom === '') {
+            return null;
+        }
+        return ['nom' => $nom, 'signature' => $signature, 'cachet' => $image('diccachet')];
+    }
+
+    /**
+     * « Fait à Dakar, le … » puis la signature : celle du DIC si $dic et
+     * qu'elle est activée, sinon un emplacement vide, signé à la main.
+     */
+    private static function signature(\pdf $pdf, string $qui, string $mention, bool $dic = false): void {
         $pdf->Ln(10);
         if ($pdf->GetY() > 215) {
             $pdf->AddPage();
@@ -288,6 +320,20 @@ class documents {
         $pdf->SetFont('freesans', 'I', 9);
         $pdf->SetTextColor(...self::MUTED);
         $pdf->Cell(80, 5, $mention, 0, 1, 'L');
+        $signe = $dic ? self::dic() : null;
+        if ($signe) {
+            $y = $pdf->GetY() + 2;
+            if ($signe['cachet'] !== '') {
+                $pdf->Image('@' . $signe['cachet'], 150, $y, 30, 30, '', '', '', true, 300, '', false, false, 0, 'CM');
+            }
+            $pdf->Image('@' . $signe['signature'], 110, $y + 2, 50, 24, '', '', '', true, 300, '', false, false, 0, 'LM');
+            $pdf->SetY($y + 28);
+            $pdf->SetX(110);
+            $pdf->SetFont('freesans', 'B', 10.5);
+            $pdf->SetTextColor(...self::TEXT);
+            $pdf->Cell(80, 6, $signe['nom'], 0, 1, 'L');
+            return;
+        }
         $pdf->SetDrawColor(203, 213, 225);
         $pdf->RoundedRect(110, $pdf->GetY() + 2, 80, 32, 2, '1111', 'D', ['dash' => '2,2', 'color' => [203, 213, 225]]);
         $pdf->SetLineStyle(['dash' => 0, 'width' => 0.2]);

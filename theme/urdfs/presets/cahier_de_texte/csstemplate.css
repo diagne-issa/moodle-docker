@@ -27,3 +27,6 @@
 .urdfs-cdt-single h4 { color: #143876; font-size: .95rem; font-weight: 700; margin-top: 1.25rem; }
 .urdfs-cdt-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2rem; }
 @media (max-width: 700px) { .urdfs-cdt-entry { flex-direction: column; gap: .5rem; } .urdfs-cdt-cols { grid-template-columns: 1fr; } }
+
+/* Documents de la séance : un par ligne. */
+.urdfs-cdt-docs a { display: inline-block; margin: 0 14px 4px 0; }
