@@ -4,8 +4,8 @@
 namespace theme_urdfs\output;
 
 /**
- * E-mails HTML : ajoute l'adresse du logo au modèle core/email_html (voir
- * templates/core/email_html.mustache). Utilisé par le rendu des pages
+ * E-mails HTML : prépare le contexte du modèle core/email_html (voir
+ * mail_habillage et templates/core/email_html.mustache). Utilisé par le rendu des pages
  * (core_renderer) et par celui de la ligne de commande (core_renderer_cli),
  * qui sert au cron, d'où partent la plupart des e-mails.
  *
@@ -24,11 +24,8 @@ trait logo_email {
      * @return string
      */
     public function render_from_template($templatename, $context) {
-        global $CFG;
         if ($templatename === 'core/email_html') {
-            $context = (array) $context;
-            $context['urdfslogo'] = !empty($CFG->urdfsmaillogo) ? $CFG->urdfsmaillogo
-                : $CFG->wwwroot . '/theme/urdfs/pix/logo-mail.png';
+            $context = mail_habillage::preparer((array) $context);
         }
         return parent::render_from_template($templatename, $context);
     }

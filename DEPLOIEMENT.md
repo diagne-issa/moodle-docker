@@ -41,7 +41,7 @@ Compléter `.env` :
 | `MOODLE_NOREPLY` | `noreply@urdfs.edu.sn` (adresse d'expédition des notifications) |
 | `URDFS_ALERTE_EMAIL` | adresse de l'équipe technique (alertes de supervision) |
 | `MOODLE_DIVERT_EMAILS` | **vide** en production (en recette : une adresse qui reçoit tous les e-mails) |
-| `MOODLE_MAIL_LOGO_URL` | **vide** en production : le logo des e-mails (`theme/urdfs/pix/logo-mail.png`, couleurs sur fond blanc plein) est servi par le site. Sur le poste de développement, le réglage `urdfsmaillogo` de la base pointe vers un service de conversion d'images (images.weserv.nl) : le retirer avec `php admin/cli/cfg.php --name=urdfsmaillogo --unset` |
+| `MOODLE_MAIL_LOGO_URL` | **vide** en production : l'icône des e-mails (`theme/urdfs/pix/logo-mail.png`, sur fond blanc plein) est servie par le site. Sur le poste de développement, le réglage `urdfsmaillogo` de la base pointe vers un service de conversion d'images (images.weserv.nl) : le retirer avec `php admin/cli/cfg.php --name=urdfsmaillogo --unset` |
 
 Les noms du Hub sont aussi acceptés : `MOODLE_SMTP_HOST` + `MOODLE_SMTP_PORT`,
 `MOODLE_SMTP_PASSWORD`, `MOODLE_SMTP_STARTTLS` / `MOODLE_SMTP_SSL` (true/false),
